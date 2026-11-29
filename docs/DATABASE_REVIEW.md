@@ -1,39 +1,26 @@
-# Database review — chưa chốt ERD
+# Database review và biên bản phê duyệt
 
-## Bằng chứng hiện có
+**28/11/2026 · Chốt 3.1C · GO 3.2.** Chủ dự án phê duyệt D-01 đến D-09 theo yêu cầu triển khai. ERD Baseline v1.0 có 15 bảng và 89 cột, được dùng làm nguồn tên. [ERD nguồn](erd/viet-cinema-erd-baseline.jpg) · [Đối chiếu và disposition](ERD_RECONCILIATION.md)
 
-Nhóm dự kiến dùng MySQL với **15 bảng** theo ERD đã thống nhất sơ bộ. Trong workspace chưa có
-ERD, SQL, danh sách bảng/cột hoặc ràng buộc. Không suy đoán tên cột, kiểu dữ liệu hay constraint
-và không tạo schema chính thức từ tên module. Chưa chạy kết nối, migration, seed hoặc truy vấn DB thật.
-
-## Các vấn đề cần thống nhất
-
-| Chủ đề | Câu hỏi / quyết định còn mở | Người phối hợp |
+| Mã | Phạm vi phê duyệt | Trạng thái |
 | --- | --- | --- |
-| PK/FK | Bảng nào, khóa nào, kiểu dữ liệu tương thích, nullable, cascade/restrict, index FK? | Cả ba |
-| Phim–thể loại | Một hay nhiều thể loại/phim? Có cần bảng liên kết? Quy tắc duy nhất và xóa? | HUY |
-| Phòng–ghế–suất | Quan hệ phòng/cinema, định danh ghế trong phòng, suất thuộc phòng nào, lịch trùng xử lý thế nào? | HUY + QUY |
-| Chống trùng ghế | Định nghĩa ghế theo suất, thời gian giữ, hết hạn; chiến lược khóa và constraint nào được ERD cho phép? | HUY + QUY |
-| Transaction đặt vé | Ranh giới giữ ghế/đặt vé/thanh toán, rollback, retry, deadlock và idempotency? | QUY + HUY |
-| Thanh toán | Tập trạng thái, chuyển trạng thái hợp lệ, webhook trùng/đảo thứ tự, hoàn tiền, đối soát? | QUY |
-| Giá vé/combo | Giá nguồn và snapshot tại booking, đơn vị tiền/làm tròn, thay đổi giá sau đặt? | QUY + HUY |
-| Mã giảm giá | Hiệu lực/thời gian, hạn mức tổng/user, cộng dồn, đồng thời, hoàn quota khi hủy? | QUY + PHUONG |
-| Vé/QR | Mã vé/QR duy nhất ở phạm vi nào, phát sinh ngẫu nhiên, một lần sử dụng, chống quét lại và truy cập trái phép? | QUY + PHUONG |
-| User/quyền | Mapping identity vào booking, reviews và admin; lưu mật khẩu hash, chính sách lưu/xóa? | PHUONG + cả nhóm |
+| D-01 | ERD và khóa | APPROVED |
+| D-02 | Runtime | APPROVED |
+| D-03 | Người dùng và quyền | APPROVED |
+| D-04 | Phòng và lịch | APPROVED |
+| D-05 | Giữ ghế | APPROVED |
+| D-06 | Giá và ưu đãi | APPROVED |
+| D-07 | Thanh toán | APPROVED |
+| D-08 | Vé và đánh giá | APPROVED |
+| D-09 | Migration và đối soát | APPROVED |
 
-Các câu hỏi trên là tiêu chí review, **không phải ràng buộc đã được quyết định**. Chưa khẳng định
-cần thêm bảng nào hoặc đã có unique key chống double booking. Tính đúng phải được chứng minh bằng
-ERD chính thức và kiểm thử cạnh tranh trên DB test sau này.
+## Kết quả duyệt thay đổi
 
-## Biên bản quyết định hiện tại
+- Giữ cả 89 cột gốc. 23 KEEP, 16 RESTORE, 50 RENAME về tên gốc, 10 ADD và 24 REJECT. Số cột toàn schema là 99. 10 cột thêm phục vụ giữ ghế, snapshot giảm giá, an toàn thanh toán và liên kết một vé với một dòng ghế. [Disposition 3.1C](ERD_RECONCILIATION.md)
+- Giữ PK ghép của chi tiết ghế và PK `ma_ve`; giữ UK email, mã ưu đãi, mã đặt vé và QR. Giữ FK vé→đơn và đơn→đánh giá (nullable). Ba FK được chủ dự án chốt bổ sung lần lượt là tác giả đánh giá→người dùng, thanh toán→đơn và chi tiết combo→đơn. Đây là bằng chứng phê duyệt, phần ảnh vẫn được ghi nhận riêng.
+- Chỉ 15 bảng nghiệp vụ. `schema_migrations` và bảng sự kiện thanh toán thuộc các phương án bị loại khỏi baseline. Các cột dành cho cổng thật, quota riêng, thêm trường booking retry và PK số thay thế được ghi REJECT theo từng cột.
+- Việc kiểm trùng lịch, quota, tổng tiền, hợp lệ đánh giá và các đường chuyển trạng thái liên bảng nằm ở hợp đồng service. [Ràng buộc và transaction](DATABASE_CONSTRAINTS.md)
 
-| Quyết định | Trạng thái |
-| --- | --- |
-| Dùng MySQL/PDO lazy | Chọn cho foundation; chưa chạy DB integration |
-| Tổng số 15 bảng | Thông tin sơ bộ từ yêu cầu; chưa được kiểm chứng bằng ERD |
-| Schema, tên bảng/cột và PK/FK chính thức | OPEN — cần ERD |
-| Constraint, transaction và state machine | OPEN — cần nhóm review |
-| Migration/seed | Chỉ có thư mục; không có SQL và không được chạy |
+## Nghiệm thu
 
-Khi chốt: ghi phiên bản/link ERD, ngày, người đồng ý, tác động từng module và test cần thêm.
-Mọi thay đổi database phải qua PR và thống nhất cả ba; chỉ thử trên database local/test đã được phép.
+3.2 phát hành DDL và manifest để review. Bằng chứng kiểm MySQL runtime, lỗi chuyển trạng thái và concurrency thuộc 3.3 trên instance biệt lập. [Ma trận phê duyệt](DATABASE_DECISION_MATRIX.md) · [Báo cáo triển khai](DATABASE_IMPLEMENTATION_REPORT.md)
