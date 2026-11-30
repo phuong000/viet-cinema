@@ -16,9 +16,13 @@ class MovieController
     }
 
     // GET: Danh sách phim
-    public function index()
+    public function index($search = null)
     {
-        return $this->movie->getAll();
+        if ($search !== null && !is_string($search)) {
+            throw new InvalidArgumentException("Từ khóa tìm kiếm không hợp lệ");
+        }
+
+        return $this->movie->getAll($search);
     }
 
     // GET: Chi tiết phim

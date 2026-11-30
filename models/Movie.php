@@ -15,16 +15,25 @@ class Movie
     }
 
     // READ: Lấy tất cả phim kèm tên thể loại
-    public function getAll()
+    public function getAll($search = null)
     {
         $sql = "SELECT m.*, c.name AS category_name
                 FROM movies m
                 INNER JOIN categories c
                 ON m.category_id = c.id
+                WHERE (:search IS NULL OR m.title LIKE :title_search
+                    OR m.director LIKE :director_search
+                    OR c.name LIKE :category_search)
                 ORDER BY m.id DESC";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
+        $term = $search === null ? null : '%' . $search . '%';
+        $stmt->execute([
+            'search' => $term,
+            'title_search' => $term,
+            'director_search' => $term,
+            'category_search' => $term
+        ]);
 
         return $stmt->fetchAll();
     }
@@ -32,7 +41,11 @@ class Movie
     // READ: Lấy phim theo ID
     public function getById($id)
     {
-        $sql = "SELECT m.*, c.name AS category_name
+        $sql = "SELECT m.*, c.name AS category_name,
+                    (SELECT ROUND(AVG(r.rating), 1)
+                     FROM reviews r WHERE r.movie_id = m.id) AS average_rating,
+                    (SELECT COUNT(*) FROM reviews r
+                     WHERE r.movie_id = m.id) AS review_count
                 FROM movies m
                 INNER JOIN categories c
                 ON m.category_id = c.id

@@ -3,18 +3,18 @@
 
 class Database
 {
-    private $host = "localhost";
-    private $db_name = "viet_cinema";
-    private $username = "root";
-    private $password = "Nhgh12112007!!";
-
     public function connect()
     {
         try {
+            $host = getenv('DB_HOST') ?: 'localhost';
+            $dbName = getenv('DB_NAME') ?: 'viet_cinema';
+            $username = getenv('DB_USER') ?: 'root';
+            $password = getenv('DB_PASSWORD') ?: '';
+
             $conn = new PDO(
-                "mysql:host={$this->host};dbname={$this->db_name};charset=utf8mb4",
-                $this->username,
-                $this->password
+                "mysql:host={$host};dbname={$dbName};charset=utf8mb4",
+                $username,
+                $password
             );
 
             $conn->setAttribute(

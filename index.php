@@ -13,9 +13,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/controllers/MovieController.php';
 require_once __DIR__ . '/controllers/CategoryController.php';
-
-$movieController = new MovieController();
-$categoryController = new CategoryController();
+require_once __DIR__ . '/controllers/CinemaController.php';
+require_once __DIR__ . '/controllers/BookingController.php';
 
 function response($status, $message, $data = null)
 {
@@ -66,6 +65,7 @@ try {
     // ================= PHIM =================
 
     if ($resource === 'movies') {
+        $movieController = new MovieController();
 
         switch ($method) {
 
@@ -81,7 +81,7 @@ try {
                 }
 
                 response(200, "Lấy danh sách phim thành công",
-                    $movieController->index());
+                    $movieController->index($_GET['search'] ?? null));
 
             case 'POST':
                 $movieController->store($input);
@@ -103,6 +103,7 @@ try {
     // ================= THỂ LOẠI =================
 
     if ($resource === 'categories') {
+        $categoryController = new CategoryController();
 
         switch ($method) {
 
@@ -137,10 +138,162 @@ try {
         }
     }
 
+    // ================= PHÒNG CHIẾU VÀ GHẾ =================
+
+    if ($resource === 'rooms') {
+        $cinemaController = new CinemaController();
+
+        switch ($method) {
+            case 'GET':
+                response(200, "Lấy danh sách phòng chiếu thành công",
+                    $cinemaController->rooms());
+
+            case 'POST':
+                $cinemaController->createRoom($input);
+                response(201, "Thêm phòng chiếu thành công");
+
+            default:
+                response(405, "Phương thức không được hỗ trợ");
+        }
+    }
+
+    if ($resource === 'seats') {
+        $cinemaController = new CinemaController();
+
+        switch ($method) {
+            case 'GET':
+                if (!isset($_GET['room_id'])) {
+                    throw new InvalidArgumentException("Thiếu room_id");
+                }
+                $showtimeId = isset($_GET['showtime_id'])
+                    ? filter_var($_GET['showtime_id'], FILTER_VALIDATE_INT)
+                    : null;
+                if ($showtimeId === false) {
+                    throw new InvalidArgumentException("Suất chiếu không hợp lệ");
+                }
+                response(200, "Lấy danh sách ghế thành công",
+                    $cinemaController->seats($_GET['room_id'], $showtimeId));
+
+            case 'POST':
+                $cinemaController->addSeat($input);
+                response(201, "Thêm ghế thành công");
+
+            default:
+                response(405, "Phương thức không được hỗ trợ");
+        }
+    }
+
+    // ================= SUẤT CHIẾU =================
+
+    if ($resource === 'showtimes') {
+        $cinemaController = new CinemaController();
+
+        switch ($method) {
+            case 'GET':
+                if (isset($_GET['id'])) {
+                    response(200, "Lấy thông tin suất chiếu thành công",
+                        $cinemaController->showtime(getId()));
+                }
+                response(200, "Lấy danh sách suất chiếu thành công",
+                    $cinemaController->showtimes(
+                        $_GET['movie_id'] ?? null,
+                        $_GET['date'] ?? null
+                    ));
+
+            case 'POST':
+                $cinemaController->createShowtime($input);
+                response(201, "Tạo suất chiếu thành công");
+
+            default:
+                response(405, "Phương thức không được hỗ trợ");
+        }
+    }
+
+    // ================= ĐÁNH GIÁ =================
+
+    if ($resource === 'reviews') {
+        $cinemaController = new CinemaController();
+
+        switch ($method) {
+            case 'GET':
+                if (!isset($_GET['movie_id'])) {
+                    throw new InvalidArgumentException("Thiếu movie_id");
+                }
+                response(200, "Lấy danh sách đánh giá thành công",
+                    $cinemaController->reviews($_GET['movie_id']));
+
+            case 'POST':
+                $cinemaController->createReview($input);
+                response(201, "Gửi đánh giá thành công");
+
+            default:
+                response(405, "Phương thức không được hỗ trợ");
+        }
+    }
+
+    // ================= COMBO VÀ MÃ GIẢM GIÁ =================
+
+    if ($resource === 'combos') {
+        $cinemaController = new CinemaController();
+
+        switch ($method) {
+            case 'GET':
+                response(200, "Lấy danh sách combo thành công",
+                    $cinemaController->combos());
+
+            case 'POST':
+                $cinemaController->createCombo($input);
+                response(201, "Thêm combo thành công");
+
+            default:
+                response(405, "Phương thức không được hỗ trợ");
+        }
+    }
+
+    if ($resource === 'discounts') {
+        $cinemaController = new CinemaController();
+
+        switch ($method) {
+            case 'GET':
+                response(200, "Lấy danh sách mã giảm giá thành công",
+                    $cinemaController->discounts());
+
+            case 'POST':
+                $cinemaController->createDiscount($input);
+                response(201, "Tạo mã giảm giá thành công");
+
+            default:
+                response(405, "Phương thức không được hỗ trợ");
+        }
+    }
+
+    // ================= ĐẶT VÉ VÀ THANH TOÁN DEMO =================
+
+    if ($resource === 'bookings') {
+        $bookingController = new BookingController();
+        if ($method !== 'POST') {
+            response(405, "Phương thức không được hỗ trợ");
+        }
+        response(201, "Tạo đơn đặt vé thành công",
+            $bookingController->create($input));
+    }
+
+    if ($resource === 'payments') {
+        $bookingController = new BookingController();
+        if ($method !== 'POST') {
+            response(405, "Phương thức không được hỗ trợ");
+        }
+        response(200, "Thanh toán demo thành công",
+            $bookingController->mockPay($input));
+    }
+
     response(404, "API không tồn tại");
 
 } catch (InvalidArgumentException $e) {
     response(422, $e->getMessage());
+
+} catch (DomainException $e) {
+    response(409, $e->getMessage());
 
 } catch (RuntimeException $e) {
     response(404, $e->getMessage());
