@@ -28,7 +28,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="result-icon">
             <i class="fas fa-check"></i>
         </div>
-        
+
         <h2 style="margin-bottom: 8px;">Đặt vé thành công!</h2>
         <p style="color: var(--text-secondary); margin-bottom: 24px;">
             Cảm ơn bạn đã đặt vé tại <strong>Viet Cinema</strong>

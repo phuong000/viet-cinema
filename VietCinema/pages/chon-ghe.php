@@ -141,7 +141,7 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Order Summary -->
         <div class="order-summary">
             <h3>Thông tin đặt vé</h3>
-            
+
             <div class="summary-row">
                 <span>Phim</span>
                 <span>Avengers: Endgame</span>
@@ -154,17 +154,17 @@ require_once __DIR__ . '/../includes/header.php';
                 <span>Phòng</span>
                 <span>Phòng 3</span>
             </div>
-            
+
             <div class="summary-row" style="margin-top: 16px;">
                 <span>Ghế đã chọn</span>
                 <span id="selectedSeatsText" style="color: var(--primary); font-weight: 600;">Chưa chọn</span>
             </div>
-            
+
             <div class="summary-row">
                 <span>Số lượng</span>
                 <span id="seatCount">0 ghế</span>
             </div>
-            
+
             <div class="summary-row total">
                 <span>Tạm tính</span>
                 <span id="totalPrice">0 đ</span>
@@ -186,7 +186,7 @@ require_once __DIR__ . '/../includes/header.php';
     seats.forEach(seat => {
         seat.addEventListener('click', () => {
             const seatId = seat.dataset.seat;
-            
+
             if (selectedSeats.has(seatId)) {
                 selectedSeats.delete(seatId);
                 seat.classList.remove('selected');
@@ -198,7 +198,7 @@ require_once __DIR__ . '/../includes/header.php';
                 selectedSeats.add(seatId);
                 seat.classList.add('selected');
             }
-            
+
             updateSummary();
         });
     });
@@ -206,15 +206,15 @@ require_once __DIR__ . '/../includes/header.php';
     function updateSummary() {
         const seatsArray = Array.from(selectedSeats).sort();
         const count = seatsArray.length;
-        
+
         document.getElementById('selectedSeatsText').textContent = count > 0 ? seatsArray.join(', ') : 'Chưa chọn';
         document.getElementById('seatCount').textContent = count + ' ghế';
-        
+
         let total = 0;
         seatsArray.forEach(s => {
             total += s.startsWith('D') || s.startsWith('E') ? priceVip : priceNormal;
         });
-        
+
         document.getElementById('totalPrice').textContent = total.toLocaleString('vi-VN') + ' đ';
     }
 </script>

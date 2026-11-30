@@ -11,7 +11,7 @@ require_once __DIR__ . '/includes/header.php';
         <p style="color: var(--text-secondary); font-size: 1.15rem; margin-bottom: 32px;">
             Hệ thống đặt vé xem phim trực tuyến
         </p>
-        
+
         <a href="pages/chon-suat.php" class="btn btn-primary btn-lg">
             Đặt vé ngay <i class="fas fa-ticket-alt"></i>
         </a>

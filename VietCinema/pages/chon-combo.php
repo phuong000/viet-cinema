@@ -88,7 +88,7 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Order Summary -->
         <div class="order-summary">
             <h3>Hóa đơn</h3>
-            
+
             <div class="summary-row">
                 <span>Phim</span>
                 <span>Avengers: Endgame</span>
@@ -105,17 +105,17 @@ require_once __DIR__ . '/../includes/header.php';
                 <span>Vé (2 x 90.000)</span>
                 <span>180.000 đ</span>
             </div>
-            
+
             <div class="summary-row" id="comboRow" style="display: none;">
                 <span id="comboName">Combo</span>
                 <span id="comboPrice">0 đ</span>
             </div>
-            
+
             <div class="summary-row" id="discountRow" style="display: none;">
                 <span>Giảm giá</span>
                 <span id="discountAmount" style="color: var(--success);">-0 đ</span>
             </div>
-            
+
             <div class="summary-row total">
                 <span>Tổng cộng</span>
                 <span id="finalTotal">180.000 đ</span>
@@ -124,7 +124,7 @@ require_once __DIR__ . '/../includes/header.php';
             <a href="ket-qua.php" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 20px;">
                 Thanh toán <i class="fas fa-lock"></i>
             </a>
-            
+
             <p style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 12px;">
                 Bằng việc thanh toán, bạn đồng ý với điều khoản của Viet Cinema
             </p>
@@ -142,12 +142,12 @@ require_once __DIR__ . '/../includes/header.php';
         card.addEventListener('click', function() {
             document.querySelectorAll('.combo-card').forEach(c => c.classList.remove('selected'));
             this.classList.add('selected');
-            
+
             comboPrice = parseInt(this.dataset.price);
             document.getElementById('comboRow').style.display = 'flex';
             document.getElementById('comboName').textContent = this.dataset.name;
             document.getElementById('comboPrice').textContent = comboPrice.toLocaleString('vi-VN') + ' đ';
-            
+
             updateTotal();
         });
     });
@@ -155,7 +155,7 @@ require_once __DIR__ . '/../includes/header.php';
     function applyDiscount() {
         const code = document.getElementById('discountCode').value.trim().toUpperCase();
         const msg = document.getElementById('discountMessage');
-        
+
         if (code === 'VIET2026') {
             discount = 30000;
             msg.style.display = 'block';

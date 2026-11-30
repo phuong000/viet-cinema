@@ -88,7 +88,7 @@ require_once __DIR__ . '/../includes/header.php';
         <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 0.9rem;">
             <i class="fas fa-map-marker-alt"></i> 123 Nguyễn Huệ, Quận 1, TP.HCM
         </p>
-        
+
         <div style="margin-bottom: 12px; color: var(--text-secondary); font-size: 0.9rem;">2D - Phụ đề</div>
         <div class="time-list">
             <div class="time-item">10:30</div>
@@ -104,7 +104,7 @@ require_once __DIR__ . '/../includes/header.php';
         <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 0.9rem;">
             <i class="fas fa-map-marker-alt"></i> 456 Nguyễn Văn Linh, Quận 7, TP.HCM
         </p>
-        
+
         <div style="margin-bottom: 12px; color: var(--text-secondary); font-size: 0.9rem;">2D - Phụ đề</div>
         <div class="time-list">
             <div class="time-item">11:00</div>
