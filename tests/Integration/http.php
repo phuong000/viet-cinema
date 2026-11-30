@@ -102,7 +102,7 @@ try {
     foreach (['/movies', '/movies/sample', '/showtimes', '/login', '/register', '/booking', '/admin/demo'] as $path) {
         verify(request($base, $path)['status'] === 200, 'HTTP placeholder ' . $path);
     }
-    verify(request($base, '/admin')['status'] === 403, 'HTTP real admin denied');
+    verify(request($base, '/admin')['status'] === 401, 'HTTP real admin requires authentication');
     verify(request($base, '/movies/unknown')['status'] === 404, 'HTTP unknown movie 404');
     verify(request($base, '/bad%ZZ')['status'] === 400, 'HTTP malformed URL 400');
     verify(request($base, '/%2e%2e/config/database.php')['status'] === 400, 'HTTP encoded traversal 400');
@@ -138,12 +138,12 @@ try {
     verify(request($base, '/login', 'POST', ['_token' => $token], $foreignCookie)['status'] === 403, 'HTTP cross-session CSRF rejected');
     $invalid = request($base, '/login', 'POST', ['_token' => $token, 'email' => 'bad', 'password' => 'x'], $cookie);
     verify($invalid['status'] === 422 && str_contains($invalid['body'], 'role="alert"'), 'HTTP validation errors');
-    $data = ['_token' => $token, 'email' => 'test@example.com', 'password' => 'demo-only-123'];
+    $data = ['_token' => $token, 'email' => 'bad', 'password' => 'demo-only-123'];
     $valid = request($base, '/login', 'POST', $data, $cookie);
-    verify($valid['status'] === 200 && str_contains($valid['body'], 'alert-success'), 'HTTP valid CSRF reaches placeholder');
+    verify($valid['status'] === 422 && str_contains($valid['body'], 'role="alert"'), 'HTTP valid CSRF reaches credential validation');
     verify(!str_contains($valid['body'], 'demo-only-123'), 'HTTP password never reflected');
-    verify(request($base, '/admin', 'GET', null, $cookie)['status'] === 403, 'HTTP form does not grant admin');
-    verify(request($base, '/register', 'POST', $data, $cookie)['status'] === 200, 'HTTP register placeholder valid POST');
+    verify(request($base, '/admin', 'GET', null, $cookie)['status'] === 401, 'HTTP invalid form does not grant admin');
+    verify(request($base, '/register', 'POST', $data, $cookie)['status'] === 422, 'HTTP register validation rejects incomplete fields');
     $fixture = server('tests/Integration/router.php');
     $error = request($fixture, '/throw');
     verify($error['status'] === 500 && !str_contains($error['body'], 'PRIVATE_SENTINEL')

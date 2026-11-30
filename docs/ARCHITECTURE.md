@@ -27,9 +27,9 @@ vẫn trả 404; method không được đăng ký trả 405 với Allow. Global
 của route theo thứ tự đăng ký. Không gọi Router trực tiếp để phục vụ web và bỏ qua Application.
 `OPTIONS` không thay đổi dữ liệu; không có CORS mặc định.
 
-`RequireAccess` nhận `AccessPolicy` và tên permission. `DenyAccess` luôn từ chối; `/admin` được khóa.
-`/admin/demo` là giao diện tĩnh công khai tách riêng, không phải endpoint nghiệp vụ hoặc nguồn dữ liệu admin.
-PHUONG sẽ cung cấp policy đọc identity đã xác thực và quyền từ nguồn tin cậy; không tin role từ request.
+`RequireAccess` nhận `AccessPolicy` và tên permission. `SessionAccess` xác minh phiên và đọc quyền
+từ MySQL. `/admin` dùng `RequireAccess::admin()`. `/admin/demo` là bản xem trước tĩnh công khai.
+[Hợp đồng Auth cho các module](AUTH_MODULE_CONTRACT.md)
 
 ## Các lớp
 
@@ -68,6 +68,6 @@ Hiện chưa có DTO/interface cho nghiệp vụ chưa chốt, tránh định ng
 
 ## Giới hạn foundation
 
-Chưa có auth thật, CRUD, payment, upload hoặc schema SQL. Không có debug route trong app.
+CRUD, thanh toán và upload còn thuộc các mốc nghiệp vụ tiếp theo. Không có debug route trong app.
 Fixture test nằm ngoài public, chỉ được dùng khi chạy HTTP suite. Không coi foundation là production-ready
 hoặc toàn bộ Viet Cinema đã hoàn thành. Quy trình và chứng cứ nghiệm thu nằm ở FOUNDATION_REPORT.md.

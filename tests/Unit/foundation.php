@@ -63,9 +63,9 @@ $app = Application::boot();
 check($app->handle(new Request('POST', '/login'))->status === 403, 'Global CSRF prevents POST');
 check($app->handle(new Request('POST', '/login', ['_token' => $token]))->status === 403, 'CSRF token must be in body, not query string');
 check($app->handle(new Request('POST', '/login', [], ['_token' => $token]))->status === 422, 'Valid CSRF reaches validation');
-$valid = $app->handle(new Request('POST', '/login', [], ['_token' => $token, 'email' => 'test@example.com', 'password' => 'demo-only-123']));
-check($valid->status === 200 && !Session::get('user') && !Session::get('role'), 'Placeholder never grants identity or role');
-check($app->handle(new Request('GET', '/admin'))->status === 403, 'Real admin route denied by default');
+$invalid = $app->handle(new Request('POST', '/login', [], ['_token' => $token, 'email' => 'bad', 'password' => 'demo-only-123']));
+check($invalid->status === 422 && !Session::get('_auth'), 'Invalid form never establishes an identity');
+check($app->handle(new Request('GET', '/admin'))->status === 401, 'Real admin route requires authentication');
 foreach (['/movies', '/movies/sample', '/showtimes', '/login', '/register', '/booking', '/admin/demo'] as $path) {
     check($app->handle(new Request('GET', $path))->status === 200, 'Module placeholder ' . $path);
 }

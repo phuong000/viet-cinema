@@ -3,4 +3,4 @@
 <div class="stat-grid"><section class="panel"><p>Phim</p><h2>—</h2><p>Chưa kết nối dữ liệu</p></section>
     <section class="panel"><p>Đặt vé</p><h2>—</h2><p>Chưa kết nối dữ liệu</p></section>
     <section class="panel"><p>Thành viên</p><h2>—</h2><p>Chưa kết nối dữ liệu</p></section></div>
-<div class="alert">Trang này không cấp quyền quản trị. Khu vực quản trị thực tế đang khóa.</div>
+<div class="alert">Đây là bản xem trước công khai với dữ liệu minh họa.</div>

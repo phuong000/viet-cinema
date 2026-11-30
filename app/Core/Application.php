@@ -37,14 +37,20 @@ final class Application
     {
         $status = $error instanceof HttpException ? $error->status : 500;
         if ($status === 500) {
-            error_log((string) $error);
+            self::logException($error);
         }
         try {
             return Response::error($status);
         } catch (\Throwable $renderError) {
-            error_log((string) $renderError);
+            self::logException($renderError);
             return new Response('Request could not be processed.', $status);
         }
+    }
+
+    private static function logException(\Throwable $error): void
+    {
+        // Exception messages and stack arguments may contain database or request credentials.
+        error_log(sprintf('%s at %s:%d', get_class($error), basename($error->getFile()), $error->getLine()));
     }
 
     private function asset(Request $request): Response

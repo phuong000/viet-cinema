@@ -11,7 +11,7 @@
 </head>
 <body>
     <a class="skip-link" href="#main">Đến nội dung chính</a>
-    <?= View::render('partials/header') ?>
+    <?= View::render('partials/header', ['currentUser' => $currentUser ?? null]) ?>
     <main id="main" class="container">
         <?= View::render('partials/alerts', ['errors' => $errors ?? [], 'message' => $message ?? null]) ?>
         <?= $content ?>
