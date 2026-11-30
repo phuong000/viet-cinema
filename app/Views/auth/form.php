@@ -1,18 +1,68 @@
 <?php
 use App\Core\Csrf;
 use App\Core\View;
+
+$register = $mode === 'register';
+$fields = $register
+    ? [
+        ['ho_ten', 'Họ và tên', 'text', 'name', true, 150],
+        ['email', 'Email', 'email', 'email', true, 254],
+        ['so_dien_thoai', 'Số điện thoại (không bắt buộc)', 'tel', 'tel', false, 24],
+        ['ngay_sinh', 'Ngày sinh (không bắt buộc)', 'date', 'bday', false, null],
+    ]
+    : [['email', 'Email', 'email', 'email', true, 254]];
 ?>
-<section class="form-shell"><div><p class="eyebrow">Viet Cinema / Thành viên</p><h1><?= View::escape($title) ?></h1>
-    <p class="lead">Một tài khoản. Nhiều trải nghiệm điện ảnh.</p>
-    <p class="muted">Biểu mẫu minh họa. Chưa đăng nhập hoặc tạo tài khoản. Vui lòng dùng thông tin thử nghiệm.</p></div>
+<section class="form-shell">
+    <div>
+        <p class="eyebrow">Viet Cinema / Thành viên</p>
+        <h1><?= View::escape($title) ?></h1>
+    </div>
     <form class="panel" method="post" action="/<?= View::escape($mode) ?>">
         <input type="hidden" name="_token" value="<?= View::escape(Csrf::token()) ?>">
-        <label for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="ban@example.com">
-        <label for="password">Mật khẩu</label><div class="password-field">
-            <input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="<?= $mode === 'register' ? 'new-password' : 'current-password' ?>">
-            <button class="password-toggle" type="button" data-password-toggle aria-controls="password" aria-pressed="false">Hiện</button></div>
-        <button class="button" type="submit">Kiểm tra biểu mẫu</button>
-        <p><?= $mode === 'login' ? 'Chưa có tài khoản?' : 'Đã có tài khoản?' ?>
-            <a class="text-link" href="/<?= $mode === 'login' ? 'register' : 'login' ?>"><?= $mode === 'login' ? 'Đăng ký' : 'Đăng nhập' ?></a></p>
+        <?php if ($fieldErrors !== []) : ?>
+            <div class="alert alert-error" role="alert">
+                <?= View::escape($fieldErrors['login'] ?? 'Vui lòng kiểm tra các trường được đánh dấu.') ?>
+            </div>
+        <?php endif; ?>
+        <?php foreach ($fields as [$name, $label, $type, $autocomplete, $required, $max]) : ?>
+            <label for="<?= View::escape($name) ?>"><?= View::escape($label) ?></label>
+            <input id="<?= View::escape($name) ?>" name="<?= View::escape($name) ?>"
+                type="<?= View::escape($type) ?>" autocomplete="<?= View::escape($autocomplete) ?>"
+                value="<?= View::escape($formValues[$name]) ?>"<?= $required ? ' required' : '' ?>
+                <?= $max === null ? '' : 'maxlength="' . $max . '"' ?>
+                <?php if (isset($fieldErrors[$name])) : ?> aria-invalid="true" aria-describedby="<?= $name ?>-error"<?php endif; ?>>
+            <?php if (isset($fieldErrors[$name])) : ?>
+                <p class="auth-field-error" id="<?= $name ?>-error"><?= View::escape($fieldErrors[$name]) ?></p>
+            <?php endif; ?>
+        <?php endforeach; ?>
+        <label for="password">Mật khẩu</label>
+        <div class="password-field">
+            <input id="password" name="password" type="password" required maxlength="72"
+                autocomplete="<?= $register ? 'new-password' : 'current-password' ?>"
+                <?= $register ? 'minlength="8"' : '' ?>
+                <?php if (isset($fieldErrors['password'])) : ?> aria-invalid="true" aria-describedby="password-error"<?php endif; ?>>
+            <button class="password-toggle" type="button" data-password-toggle aria-controls="password"
+                aria-pressed="false">Hiện</button>
+        </div>
+        <?php if (isset($fieldErrors['password'])) : ?>
+            <p class="auth-field-error" id="password-error"><?= View::escape($fieldErrors['password']) ?></p>
+        <?php endif; ?>
+        <?php if ($register) : ?>
+            <label for="password_confirmation">Xác nhận mật khẩu</label>
+            <input id="password_confirmation" name="password_confirmation" type="password"
+                required minlength="8" maxlength="72" autocomplete="new-password"
+                <?php if (isset($fieldErrors['password_confirmation'])) : ?>
+                    aria-invalid="true" aria-describedby="password_confirmation-error"
+                <?php endif; ?>>
+            <?php if (isset($fieldErrors['password_confirmation'])) : ?>
+                <p class="auth-field-error" id="password_confirmation-error">
+                    <?= View::escape($fieldErrors['password_confirmation']) ?>
+                </p>
+            <?php endif; ?>
+        <?php endif; ?>
+        <button class="button" type="submit"><?= View::escape($title) ?></button>
+        <p><?= $register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?' ?>
+            <a class="text-link" href="/<?= $register ? 'login' : 'register' ?>"><?= $register ? 'Đăng nhập' : 'Đăng ký' ?></a>
+        </p>
     </form>
 </section>

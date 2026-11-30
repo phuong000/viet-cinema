@@ -128,7 +128,7 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
         const mime = response.headers()['content-type'].split(';')[0];
         check(response.status() === 200 && (mime === type || (type === 'text/javascript' && mime === 'application/javascript')), `Apache asset ${url}`);
     }
-    check((await api.get('/admin')).status() === 403, 'Apache real admin denied');
+    check((await api.get('/admin')).status() === 401, 'Apache real admin requires authentication');
     const wrongMethod = await api.post('/');
     check(wrongMethod.status() === 405 && wrongMethod.headers().allow === 'GET, HEAD', 'Apache 405 and Allow');
     check((await api.get('/bad%ZZ')).status() === 400, 'Apache malformed URI 400');
@@ -142,11 +142,11 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
         check((await api.post(url, { form: { email: 'test@example.com' } })).status() === 403, `Apache missing CSRF ${url}`);
         check((await api.post(url, { form: { _token: 'bad' } })).status() === 403, `Apache invalid CSRF ${url}`);
         check((await api.post(url, { form: { _token: token, email: 'bad', password: 'x' } })).status() === 422, `Apache validation ${url}`);
-        const valid = await api.post(url, { form: { _token: token, email: 'test@example.com', password: 'demo-only-123' } });
+        const valid = await api.post(url, { form: { _token: token, email: 'bad', password: 'demo-only-123' } });
         const body = await valid.text();
-        check(valid.status() === 200 && body.includes('alert-success') && !body.includes('demo-only-123'), `Apache session and valid CSRF ${url}`);
+        check(valid.status() === 422 && body.includes('role="alert"') && !body.includes('demo-only-123'), `Apache session and valid CSRF ${url}`);
     }
-    check((await api.get('/admin')).status() === 403, 'Apache demo forms grant no admin');
+    check((await api.get('/admin')).status() === 401, 'Apache invalid forms grant no admin');
     const error = await api.get('/throw');
     const errorBody = await error.text();
     check(error.status() === 500 && !errorBody.includes('PRIVATE_SENTINEL') && !errorBody.includes('Stack trace')
@@ -194,13 +194,17 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
                 await page.waitForURL(base + '/movies');
                 await page.goto(base + url, { waitUntil: 'networkidle' });
                 if (name === 'login' || name === 'register') {
-                    await page.locator('#email').fill('test@example.com');
+                    await page.locator('#email').fill('test@example.test');
                     await page.locator('#password').fill('demo-only-123');
                     await page.locator('[data-password-toggle]').click();
                     if (await page.locator('#password').getAttribute('type') !== 'text') throw new Error('Password toggle did not reveal');
                     await page.locator('[data-password-toggle]').click();
-                    await Promise.all([page.waitForNavigation(), page.locator('button[type=submit]').click()]);
-                    if (!await page.locator('.alert-success').isVisible()) throw new Error('Form did not reach placeholder');
+                    // Exercise server validation without connecting the Apache regression to a database.
+                    await page.locator('form.panel').evaluate(form => {
+                        form.elements.email.value = 'bad';
+                        form.submit();
+                    });
+                    await page.locator('.alert-error').waitFor();
                     await page.goto(base + url, { waitUntil: 'networkidle' });
                 }
                 await page.locator('footer a[href="/admin/demo"]').scrollIntoViewIfNeeded();

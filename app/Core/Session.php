@@ -20,6 +20,7 @@ final class Session
         }
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
+        ini_set('session.gc_maxlifetime', '1800');
         $directory = dirname(__DIR__, 2) . '/storage/cache/sessions';
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
             throw new \RuntimeException('Session storage is unavailable.');
@@ -42,6 +43,42 @@ final class Session
     {
         self::start();
         $_SESSION[$key] = $value;
+    }
+
+    public static function forget(string ...$keys): void
+    {
+        self::start();
+        foreach ($keys as $key) {
+            unset($_SESSION[$key]);
+        }
+    }
+
+    public static function renew(): void
+    {
+        self::start();
+        if (!session_regenerate_id(true)) {
+            throw new \RuntimeException('Session could not be renewed.');
+        }
+    }
+
+    public static function rejectedCookie(): bool
+    {
+        self::start();
+        $cookie = $_COOKIE[session_name()] ?? null;
+        return $cookie !== null && (!is_string($cookie) || $cookie !== session_id());
+    }
+
+    public static function destroy(): void
+    {
+        self::start();
+        $name = session_name();
+        $options = self::cookieOptions();
+        unset($options['lifetime']);
+        $_SESSION = [];
+        if (!session_destroy() || !setcookie($name, '', ['expires' => 1] + $options)) {
+            throw new \RuntimeException('Session could not be destroyed.');
+        }
+        unset($_COOKIE[$name]);
     }
 
     public static function flash(string $type, string $message): void

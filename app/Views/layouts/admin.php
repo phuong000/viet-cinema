@@ -9,10 +9,11 @@
 </head>
 <body>
     <a class="skip-link" href="#main">Đến nội dung chính</a>
-    <?= View::render('partials/header') ?>
+    <?= View::render('partials/header', ['currentUser' => $currentUser ?? null]) ?>
     <div class="container admin-shell">
         <aside class="panel"><p class="eyebrow">Viet Cinema Studio</p><h2>Quản trị</h2>
-            <p>Giao diện minh họa</p><a href="/">Về trang chủ ↗</a></aside>
+            <?php if ($demo ?? false) : ?><p>Giao diện minh họa</p><?php endif; ?>
+            <a href="/">Về trang chủ ↗</a></aside>
         <main id="main"><?= $content ?></main>
     </div>
     <?= View::render('partials/footer') ?>

@@ -11,6 +11,7 @@ final class Request
         private readonly array $query = [],
         private readonly array $body = [],
         private readonly array $parameters = [],
+        public readonly string $clientAddress = '',
     ) {
     }
 
@@ -30,7 +31,7 @@ final class Request
             && str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/x-www-form-urlencoded')) {
             parse_str((string) file_get_contents('php://input'), $body);
         }
-        return new self($method, $path, $_GET, $body);
+        return new self($method, $path, $_GET, $body, [], $_SERVER['REMOTE_ADDR'] ?? '');
     }
 
     public function input(string $key, string $default = ''): string
@@ -51,6 +52,6 @@ final class Request
 
     public function withParameters(array $parameters): self
     {
-        return new self($this->method, $this->path, $this->query, $this->body, $parameters);
+        return new self($this->method, $this->path, $this->query, $this->body, $parameters, $this->clientAddress);
     }
 }
