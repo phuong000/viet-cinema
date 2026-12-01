@@ -109,7 +109,7 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
     await ready(base + '/health', apacheProcess);
     result.server = { type: 'Apache mod_php', address: base, documentRoot: 'public/', globalConfigChanged: false };
     api = await request.newContext({ baseURL: base });
-    const pages = [['home', '/', 200], ['movies', '/movies', 200], ['movie', '/movies/sample', 200],
+    const pages = [['home', '/', 200], ['movies', '/movies', 200], ['movie', '/movies/1', 404],
         ['showtimes', '/showtimes', 200], ['login', '/login', 200], ['register', '/register', 200],
         ['booking', '/booking', 200], ['admin-demo', '/admin/demo', 200], ['error', '/missing', 404]];
     for (const [, url, status] of pages) {
@@ -163,6 +163,7 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
         const folder = path.join(output, viewport);
         fs.mkdirSync(folder, { recursive: true });
         const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 800 });
+        const servedAssets = new Set();
         for (const [name, url, status] of pages) {
             const page = await context.newPage();
             const errors = [];
@@ -170,7 +171,13 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
             const resources = [];
             page.on('pageerror', error => errors.push(error.message));
             page.on('requestfailed', req => failedRequests.push({ url: req.url(), error: req.failure()?.errorText }));
-            page.on('response', res => { if (['stylesheet', 'script', 'image'].includes(res.request().resourceType())) resources.push({ path: new URL(res.url()).pathname, status: res.status() }); });
+            page.on('response', res => {
+                if (!['stylesheet', 'script', 'image'].includes(res.request().resourceType())) return;
+                const url = res.url();
+                const status = res.status();
+                if (status === 200) servedAssets.add(url);
+                resources.push({ path: new URL(url).pathname, status, reused: status === 304 && servedAssets.has(url) });
+            });
             const response = await page.goto(base + url, { waitUntil: 'networkidle' });
             const metrics = await page.evaluate(() => {
                 const visible = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
@@ -215,7 +222,7 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
             const row = { viewport, page: name, path: url, status: response.status(), metrics, interactions, errors, failedRequests, resources };
             row.pass = row.status === status && metrics.scrollWidth <= metrics.clientWidth && metrics.outside.length === 0
                 && metrics.header && metrics.footer && metrics.main && metrics.styled && interactions && errors.length === 0
-                && failedRequests.length === 0 && resources.length > 0 && resources.every(r => r.status === 200);
+                && failedRequests.length === 0 && resources.length > 0 && resources.every(r => r.status === 200 || (r.status === 304 && r.reused));
             result.responsive.push(row);
             check(row.pass, `Responsive ${viewport} ${url}`);
             fs.writeFileSync(path.join(folder, `${name}.json`), JSON.stringify(row, null, 2) + '\n');

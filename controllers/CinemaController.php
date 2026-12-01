@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../legacy/deny-entry-point.php';
+
 require_once __DIR__ . '/../models/Cinema.php';
 require_once __DIR__ . '/../models/Movie.php';
 

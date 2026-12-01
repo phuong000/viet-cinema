@@ -56,3 +56,5 @@ Trong handler tạo đơn, lấy `ma_nguoi_dung` từ `SessionAccess`. Kiểm ch
 
 - PHUONG phụ trách `app/Models/Auth/`, `app/Services/Auth/`, `app/Controllers/Auth/`, `app/Controllers/Admin/`, `app/Views/auth/`, `app/Views/admin/`, `routes/auth.php`, `routes/admin.php`, middleware Auth/CSRF, phiên và phần điều hướng dùng chung.
 - HUY và QUY dùng các API đọc của `SessionAccess`, `RequireAccess`, `AccessPolicy`, `Role`, `User` và `Csrf` theo bảng trên. Cả hai dùng chung login, session và authorization.
+
+[Hợp đồng tích hợp Auth, Catalog và Booking · P-INT-03](integration/INTER_MODULE_CONTRACT.md)

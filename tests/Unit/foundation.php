@@ -66,10 +66,11 @@ check($app->handle(new Request('POST', '/login', [], ['_token' => $token]))->sta
 $invalid = $app->handle(new Request('POST', '/login', [], ['_token' => $token, 'email' => 'bad', 'password' => 'demo-only-123']));
 check($invalid->status === 422 && !Session::get('_auth'), 'Invalid form never establishes an identity');
 check($app->handle(new Request('GET', '/admin'))->status === 401, 'Real admin route requires authentication');
-foreach (['/movies', '/movies/sample', '/showtimes', '/login', '/register', '/booking', '/admin/demo'] as $path) {
+foreach (['/movies', '/showtimes', '/login', '/register', '/booking', '/admin/demo'] as $path) {
     check($app->handle(new Request('GET', $path))->status === 200, 'Module placeholder ' . $path);
 }
 check($app->handle(new Request('GET', '/movies/not-real'))->status === 404, 'Unknown movie rejected');
+check($app->handle(new Request('GET', '/movies/sample'))->status === 404, 'Retired sample movie rejected');
 $events = new ArrayObject();
 $makeMiddleware = static fn (string $name): Middleware => new class ($events, $name) implements Middleware {
     public function __construct(private ArrayObject $events, private string $name)

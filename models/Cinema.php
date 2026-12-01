@@ -1,6 +1,9 @@
 <?php
 
-require_once __DIR__ . '/../config/database.php';
+use App\Core\Database;
+
+require_once __DIR__ . '/../legacy/deny-entry-point.php';
+require_once __DIR__ . '/../bootstrap.php';
 
 class Cinema
 {
@@ -8,8 +11,7 @@ class Cinema
 
     public function __construct()
     {
-        $database = new Database();
-        $this->conn = $database->connect();
+        $this->conn = Database::connection();
     }
 
     public function getRooms()

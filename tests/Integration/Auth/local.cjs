@@ -9,9 +9,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 
-const [mysql, php, playwright, chrome] = process.argv.slice(2);
+const options = process.argv.slice(2);
+const withCatalog = options.includes('--catalog');
+const [mysql, php, playwright, chrome] = options.filter(option => option !== '--catalog');
 if (!mysql || !php || Boolean(playwright) !== Boolean(chrome)) {
-    throw new Error('Usage: node tests/Integration/Auth/local.cjs <mysql-bin> <php.exe> [<playwright-directory> <chrome.exe>]');
+    throw new Error('Usage: node tests/Integration/Auth/local.cjs <mysql-bin> <php.exe> [<playwright-directory> <chrome.exe>] [--catalog]');
 }
 const root = path.resolve(__dirname, '../../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-auth-integration-'));
@@ -36,7 +38,7 @@ function start(command, args, cwd, env, stdio) {
 
 async function worker(environment) {
     const address = '127.0.0.1:' + await port();
-    const process = start(path.resolve(php), ['-S', address, '-t', 'public', 'public/index.php'],
+    const process = start(path.resolve(php), ['-d', 'upload_max_filesize=6M', '-d', 'post_max_size=8M', '-S', address, '-t', 'public', 'public/index.php'],
         scratch, environment, ['ignore', 'ignore', 'ignore']);
     workers.push(process);
     const base = 'http://' + address;
@@ -111,6 +113,7 @@ async function main() {
     fs.mkdirSync(path.join(scratch, 'storage/cache'), { recursive: true });
     fs.mkdirSync(path.join(scratch, 'storage/logs'), { recursive: true });
     const databasePort = await port();
+    assert.notEqual(databasePort, 3306);
     const databasePassword = randomBytes(24).toString('hex');
     const demoPassword = randomBytes(24).toString('hex');
     const environment = { ...process.env, APP_ENV: 'local', SESSION_SECURE: 'false',
@@ -162,6 +165,21 @@ async function main() {
             await responsive(base, demoPassword);
         } else {
             console.log('NOT RUN [responsive-auth] Playwright and Chrome paths omitted.');
+        }
+        if (withCatalog) {
+            const catalog = start(path.resolve(php), [path.join(root, 'tests/Integration/Catalog/run.php'), base, scratch],
+                root, testEnvironment, 'inherit');
+            assert.equal((await catalog.result).code, 0, 'Catalog MySQL / HTTP suite failed.');
+            if (playwright) {
+                const runCatalogBrowser = require('../Catalog/browser.cjs');
+                await runCatalogBrowser({
+                    chromium: require(path.resolve(playwright)).chromium,
+                    executablePath: path.resolve(chrome), base, demoPassword,
+                    posterFixture: path.join(scratch, 'fixture-one.png'),
+                });
+            } else {
+                console.log('NOT RUN [responsive-catalog] Playwright and Chrome paths omitted.');
+            }
         }
     } finally {
         for (const worker of workers) {

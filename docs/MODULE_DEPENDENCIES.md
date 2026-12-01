@@ -22,3 +22,5 @@
 Module chủ sở hữu ghi dữ liệu, gồm cả thao tác phát từ Administration. Service điều phối mở/commit/rollback, service phụ truyền cùng PDO và tuân [thứ tự khóa](DATABASE_CONSTRAINTS.md#quy-tắc-khóa-và-mốc-giờ). ID số truyền dưới dạng chuỗi, giá VND theo đơn vị đồng, UTC API theo ISO 8601 và giao diện đổi sang `Asia/Ho_Chi_Minh`. Hợp đồng đọc khả dụng trả ảnh chụp. Giữ ghế luôn đọc lại dưới khóa.
 
 PHUONG giữ manifest/checksum và điều phối 3.3. HUY xác thực đệm lịch, ghế và điều kiện đánh giá. QUY kiểm deadlock/retry, quota, thanh toán và vé. Thay đổi tên, trạng thái hoặc khóa có ảnh hưởng xuyên module cập nhật từ điển, migration và test cùng phiên bản.
+
+[Hợp đồng tích hợp Auth, Catalog và Booking · P-INT-03](integration/INTER_MODULE_CONTRACT.md)
