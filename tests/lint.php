@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$files = [$root . '/bootstrap.php'];
-foreach (['app', 'config', 'public', 'routes', 'tests'] as $directory) {
+$files = [$root . '/bootstrap.php', $root . '/index.php'];
+foreach (['app', 'config', 'controllers', 'database/seeds', 'legacy', 'models', 'public', 'routes', 'tests', 'VietCinema'] as $directory) {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/' . $directory));
     foreach ($iterator as $file) {
         if ($file->isFile() && $file->getExtension() === 'php') {

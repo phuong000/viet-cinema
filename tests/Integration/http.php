@@ -99,11 +99,12 @@ try {
     verify($method['status'] === 405 && $method['headers']['allow'] === 'GET, HEAD', 'REGRESSION HTTP POST home 405 and Allow');
     verify(request($base, '/.env')['status'] === 404, 'REGRESSION HTTP env inaccessible');
     echo "HTTP REGRESSION: 6/6 passed.\n";
-    foreach (['/movies', '/movies/sample', '/showtimes', '/login', '/register', '/booking', '/admin/demo'] as $path) {
+    foreach (['/movies', '/showtimes', '/login', '/register', '/booking', '/admin/demo'] as $path) {
         verify(request($base, $path)['status'] === 200, 'HTTP placeholder ' . $path);
     }
     verify(request($base, '/admin')['status'] === 401, 'HTTP real admin requires authentication');
     verify(request($base, '/movies/unknown')['status'] === 404, 'HTTP unknown movie 404');
+    verify(request($base, '/movies/1')['status'] === 404, 'HTTP movie detail without catalog data 404');
     verify(request($base, '/bad%ZZ')['status'] === 400, 'HTTP malformed URL 400');
     verify(request($base, '/%2e%2e/config/database.php')['status'] === 400, 'HTTP encoded traversal 400');
     verify(request($base, '/%5cconfig')['status'] === 400, 'HTTP Windows separator rejected');
@@ -112,6 +113,20 @@ try {
         '/tests/Integration/router.php', '/.git/config', '/.env.local'] as $path) {
         $private = request($base, $path);
         verify($private['status'] === 404 && !str_contains($private['body'], '<?php'), 'HTTP private file blocked ' . $path);
+    }
+    foreach (['/index.php?resource=movies', '/controllers/MovieController.php', '/models/Movie.php',
+        '/database.sql', '/config/database.php', '/legacy/deny-entry-point.php', '/VietCinema/',
+        '/VietCinema/pages/chon-ghe.php', '/VietCinema/assets/css/style.css', '/api/movies', '/api/categories'] as $path) {
+        $legacy = request($base, $path);
+        verify($legacy['status'] === 404 && !str_contains($legacy['body'], '<?php'), 'HTTP inactive path blocked ' . $path);
+    }
+    foreach (['/index.php?resource=bookings', '/index.php?resource=payments', '/api/movies',
+        '/movies/1/reviews', '/booking/quote', '/booking/orders',
+        '/booking/orders/sample/payments'] as $path) {
+        verify(request($base, $path, 'POST')['status'] === 404, 'HTTP unapproved mutation unavailable ' . $path);
+    }
+    foreach (['/admin/movies', '/admin/categories', '/admin/users/1/edit'] as $path) {
+        verify(request($base, $path, 'POST')['status'] === 403, 'HTTP Core admin mutation requires CSRF ' . $path);
     }
     foreach (['/assets/css/app.css' => 'text/css', '/assets/js/app.js' => 'text/javascript'] as $path => $type) {
         $asset = request($base, $path);

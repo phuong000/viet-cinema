@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 2) . '/legacy/deny-entry-point.php'; ?>
 </main>
 
     <footer class="footer">

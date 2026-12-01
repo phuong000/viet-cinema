@@ -5,12 +5,15 @@ namespace App\Controllers\Admin;
 
 use App\Core\Controller;
 use App\Core\Response;
+use App\Models\Admin\ManagedUser;
 
 final class DashboardController extends Controller
 {
     public function index(): Response
     {
-        return $this->view('admin/index', ['title' => 'Khu vực quản trị'], 200, 'admin');
+        return $this->view('admin/index', [
+            'title' => 'Khu vực quản trị', 'stats' => (new ManagedUser())->dashboard(),
+        ], 200, 'admin');
     }
 
     public function demo(): Response

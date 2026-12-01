@@ -11,10 +11,25 @@
     <a class="skip-link" href="#main">Đến nội dung chính</a>
     <?= View::render('partials/header', ['currentUser' => $currentUser ?? null]) ?>
     <div class="container admin-shell">
-        <aside class="panel"><p class="eyebrow">Viet Cinema Studio</p><h2>Quản trị</h2>
-            <?php if ($demo ?? false) : ?><p>Giao diện minh họa</p><?php endif; ?>
-            <a href="/">Về trang chủ ↗</a></aside>
-        <main id="main"><?= $content ?></main>
+        <aside class="panel">
+            <p class="eyebrow">Viet Cinema Studio</p>
+            <h2>Quản trị</h2>
+            <?php if ($demo ?? false) : ?>
+                <p>Giao diện minh họa</p>
+            <?php else : ?>
+                <nav class="admin-links" aria-label="Điều hướng quản trị">
+                    <a href="/admin">Tổng quan</a>
+                    <a href="/admin/movies">Phim</a>
+                    <a href="/admin/categories">Thể loại</a>
+                    <a href="/admin/users">Người dùng</a>
+                </nav>
+            <?php endif; ?>
+            <a href="/">Về trang chủ ↗</a>
+        </aside>
+        <main id="main">
+            <?= View::render('partials/alerts', ['errors' => [], 'message' => null]) ?>
+            <?= $content ?>
+        </main>
     </div>
     <?= View::render('partials/footer') ?>
 </body>
