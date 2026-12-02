@@ -13,7 +13,9 @@ if (![playwrightDirectory, chrome, apache, php].every(Boolean) || !/^[a-z0-9-]+$
 const { chromium, request } = require(path.resolve(playwrightDirectory));
 const root = path.resolve(__dirname, '../..');
 const scratch = path.join(root, 'storage/cache/acceptance');
-const output = path.join(root, 'docs/evidence/acceptance', label);
+const output = process.env.VC_ACCEPTANCE_OUTPUT
+    ? path.resolve(process.env.VC_ACCEPTANCE_OUTPUT)
+    : path.join(scratch, 'evidence', label);
 fs.mkdirSync(scratch, { recursive: true });
 fs.mkdirSync(output, { recursive: true });
 const slash = value => value.replaceAll('\\', '/');
@@ -129,6 +131,11 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
         check(response.status() === 200 && (mime === type || (type === 'text/javascript' && mime === 'application/javascript')), `Apache asset ${url}`);
     }
     check((await api.get('/admin')).status() === 401, 'Apache real admin requires authentication');
+    for (const route of ['/admin/rooms', '/admin/showtimes', '/admin/combos', '/admin/discounts', '/admin/bookings', '/admin/payments', '/admin/tickets']) {
+        check((await api.get(route)).status() === 401, `Apache admin boundary ${route}`);
+    }
+    check((await api.get('/assets/css/admin.css')).status() === 200, 'Apache serves admin stylesheet');
+    check((await api.get('/assets/css/booking.css')).status() === 200, 'Apache serves booking stylesheet');
     const wrongMethod = await api.post('/');
     check(wrongMethod.status() === 405 && wrongMethod.headers().allow === 'GET, HEAD', 'Apache 405 and Allow');
     check((await api.get('/bad%ZZ')).status() === 400, 'Apache malformed URI 400');
@@ -182,14 +189,14 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
             const metrics = await page.evaluate(() => {
                 const visible = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
                 const outside = [...document.querySelectorAll('body *')].filter(el => {
-                    if (el.closest('[aria-hidden="true"]') || el.classList.contains('skip-link') || !visible(el)) return false;
+                    if (el.closest('[aria-hidden="true"], [data-scroll-region]') || el.classList.contains('skip-link') || !visible(el)) return false;
                     const r = el.getBoundingClientRect();
                     return r.left < -1 || r.right > innerWidth + 1;
                 }).map(el => `${el.tagName}.${el.className}`);
                 return { width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth,
                     clientWidth: document.documentElement.clientWidth, outside,
                     header: visible(document.querySelector('header')), footer: visible(document.querySelector('footer')),
-                    main: visible(document.querySelector('main')), styled: getComputedStyle(document.body).backgroundColor === 'rgb(16, 16, 20)' };
+                    main: visible(document.querySelector('main')), styled: getComputedStyle(document.body).backgroundColor === 'rgb(11, 13, 18)' };
             });
             let interactions = true;
             try {
@@ -203,9 +210,9 @@ php_admin_value error_log "${slash(path.join(scratch, 'php-error.log'))}"
                 if (name === 'login' || name === 'register') {
                     await page.locator('#email').fill('test@example.test');
                     await page.locator('#password').fill('demo-only-123');
-                    await page.locator('[data-password-toggle]').click();
+                    await page.locator('[data-password-toggle][aria-controls="password"]').click();
                     if (await page.locator('#password').getAttribute('type') !== 'text') throw new Error('Password toggle did not reveal');
-                    await page.locator('[data-password-toggle]').click();
+                    await page.locator('[data-password-toggle][aria-controls="password"]').click();
                     // Exercise server validation without connecting the Apache regression to a database.
                     await page.locator('form.panel').evaluate(form => {
                         form.elements.email.value = 'bad';

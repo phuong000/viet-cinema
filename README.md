@@ -1,37 +1,49 @@
-# Viet Cinema
+# Viet Cinema Cinematic Edition
 
-Nền tảng website rạp chiếu phim theo PHP MVC cho nhóm PHUONG, HUY và QUY.
-MVC Foundation và Database Foundation cung cấp core, layout và schema. Module Auth hỗ trợ
-đăng ký, đăng nhập, đăng xuất và quyền quản trị trên MySQL.
+Phiên bản đề xuất `v1.0.0-rc.1`. [Kết quả nghiệm thu và điều kiện phát hành](FULL_SYSTEM_IMPLEMENTATION_REPORT.md)
+
+Website rạp chiếu phim PHP MVC của nhóm PHUONG, HUY và QUY. Khách có thể
+xem phim và lịch chiếu, giữ ghế, đặt combo, áp dụng mã giảm giá, thanh toán mô phỏng,
+nhận vé QR và xem lịch sử. Quản trị viên quản lý danh mục, lịch chiếu và giao dịch.
 
 ## Công nghệ
 
-PHP >= 8.1, PDO/MySQL, HTML5, CSS3, JavaScript thuần. Không phụ thuộc framework lớn
-hoặc thư viện bên ngoài. Composer khai báo PSR-4 và script; autoloader nội bộ cho phép
-chạy ngay khi chưa cài Composer. `ext-session` cần để chạy; `ext-curl` và `proc_open`
-cần cho bộ HTTP test. `pdo_mysql` cần cho Auth và các thao tác truy vấn MySQL.
+PHP 8.1+, MySQL 8.0, PDO, HTML/CSS và JavaScript. Chạy `composer install`
+để cài bộ tạo QR theo `composer.lock`. Laragon cần bật `pdo_mysql`, sessions,
+`iconv` và `SimpleXML`. Bộ kiểm thử HTTP còn dùng `curl` và `proc_open`.
 
 ## Cài đặt và chạy
 
 ```powershell
 git clone https://github.com/phuong000/viet-cinema.git
 cd viet-cinema
-# Chọn nhánh phù hợp đã có trên remote; không tạo lại nhánh hiện hành.
+composer install
 Copy-Item .env.example .env
-php -S 127.0.0.1:8000 -t public public/index.php
 ```
 
-Mở <http://127.0.0.1:8000>. Các trang công khai dành cho khách có thể chạy khi chưa cấu hình MySQL.
-DocumentRoot **bắt buộc là `public/`**, không phải repository root. Hướng dẫn Windows,
-VS Code, Laragon và XAMPP: [docs/SETUP.md](docs/SETUP.md).
+Sau khi cấu hình MySQL, chạy `php -S 127.0.0.1:8000 -t public public/index.php` và mở
+<http://127.0.0.1:8000>. Có thể dùng Apache Laragon với DocumentRoot trỏ đến `public/`,
+`mod_rewrite` và `AllowOverride All`. [Cấu hình VirtualHost](docs/SETUP.md#4-apache-laragon-hoặc-xampp)
 
 ## Cấu hình database
 
-Chỉnh `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD` trong `.env` bằng cấu hình local của bạn.
-Không ghi credentials vào source. `.env.example` và `config/database.example.php`
-chỉ là mẫu không có mật khẩu. Dùng launcher để dựng dữ liệu giả trên MySQL biệt lập.
-Không gọi `Database::connection()` khi khởi động; chỉ model có truy vấn mới kết nối.
-Xem [database/README.md](database/README.md) và [hướng dẫn thiết lập MySQL](docs/DATABASE_SETUP_GUIDE.md).
+Để bắt đầu với đủ phim, phòng, ghế, lịch và tài khoản mẫu, chạy launcher `-Dev` và giữ terminal đó mở.
+Launcher tạo instance MySQL loopback riêng và nạp schema canonical. Chọn cổng riêng, ví dụ 33630.
+Trong `.env`, đặt `APP_ENV=local`, `SESSION_SECURE=false` với HTTP, và các biến sau.
+
+```dotenv
+DB_DSN=mysql:host=127.0.0.1;port=33630;dbname=viet_cinema_test;charset=utf8mb4
+DB_USERNAME=vc_app
+DB_PASSWORD=
+```
+
+Điền mật khẩu MySQL đã chọn khi chạy launcher. Đăng nhập ADMIN bằng `demo1@example.test`
+và mật khẩu demo bạn đã nhập cho launcher. Dùng tên người dùng mới khi chạy luồng đăng ký.
+Ảnh nền, minh họa combo và poster dự phòng đi kèm trong `public/assets/images/`.
+Với database trống, áp dụng `database/schema.sql` hoặc migrations 001–007 theo manifest.
+Với database đã có 001–006, áp riêng `database/migrations/007_room_status.sql` trong đợt nâng cấp được lên lịch.
+Chế độ runner `-Upgrade` diễn tập trên MySQL biệt lập trước khi nâng cấp database đang dùng.
+Giữ `.env` và dữ liệu local bên ngoài Git. [Lệnh launcher, biến môi trường và cách nạp seed](docs/DATABASE_SETUP_GUIDE.md#môi-trường-phát-triển)
 
 ## Kiểm thử
 
@@ -40,26 +52,31 @@ php tests/run.php
 php tests/Integration/http.php
 php tests/Integration/git-audit.php --portable
 php tests/lint.php
+node --check public/assets/js/app.js
 ```
 
-Bộ lệnh trên chạy hồi quy MVC không cần MySQL. Bộ kiểm thử Auth mở instance MySQL biệt lập
-và kiểm các luồng HTTP với dữ liệu giả. [Hướng dẫn kiểm thử Auth](docs/AUTH_IMPLEMENTATION_REPORT.md)
+Bộ lệnh trên chạy hồi quy MVC độc lập với MySQL. Bộ E2E mở MySQL loopback, hai tiến trình PHP và Chrome headless.
+Xem lệnh và kết quả trong [FINAL_E2E_TEST_REPORT.md](FINAL_E2E_TEST_REPORT.md).
 
 Git audit `--portable` dùng cho clone mới, nhánh thành viên và CI. Chạy không có cờ này là
 nghiệm thu lịch sử giai đoạn 2, yêu cầu đúng nhánh foundation và refs baseline; không dùng làm gate của develop.
 
-## Trang mẫu
+## Đặt vé và quản trị
 
-`/`, `/movies`, `/movies/sample`, `/showtimes`, `/login`, `/register`, `/booking`,
-`/admin/demo`; `/health` trả JSON. Các route POST `/register`, `/login`, `/logout` dùng CSRF.
-`/admin` yêu cầu phiên hoạt động và vai trò ADMIN. [Hợp đồng Auth](docs/AUTH_MODULE_CONTRACT.md)
+- Vào `/showtimes` để chọn phim và ngày. Vào `/booking` để xem lịch sử sau khi đăng nhập.
+- Trong `/admin/rooms`, chọn **Hoạt động**, **Ngừng hoạt động** hoặc **Bảo trì**. Chỉ phòng đang hoạt động tiếp nhận suất mới và giữ ghế mới. Đơn đã giữ còn hạn tiếp tục checkout. Khi bật lại phòng, các suất tương lai còn mở bán xuất hiện trở lại.
+- Giữ ghế tối đa 10 phút và kết thúc chậm nhất lúc suất bắt đầu. Có thể thử lại thanh toán thất bại trước hạn.
+- Máy chủ tự tính tiền từ giá vé, combo và mã giảm giá đã lưu. Thanh toán mô phỏng chạy với `APP_ENV=local` hoặc `test`.
+- Quản trị viên dùng `/admin/tickets` để nhập mã vé hoặc dán nội dung quét QR và xác nhận vé đã sử dụng.
+- Có thể chạy `php bin/expire-bookings.php` định kỳ để đồng bộ đơn quá hạn về `EXPIRED`.
+  Khi khách khác chọn một ghế đã hết hạn giữ, ứng dụng tự giải phóng ghế trong transaction đặt mới.
 
 ## Cấu trúc
 
 ```text
 app/Controllers/{Auth,Movies,Booking,Admin}/
-app/Models/{Auth,Movies,Booking}/
-app/Services/{Auth,Movies,Booking}/
+app/Models/{Auth,Movies,Exhibition,Booking}/
+app/Services/{Auth,Movies,Exhibition,Booking}/
 app/{Core,Middleware,Helpers}/
 app/Views/{layouts,partials,auth,movies,booking,admin,errors}/
 config/                  Cấu hình tham khảo, cấu hình thật bị ignore
@@ -79,7 +96,7 @@ bootstrap.php           Autoload và environment
 - **QUY**: Booking, Combos, Discounts, Payment, Tickets, Booking History.
 
 Các nhánh cá nhân `PHUONG`, `HUY`, `QUY` mở Pull Request vào `develop`; `main` là nhánh ổn định.
-Không đưa Foundation lên GitHub trước khi người dùng nghiệm thu.
+Gate phát hành cho credential lịch sử `15974e9` đang **OPEN**.
 
 Tài liệu: [kiến trúc](docs/ARCHITECTURE.md), [quy trình nhóm](docs/TEAM_WORKFLOW.md),
 [coding standard](docs/CODING_STANDARD.md).

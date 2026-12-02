@@ -13,11 +13,12 @@ $fields = $register
     : [['email', 'Email', 'email', 'email', true, 254]];
 ?>
 <section class="form-shell">
-    <div>
-        <p class="eyebrow">Viet Cinema / Thành viên</p>
-        <h1><?= View::escape($title) ?></h1>
-    </div>
-    <form class="panel" method="post" action="/<?= View::escape($mode) ?>">
+    <div class="auth-art" aria-hidden="true"></div>
+    <form class="panel auth-form" method="post" action="/<?= View::escape($mode) ?>" data-auth-form>
+        <div class="auth-intro">
+            <h1><?= View::escape($title) ?></h1>
+            <p class="muted"><?= $register ? 'Tạo tài khoản để đặt vé và lưu lịch sử xem phim.' : 'Đăng nhập để đặt vé và xem mã QR của bạn.' ?></p>
+        </div>
         <input type="hidden" name="_token" value="<?= View::escape(Csrf::token()) ?>">
         <?php if ($fieldErrors !== []) : ?>
             <div class="alert alert-error" role="alert">
@@ -42,18 +43,22 @@ $fields = $register
                 <?= $register ? 'minlength="8"' : '' ?>
                 <?php if (isset($fieldErrors['password'])) : ?> aria-invalid="true" aria-describedby="password-error"<?php endif; ?>>
             <button class="password-toggle" type="button" data-password-toggle aria-controls="password"
-                aria-pressed="false">Hiện</button>
+                aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button>
         </div>
         <?php if (isset($fieldErrors['password'])) : ?>
             <p class="auth-field-error" id="password-error"><?= View::escape($fieldErrors['password']) ?></p>
         <?php endif; ?>
         <?php if ($register) : ?>
             <label for="password_confirmation">Xác nhận mật khẩu</label>
-            <input id="password_confirmation" name="password_confirmation" type="password"
-                required minlength="8" maxlength="72" autocomplete="new-password"
-                <?php if (isset($fieldErrors['password_confirmation'])) : ?>
-                    aria-invalid="true" aria-describedby="password_confirmation-error"
-                <?php endif; ?>>
+            <div class="password-field">
+                <input id="password_confirmation" name="password_confirmation" type="password"
+                    required minlength="8" maxlength="72" autocomplete="new-password"
+                    <?php if (isset($fieldErrors['password_confirmation'])) : ?>
+                        aria-invalid="true" aria-describedby="password_confirmation-error"
+                    <?php endif; ?>>
+                <button class="password-toggle" type="button" data-password-toggle aria-controls="password_confirmation"
+                    aria-pressed="false" aria-label="Hiện mật khẩu xác nhận" data-confirmation>Hiện</button>
+            </div>
             <?php if (isset($fieldErrors['password_confirmation'])) : ?>
                 <p class="auth-field-error" id="password_confirmation-error">
                     <?= View::escape($fieldErrors['password_confirmation']) ?>

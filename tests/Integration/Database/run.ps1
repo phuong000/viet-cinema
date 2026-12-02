@@ -3,10 +3,16 @@ param(
     [Parameter(Mandatory = $true)][string]$Php,
     [ValidateRange(1024, 65535)][int]$Port = 33630,
     [switch]$SchemaOnly,
+    [switch]$Upgrade,
     [switch]$Dev
 )
 $ErrorActionPreference = 'Stop'
-if ($SchemaOnly -and $Dev) { throw 'Choose either -SchemaOnly or -Dev.' }
+if ($Port -eq 3306) { throw 'Use an isolated port other than 3306.' }
+# The embedded quoting below supports paths with spaces in Windows PowerShell and Start-Process.
+$PSNativeCommandArgumentPassing = 'Legacy'
+if ([int][bool]$SchemaOnly + [int][bool]$Dev + [int][bool]$Upgrade -gt 1) {
+    throw 'Choose only one of -SchemaOnly, -Upgrade or -Dev.'
+}
 $phpExe = (Get-Command $Php -CommandType Application).Source
 $mysql = (Resolve-Path -LiteralPath (Join-Path $MySqlBin 'mysql.exe')).Path
 $mysqld = (Resolve-Path -LiteralPath (Join-Path $MySqlBin 'mysqld.exe')).Path
@@ -79,7 +85,7 @@ try {
     & $phpExe $runner ready
     if ($LASTEXITCODE -ne 0) { throw "BLOCKED: isolated MySQL identity or access could not be verified. See $errorLog" }
     Remove-Item -LiteralPath $initFile
-    $mode = if ($SchemaOnly) { 'schema' } elseif ($Dev) { 'dev' } else { 'test' }
+    $mode = if ($SchemaOnly) { 'schema' } elseif ($Upgrade) { 'upgrade' } elseif ($Dev) { 'dev' } else { 'test' }
     & $phpExe $runner $mode
     if ($LASTEXITCODE -ne 0) { throw 'Database run failed. See the result above.' }
     if ($Dev) { $null = Read-Host 'Press Enter to shut down this MySQL instance' }

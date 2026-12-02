@@ -2,7 +2,8 @@
   "name": "viet-cinema/application",
   "description": "Shared PHP MVC foundation for Viet Cinema",
   "type": "project",
-  "require": {"php": ">=8.1", "ext-pdo": "*", "ext-session": "*"},
+  "require": {"php": ">=8.1", "ext-pdo": "*", "ext-session": "*",
+    "endroid/qr-code": "^5.1"},
   "autoload": {"psr-4": {"App\\": "app/"}},
   "scripts": {
     "test": "@php tests/run.php",

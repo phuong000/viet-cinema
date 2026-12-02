@@ -1,6 +1,5 @@
 <?php
 use App\Core\View;
-use App\Services\Movies\CatalogEditor;
 ?>
 <section class="page-heading admin-heading">
     <div><h1>Quản lý phim</h1><p class="muted"><?= $total ?> phim</p></div>
@@ -8,7 +7,7 @@ use App\Services\Movies\CatalogEditor;
 </section>
 <?= View::render('partials/catalog-filter', compact('search', 'category', 'categories') + ['action' => '/admin/movies']) ?>
 <?php if ($movies === []) : ?>
-    <p class="panel">Không tìm thấy phim.</p>
+    <p class="panel empty-state">Không tìm thấy phim.</p>
 <?php else : ?>
     <ul class="admin-records" aria-label="Danh sách phim">
         <?php foreach ($movies as $movie) : ?>
@@ -16,7 +15,7 @@ use App\Services\Movies\CatalogEditor;
             <li class="panel admin-record">
                 <div>
                     <h2><?= View::escape($movie['ten_phim']) ?></h2>
-                    <p><?= View::escape(CatalogEditor::STATUSES[$movie['trang_thai']]) ?> · <?= (int) $movie['thoi_luong'] ?> phút</p>
+                    <p><?= View::render('partials/status', ['status' => $movie['trang_thai']]) ?> · <?= (int) $movie['thoi_luong'] ?> phút</p>
                     <p><?= View::escape(implode(', ', array_column($movie['categories'], 'ten_the_loai'))) ?></p>
                 </div>
                 <div class="admin-actions">

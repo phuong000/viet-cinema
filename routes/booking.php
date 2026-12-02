@@ -2,6 +2,17 @@
 declare(strict_types=1);
 
 use App\Controllers\Booking\BookingController;
+use App\Middleware\RequireAccess;
 
-// QUY: read-only placeholder; no seat hold, booking or payment.
-$router->add('GET', '/booking', [new BookingController(), 'index']);
+$booking = new BookingController();
+$login = [RequireAccess::login()];
+$router->add('GET', '/booking', [$booking, 'index']);
+$router->add('GET', '/showtimes/{id}/seats', [$booking, 'seats']);
+$router->add('POST', '/booking/holds', [$booking, 'hold'], $login);
+$router->add('GET', '/booking/orders/{code}/checkout', [$booking, 'checkout'], $login);
+$router->add('POST', '/booking/orders/{code}/checkout', [$booking, 'updateCheckout'], $login);
+$router->add('POST', '/booking/orders/{code}/pay', [$booking, 'pay'], $login);
+$router->add('POST', '/booking/orders/{code}/cancel', [$booking, 'cancel'], $login);
+$router->add('POST', '/booking/orders/{code}/review', [$booking, 'review'], $login);
+$router->add('GET', '/booking/orders/{code}', [$booking, 'order'], $login);
+$router->add('GET', '/booking/orders/{code}/tickets/{ticket}/qr', [$booking, 'qr'], $login);

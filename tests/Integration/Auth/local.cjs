@@ -11,9 +11,14 @@ const { setTimeout: delay } = require('node:timers/promises');
 
 const options = process.argv.slice(2);
 const withCatalog = options.includes('--catalog');
-const [mysql, php, playwright, chrome] = options.filter(option => option !== '--catalog');
+const roomRc = options.includes('--room-rc');
+const fullSystem = options.includes('--full-system') || roomRc;
+const [mysql, php, playwright, chrome] = options.filter(option => !option.startsWith('--'));
 if (!mysql || !php || Boolean(playwright) !== Boolean(chrome)) {
-    throw new Error('Usage: node tests/Integration/Auth/local.cjs <mysql-bin> <php.exe> [<playwright-directory> <chrome.exe>] [--catalog]');
+    throw new Error('Usage: node tests/Integration/Auth/local.cjs <mysql-bin> <php.exe> [<playwright-directory> <chrome.exe>] [--catalog] [--full-system | --room-rc]');
+}
+if (fullSystem && (!playwright || !fs.existsSync(path.join(__dirname, '../../../vendor/autoload.php')))) {
+    throw new Error('Full system acceptance requires Composer dependencies, Playwright and Chrome.');
 }
 const root = path.resolve(__dirname, '../../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-auth-integration-'));
@@ -107,7 +112,9 @@ async function responsive(base, demoPassword) {
 }
 
 async function main() {
-    for (const source of ['app', 'public', 'routes', 'bootstrap.php']) {
+    const sources = ['app', 'public', 'routes', 'bootstrap.php'];
+    if (fullSystem) sources.push('vendor');
+    for (const source of sources) {
         fs.cpSync(path.join(root, source), path.join(scratch, source), { recursive: true });
     }
     fs.mkdirSync(path.join(scratch, 'storage/cache'), { recursive: true });
@@ -134,7 +141,7 @@ async function main() {
     try {
         const ready = await Promise.race([
             (async () => {
-                for (let attempt = 0; attempt < 300; attempt++) {
+                for (let attempt = 0; attempt < 900; attempt++) {
                     const match = output.match(/^PASS \[runtime\] (\{[^\r\n]+\})/m);
                     if (match && output.includes('Local dev is ready:')) {
                         return JSON.parse(match[1]);
@@ -157,14 +164,24 @@ async function main() {
         const second = await worker(appEnvironment);
         const testEnvironment = { ...appEnvironment, VC_TEST_PORT: String(databasePort),
             VC_TEST_PID: String(ready.pid), VC_TEST_DATADIR: ready.datadir, VC_TEST_PID_FILE: ready.pid_file };
-        const test = start(path.resolve(php), [path.join(__dirname, 'run.php'), base, second, scratch],
-            root, testEnvironment, 'inherit');
-        const outcome = await test.result;
-        assert.equal(outcome.code, 0, 'Auth MySQL / HTTP suite failed.');
-        if (playwright) {
-            await responsive(base, demoPassword);
-        } else {
-            console.log('NOT RUN [responsive-auth] Playwright and Chrome paths omitted.');
+        if (!roomRc) {
+            const test = start(path.resolve(php), [path.join(__dirname, 'run.php'), base, second, scratch],
+                root, testEnvironment, 'inherit');
+            assert.equal((await test.result).code, 0, 'Auth MySQL / HTTP suite failed.');
+        }
+        if (fullSystem) {
+            await require('../FullSystem/browser.cjs')({
+                chromium: require(path.resolve(playwright)).chromium,
+                chrome: path.resolve(chrome), base, second, scratch, demoPassword,
+                php: path.resolve(php), testEnvironment, start, root, roomRc,
+            });
+        }
+        if (!roomRc) {
+            if (playwright) {
+                await responsive(base, demoPassword);
+            } else {
+                console.log('NOT RUN [responsive-auth] Playwright and Chrome paths omitted.');
+            }
         }
         if (withCatalog) {
             const catalog = start(path.resolve(php), [path.join(root, 'tests/Integration/Catalog/run.php'), base, scratch],

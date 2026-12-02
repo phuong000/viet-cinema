@@ -11,4 +11,4 @@ Dùng `run.ps1 -Dev` để mở database local đã seed hoặc chế độ mặ
 | Đơn | Mã số 1–12 `CONFIRMED`, 13–15 `HELD`, 16–17 `EXPIRED`, 18–19 `CANCELLED`, 20 `REFUNDED`. Có 20 dòng ghế và 10 dòng combo theo snapshot. |
 | Thanh toán, vé, đánh giá | 19 lần thử mock, gồm thất bại, chờ, thành công, đối soát muộn và hoàn tiền. 13 vé QR giả gồm `ISSUED`, `USED` và `VOID`. 10 đánh giá có vé hợp lệ sau suất, gồm cả vé chưa soát. |
 
-Mốc fixture là `2026-11-29 12:00:00 UTC`. Mã đặt và QR mô phỏng dùng định danh tái lập. Hash mật khẩu dùng salt do PHP tạo. Fixture dành cho môi trường MySQL local biệt lập. [Số hàng đã xác nhận](../../docs/DATABASE_RUNTIME_REPORT.md)
+Suite SQL dùng mốc cố định `2026-11-29 12:00:00 UTC`. Chế độ `-Dev` tính lịch chiếu theo thời gian UTC lúc cấp dữ liệu. Mã đặt và QR mô phỏng dùng định danh tái lập. Hash mật khẩu dùng salt do PHP tạo. Fixture dành cho MySQL local biệt lập. [Số hàng đã xác nhận](../../docs/DATABASE_RUNTIME_REPORT.md)

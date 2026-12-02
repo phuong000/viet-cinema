@@ -1,13 +1,13 @@
 # Từ điển dữ liệu Viet Cinema
 
-**3.1C được phê duyệt · SQL 3.2 · 15 bảng, 99 cột.** Đặt tên theo ERD Baseline v1.0 và quyết định nghiệp vụ ngày 28/11/2026. [Disposition 3.1C](ERD_RECONCILIATION.md) · [Schema](../database/schema.sql) · [Quy tắc transaction](DATABASE_CONSTRAINTS.md)
+**Viet Cinema v1.0.0-rc.1 · 15 bảng, 100 cột.** Kế thừa ERD Baseline v1.0 và bổ sung trạng thái phòng theo migration 007. [Disposition 3.1C](ERD_RECONCILIATION.md) · [Schema](../database/schema.sql) · [Quy tắc transaction](DATABASE_CONSTRAINTS.md)
 
 ## Quy ước vật lý
 
 - InnoDB, charset bảng `utf8mb4`, collation mặc định `utf8mb4_0900_ai_ci`. Trạng thái và phương thức dùng `utf8mb4_0900_bin` để so khớp chính xác. Một số mã và hash dùng `ascii_bin`. Token QR lưu byte. Dùng đúng tên 15 bảng trong truy vấn và kiểm `lower_case_table_names` của môi trường test/production.
 - ID số đều `BIGINT UNSIGNED`. Kiểu và dấu của mỗi FK khớp khóa đích. PDO/JSON chuyển ID lớn dạng chuỗi thập phân. Các cột VND `DECIMAL(14,0)`; tỷ lệ/giá trị mã `DECIMAL(16,2)`. PHP 64-bit kiểm tràn khi nhân và cộng.
 - Mốc nghiệp vụ `DATETIME(6)` lưu UTC. Cấu hình timezone phiên PDO `+00:00` khi sử dụng `CURRENT_TIMESTAMP(6)`. Hiển thị theo `Asia/Ho_Chi_Minh`. Trường `DATE` ở lịch địa phương không có timezone.
-- PK, UK và index hỗ trợ FK được ghi theo thứ tự cột vật lý. Có 15 PK, 19 FK, 13 UK, 34 CHECK và 15 index thường khai báo tường minh, ngoài PK/UK. FK mặc định `ON DELETE RESTRICT ON UPDATE RESTRICT`. Hai FK phân loại phim dùng `ON DELETE CASCADE` và giữ `ON UPDATE RESTRICT`.
+- PK, UK và index hỗ trợ FK được ghi theo thứ tự cột vật lý. Có 15 PK, 19 FK, 13 UK, 35 CHECK và 15 index thường khai báo tường minh, ngoài PK/UK. FK mặc định `ON DELETE RESTRICT ON UPDATE RESTRICT`. Hai FK phân loại phim dùng `ON DELETE CASCADE` và giữ `ON UPDATE RESTRICT`.
 - FK tùy chọn duy nhất theo nullability là mã giảm và đánh giá của đơn. Quan hệ từ dòng ghế sang vé có tối đa một vé nhờ UK vé; service phát đúng một vé khi dòng ghế được bán. Các FK còn lại đảm bảo đúng một cha cho mỗi con, với số con phụ thuộc nghiệp vụ.
 - Số con tối thiểu kiểm tại service trước khi commit giữ ghế, công bố phim hoặc mở bán suất. Cụ thể, một đơn phải có ít nhất một ghế, phim công bố có thể loại và phòng mở bán có ghế.
 - “—” ở cột mặc định nghĩa là không khai báo default tường minh. Cột nullable kiểu `TEXT` nhận `NULL` khi bỏ qua giá trị. Cột GENERATED STORED do MySQL tính, không ghi bằng service. `AUTO_INCREMENT` chỉ dùng khi ghi trong kiểu cột.
@@ -101,9 +101,12 @@
 | `ten_phong` | `VARCHAR(100)` | Không | — | Tên hiển thị của phòng |
 | `so_hang` | `SMALLINT UNSIGNED` | Không | — | Số hàng thiết kế của sơ đồ phòng |
 | `so_ghe_moi_hang` | `SMALLINT UNSIGNED` | Không | — | Số ghế thiết kế mỗi hàng. Sơ đồ ghế bán lấy từ GHE. |
+| `trang_thai` | `VARCHAR(16) COLLATE utf8mb4_0900_bin` | Không | `'ACTIVE'` | `ACTIVE` cho phép tạo suất và giữ ghế. `INACTIVE` và `MAINTENANCE` tạm dừng bán. |
 
 - PK `(ma_phong)`.
 - CHECK `ck_phong_chieu_kich_thuoc` `so_hang > 0 AND so_ghe_moi_hang > 0`.
+- CHECK `ck_phong_chieu_trang_thai` `trang_thai IN ('ACTIVE', 'INACTIVE', 'MAINTENANCE')`.
+- Migration 007 gán mặc định `ACTIVE` cho các phòng cũ. Trạng thái phòng độc lập với `SUAT_CHIEU.trang_thai`. Đổi trạng thái phòng bảo toàn suất, giữ ghế hiện có, đơn, thanh toán và vé.
 
 ## 7. `GHE` · HUY
 

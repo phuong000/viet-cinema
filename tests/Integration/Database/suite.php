@@ -67,7 +67,7 @@ function runSuite(PDO $root, string $mode): void
     $root->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON viet_cinema_test.* TO 'vc_app'@'127.0.0.1'");
     putenv('VC_TEST_APP_PASSWORD=' . $password);
     $writer = appConnection();
-    $counts = seed($writer, $demoPassword);
+    $counts = $mode === 'dev' ? seed($writer, $demoPassword, gmdate('Y-m-d H:i:s')) : seed($writer, $demoPassword);
     echo 'PASS [seed] ' . json_encode($counts, JSON_THROW_ON_ERROR) . "\n";
     if ($mode === 'dev') {
         echo "Local dev is ready: viet_cinema_test (vc_app), port " . getenv('VC_TEST_PORT') . "\n";

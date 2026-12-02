@@ -7,12 +7,17 @@
     <meta name="color-scheme" content="dark">
     <title><?= View::escape($title ?? 'Viet Cinema') ?> · Viet Cinema</title>
     <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="/assets/css/cinema.css">
+    <link rel="stylesheet" href="/assets/css/booking.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
     <script src="/assets/js/app.js" defer></script>
+    <script src="/assets/js/cinema.js" defer></script>
+    <script src="/assets/js/booking.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Đến nội dung chính</a>
     <?= View::render('partials/header', ['currentUser' => $currentUser ?? null]) ?>
-    <main id="main" class="container">
+    <main id="main" class="<?= ($home ?? false) ? 'home-main' : 'container' ?>">
         <?= View::render('partials/alerts', ['errors' => $errors ?? [], 'message' => $message ?? null]) ?>
         <?= $content ?>
     </main>

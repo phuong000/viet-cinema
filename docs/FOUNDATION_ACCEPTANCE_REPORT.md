@@ -70,7 +70,7 @@ Mỗi kích thước đã kiểm `/`, `/movies`, `/movies/sample`, `/showtimes`,
 
 Đã xem contact sheets của đủ 45 trường hợp lần đầu (source UI không thay đổi), đối chiếu thêm ảnh cuối đại diện mỗi viewport: home, form, movie detail, admin demo và error. Không thấy nội dung bị che/cắt, header/footer lệch hoặc form không sử dụng được. Không khẳng định đã thử bàn phím ảo, screen reader hoặc mọi browser.
 
-Bằng chứng cuối: **45 PNG full-page + 45 JSON từng trang**, cùng [final/results.json](evidence/acceptance/final/results.json). Mỗi thư mục 360x800, 390x844, 768x1024, 1366x768, 1920x1080 có home/movies/movie/showtimes/login/register/booking/admin-demo/error. Không đánh đồng screenshot full-page có chiều cao dài hơn viewport với thay đổi viewport; JSON ghi width/height thực.
+Bằng chứng cuối: **45 PNG full-page + 45 JSON từng trang**, cùng [final/results.json](https://github.com/phuong000/viet-cinema/blob/002c18f652587fac6aa7fd1b6eac6de65051ced8/docs/evidence/acceptance/final/results.json). Mỗi thư mục 360x800, 390x844, 768x1024, 1366x768, 1920x1080 có home/movies/movie/showtimes/login/register/booking/admin-demo/error. Không đánh đồng screenshot full-page có chiều cao dài hơn viewport với thay đổi viewport; JSON ghi width/height thực.
 
 ## 5. Apache thực tế
 
@@ -141,7 +141,7 @@ Không còn BLOCKED browser/Apache trong môi trường khảo sát. Chưa chạ
 
 Đã kiểm status/branch/remote/diff check/stat, tracked và untracked, cùng ignored runtime. Không có staged diff; HEAD và refs bảo vệ giữ baseline giai đoạn 2. README.md vẫn là file duy nhất đã tracked; phần lớn source và toàn bộ evidence vẫn untracked, nên tracked diff stat không mô tả đủ thay đổi.
 
-Danh sách đầy đủ dự kiến commit: [evidence/acceptance/candidates.txt](evidence/acceptance/candidates.txt). File này bao gồm chính nó, báo cáo và toàn bộ evidence cuối. Chỉ gồm candidate không bị ignore; không có runtime log/cache/config Apache/session, dependency hoặc repo fixture.
+Danh sách đầy đủ dự kiến commit: [evidence/acceptance/candidates.txt](https://github.com/phuong000/viet-cinema/blob/002c18f652587fac6aa7fd1b6eac6de65051ced8/docs/evidence/acceptance/candidates.txt). File này bao gồm chính nó, báo cáo và toàn bộ evidence cuối. Chỉ gồm candidate không bị ignore; không có runtime log/cache/config Apache/session, dependency hoặc repo fixture.
 
 Snapshot cuối có **192 candidate files: 1 tracked modified (README.md), 191 untracked**. Git audit strict kiểm đủ 192/192 file không lỗi whitespace/secret patterns và 32/32 assertion PASS; git diff --check sạch. Index không có staged changes. Chi tiết commands/refs tại acceptance/git-state.txt; không fetch hoặc xác nhận remote server ngoài URL đã cấu hình.
 

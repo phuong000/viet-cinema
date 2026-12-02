@@ -1,9 +1,9 @@
-# Setup Windows, VS Code, XAMPP và PHP Development Server
+# Thiết lập trên Windows với Laragon hoặc XAMPP
 
 ## 1. Chuẩn bị
 
-Cài Git, VS Code và PHP >= 8.1 (XAMPP hoặc Laragon). Bật PDO/session; pdo_mysql khi làm MySQL,
-curl để chạy HTTP tests. Kiểm tra `php --version`, `php -m`. Nếu chưa có PATH, dùng
+Cài Git, PHP >= 8.1, MySQL 8.0 và Composer. Bật PDO, `pdo_mysql`, session, `iconv`, `SimpleXML` và
+`curl` để chạy HTTP tests. Kiểm tra `php --version`, `php -m`. Nếu chưa có PATH, dùng
 `C:\xampp\php\php.exe` hoặc đường dẫn Laragon đang có tại máy này:
 
 ```powershell
@@ -11,7 +11,7 @@ $phpRuntime = 'C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
 & $phpRuntime --version
 ```
 
-Không cần Node/npm hay Composer install để chạy Foundation. Composer nếu đã cài:
+Chạy `composer install` để cài bộ tạo mã QR. Cài Node.js nếu chạy bộ kiểm thử trình duyệt.
 `composer test` tương đương `php tests/run.php`.
 
 ## 2. Clone mới (bỏ qua nếu đang dùng workspace hiện tại)
@@ -21,14 +21,13 @@ git clone https://github.com/phuong000/viet-cinema.git
 cd viet-cinema
 git status
 git branch -a
-# Sau khi Foundation đã được nghiệm thu và đưa lên remote, chọn nhánh được nhóm phân công.
+# Chọn nhánh tích hợp sau khi nhánh có trên remote hoặc mở worktree đang triển khai.
 code .
 Copy-Item .env.example .env
 ```
 
-Không tạo lại repo hoặc nhánh hiện có. Workspace đang làm: `E:\Projects\viet-cinema`, nhánh
-foundation `chore/mvc-foundation`. Nhánh cá nhân: PHUONG, HUY, QUY; tích hợp develop; ổn định main.
-Đặt VS Code encoding UTF-8 và line endings LF. Chưa có cấu hình .vscode được commit.
+Đặt VS Code encoding UTF-8 và line endings LF. Xem [README](../README.md) để chọn nhánh và
+cấu hình MySQL cùng seed trước khi khởi động.
 
 ## 3. PHP Development Server
 
@@ -42,18 +41,18 @@ Chạy tại repository root. Mở `http://127.0.0.1:8000`, thử `/movies`, `/l
 Ctrl+C dừng server. Chỉ bind localhost cho phát triển. Không dùng built-in server cho production.
 Application phục vụ CSS/JS/image allowlist trong assets; không dùng `return false` để vô tình chạy PHP upload.
 
-## 4. XAMPP Apache
+## 4. Apache Laragon hoặc XAMPP
 
-Thêm VirtualHost vào cấu hình Apache riêng của máy (không có thay đổi server tự động trong repo):
+Thêm VirtualHost vào cấu hình Apache rồi đổi đường dẫn ví dụ cho khớp thư mục clone.
 
 ```apache
 <VirtualHost *:80>
     ServerName viet-cinema.local
-    DocumentRoot "E:/Projects/viet-cinema/public"
-    <Directory "E:/Projects/viet-cinema">
+    DocumentRoot "C:/laragon/www/viet-cinema/public"
+    <Directory "C:/laragon/www/viet-cinema">
         Require all denied
     </Directory>
-    <Directory "E:/Projects/viet-cinema/public">
+    <Directory "C:/laragon/www/viet-cinema/public">
         AllowOverride All
         Options -Indexes
         Require all granted
@@ -66,17 +65,15 @@ Khởi động lại Apache và mở `http://viet-cinema.local`. Việc chỉnh 
 và do thành viên thực hiện. Nếu đặt dự án trong htdocs, vẫn phải cấu hình document root public;
 không truy cập trực tiếp toàn repo qua `http://localhost/viet-cinema`.
 Root `.htaccess` deny là lớp dự phòng; không thay thế document root đúng.
-PHP có thể cấu hình handler khác nhau giữa XAMPP/Laragon: xác minh private paths và PHP asset bị chặn
-trên Apache thực trước triển khai. Apache Laragon biệt lập đã được kiểm ở giai đoạn 2.4;
-xem FOUNDATION_ACCEPTANCE_REPORT.md. Kết quả này không thay thế kiểm cấu hình VirtualHost riêng của từng máy.
+PHP có thể dùng handler khác nhau giữa XAMPP và Laragon. Sau khi cấu hình VirtualHost, kiểm trang chủ,
+tài nguyên CSS, quyền ADMIN và việc chặn đường dẫn riêng tư. [Kiểm thử Apache](../FINAL_E2E_TEST_REPORT.md)
 
 ## 5. Environment và database
 
-`.env` là local và bị Git ignore; chỉnh APP_NAME, DB_DSN/USERNAME/PASSWORD khi cần.
-Không cần MySQL để xem placeholder. Không có schema, migration hoặc seed chính thức để import.
-Không copy database thật hoặc chạy SQL tự suy đoán. Đọc DATABASE_REVIEW.md trước khi phát triển truy vấn.
-`APP_ENV=production` là nhãn môi trường; response luôn giấu exception dù local hay production.
-Local HTTP dùng SESSION_SECURE=false; HTTPS/proxy đặt true, kiểm tra Set-Cookie thực tế.
+`.env` là local và được Git ignore. MySQL dùng `database/schema.sql` hoặc migrations 001–007 trong manifest.
+Launcher `-Dev` tạo instance biệt lập và nạp seed có phim, suất, combo, mã giảm giá và tài khoản demo.
+Thanh toán mô phỏng dùng `APP_ENV=local` hoặc `test`. Đặt `SESSION_SECURE=false` cho HTTP loopback
+và `true` khi truy cập qua HTTPS. [Các bước cấu hình, seed và kiểm tra PDO](DATABASE_SETUP_GUIDE.md)
 
 Ứng dụng tự tạo `storage/cache/sessions`; cấp quyền ghi cho user chạy PHP vào storage/cache và storage/logs.
 Đừng đổi quyền toàn bộ repo thành public writable. Nếu session lỗi, kiểm tra ACL của storage thay vì

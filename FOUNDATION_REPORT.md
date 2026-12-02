@@ -16,7 +16,7 @@ không phải toàn bộ website Viet Cinema. Phần báo cáo giai đoạn 1 đ
   đều giữ nguyên SHA nêu trên. Không có local branch PHUONG/HUY/QUY được tạo trong phiên này.
 - Đã chạy status, branch, remote, diff stat, diff check trước và sau; không fetch/pull/commit/push/merge/deploy.
   Không truy cập hoặc thay đổi database thật. Không reset/clean hoặc xóa source gốc.
-- Bằng chứng: [git-state.txt](docs/evidence/git-state.txt), [git-audit.txt](docs/evidence/git-audit.txt).
+- Bằng chứng: [git-state.txt](https://github.com/phuong000/viet-cinema/blob/002c18f652587fac6aa7fd1b6eac6de65051ced8/docs/evidence/git-state.txt), [git-audit.txt](https://github.com/phuong000/viet-cinema/blob/002c18f652587fac6aa7fd1b6eac6de65051ced8/docs/evidence/git-audit.txt).
 
 ## 2. Cấu trúc thư mục thực tế
 
@@ -46,7 +46,7 @@ viet-cinema/
 Thư mục nghiệp vụ chưa dùng có `.gitkeep`, không sinh class rỗng. `storage/cache/sessions`
 được tạo lúc chạy và bị ignore. Không có thư mục upload công khai. Home giữ vị trí giai đoạn 1;
 một error template chung xử lý năm status để tránh lặp code. Các khác biệt này được giải thích
-trong ARCHITECTURE.md. Danh sách đầy đủ mọi file: [files.txt](docs/evidence/files.txt).
+trong ARCHITECTURE.md. Danh sách đầy đủ mọi file: [files.txt](https://github.com/phuong000/viet-cinema/blob/002c18f652587fac6aa7fd1b6eac6de65051ced8/docs/evidence/files.txt).
 
 ## 3. File mới và file sửa
 

@@ -22,9 +22,9 @@ final class View
         }
         ob_start();
         try {
-            (static function (string $template, array $values): void {
-                extract($values, EXTR_SKIP);
-                require $template;
+            (static function (string $__viewTemplate, array $__viewData): void {
+                extract($__viewData, EXTR_SKIP);
+                require $__viewTemplate;
             })($file, $data);
             return (string) ob_get_clean();
         } catch (\Throwable $error) {

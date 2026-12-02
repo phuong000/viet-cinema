@@ -25,7 +25,8 @@ function value(PDO $db, string $sql, array $values = []): mixed
 function connection(string $schema = '', string $user = 'vc_runner', ?string $password = null): PDO
 {
     $port = getenv('VC_TEST_PORT');
-    check(is_string($port) && ctype_digit($port) && (int) $port >= 1024 && (int) $port <= 65535,
+    check(is_string($port) && ctype_digit($port) && (int) $port !== 3306
+        && (int) $port >= 1024 && (int) $port <= 65535,
         'Missing isolated port. Run run.ps1.');
     $dsn = 'mysql:host=127.0.0.1;port=' . $port . ';charset=utf8mb4';
     if ($schema !== '') {
@@ -93,12 +94,13 @@ function loadManifest(): array
 {
     $directory = dirname(__DIR__, 3) . '/database/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true, 512, JSON_THROW_ON_ERROR);
-    check(array_column($manifest['migrations'], 'id') === ['001', '002', '003', '004', '005', '006'], 'Migration sequence.');
-    foreach ([$manifest['schema'], ...$manifest['migrations']] as $entry) {
+    check(array_column($manifest['migrations'], 'id') === ['001', '002', '003', '004', '005', '006', '007'], 'Migration sequence.');
+    $entries = [$manifest['schema'], ...$manifest['migrations']];
+    foreach ($entries as $entry) {
         $path = $directory . $entry['path'];
         check(hash_file('sha256', $path) === $entry['sha256'], 'Checksum mismatch for ' . $entry['path']);
     }
-    echo "PASS [manifest] SHA-256 7/7\n";
+    echo 'PASS [manifest] SHA-256 ' . count($entries) . '/' . count($entries) . "\n";
     return $manifest;
 }
 
@@ -114,11 +116,12 @@ function applyDdl(PDO $db, array $entry, array $expectedTables): void
 {
     $sql = file_get_contents(dirname(__DIR__, 3) . '/database/' . $entry['path']);
     check(is_string($sql) && hash('sha256', $sql) === $entry['sha256'], 'DDL content changed after checksum verification.');
-    // The manifest contains only CREATE TABLE files, each terminated on its own line.
+    $operation = $entry['operation'] ?? 'CREATE TABLE';
+    check(in_array($operation, ['CREATE TABLE', 'ALTER TABLE'], true), 'Unsupported DDL operation.');
     $statements = preg_split('/;[ \t]*(?:\r?\n|$)/', trim($sql), -1, PREG_SPLIT_NO_EMPTY);
     check(count($statements) === $entry['statement_count'], 'DDL statement count for ' . $entry['path']);
     foreach ($statements as $index => $statement) {
-        check(preg_match('/\A(?:\s*--[^\n]*\n)*\s*CREATE TABLE\b/i', $statement) === 1, 'Unexpected DDL statement.');
+        check(preg_match('/\A(?:\s*--[^\n]*\n)*\s*' . $operation . '\b/i', $statement) === 1, 'Unexpected DDL statement.');
         try {
             $db->exec($statement);
         } catch (PDOException $error) {
@@ -133,7 +136,7 @@ function applyDdl(PDO $db, array $entry, array $expectedTables): void
     sort($expectedTables);
     check(tableNames($db) === $expectedTables, 'Unexpected tables after ' . $entry['path']);
     echo 'PASS [DDL] ' . gmdate('Y-m-d\TH:i:s\Z') . ' ' . value($db, 'SELECT DATABASE()') . ' '
-        . $entry['path'] . ' ' . $entry['sha256'] . ' (' . count($statements) . " CREATE TABLE)\n";
+        . $entry['path'] . ' ' . $entry['sha256'] . ' (' . count($statements) . " $operation)\n";
 }
 
 function readMetadata(PDO $db, array $tables): array
@@ -160,14 +163,15 @@ function readMetadata(PDO $db, array $tables): array
             WHERE $schemaColumn = DATABASE() ORDER BY $order")->fetchAll();
     }
     foreach ($tables as $table) {
-        $metadata['show_create'][$table] = $db->query("SHOW CREATE TABLE $table")->fetch(PDO::FETCH_NUM)[1];
+        $definition = $db->query("SHOW CREATE TABLE $table")->fetch(PDO::FETCH_NUM)[1];
+        $metadata['show_create'][$table] = preg_replace('/ AUTO_INCREMENT=[0-9]+\b/', '', $definition);
     }
     return $metadata;
 }
 
 function verifyMetadata(array $metadata, array $manifest): void
 {
-    $expected = ['PRIMARY KEY' => 15, 'FOREIGN KEY' => 19, 'UNIQUE' => 13, 'CHECK' => 34];
+    $expected = ['PRIMARY KEY' => 15, 'FOREIGN KEY' => 19, 'UNIQUE' => 13, 'CHECK' => 35];
     $counts = array_count_values(array_column($metadata['constraints'], 'CONSTRAINT_TYPE'));
     ksort($counts);
     ksort($expected);
@@ -177,7 +181,7 @@ function verifyMetadata(array $metadata, array $manifest): void
     $generated = array_values(array_map(static fn (array $row): string => $row['COLUMN_NAME'],
         array_filter($metadata['columns'], static fn (array $row): bool => $row['EXTRA'] === 'STORED GENERATED')));
     $autoIncrement = array_filter($metadata['columns'], static fn (array $row): bool => $row['EXTRA'] === 'auto_increment');
-    check(count($metadata['tables']) === 15 && count($metadata['columns']) === 99
+    check(count($metadata['tables']) === 15 && count($metadata['columns']) === 100
         && count($ordinaryIndexes) === 15 && count($autoIncrement) === 11
         && $generated === ['khoa_ghe', 'khoa_dang_xu_ly', 'khoa_thanh_cong'],
         'Unexpected table/column/index/auto-increment/generated totals.');
@@ -193,15 +197,15 @@ function verifyMetadata(array $metadata, array $manifest): void
         check($row['DELETE_RULE'] === $delete && $row['UPDATE_RULE'] === 'RESTRICT',
             'Unexpected FK actions: ' . $row['CONSTRAINT_NAME']);
     }
-    echo "PASS [metadata] 15 tables, 99 columns, 15 PK, 19 FK, 13 UK, 34 CHECK, 15 ordinary indexes,"
+    echo "PASS [metadata] 15 tables, 100 columns, 15 PK, 19 FK, 13 UK, 35 CHECK, 15 ordinary indexes,"
         . " 11 AUTO_INCREMENT, 3 STORED GENERATED, InnoDB utf8mb4_0900_ai_ci\n";
 }
 
-function provision(PDO $root): void
+function provision(PDO $root, bool $upgrade = false): void
 {
     $manifest = loadManifest();
     $schemas = ['viet_cinema_schema_test', 'viet_cinema_test'];
-    $tables = array_merge(...array_column($manifest['migrations'], 'tables'));
+    $tables = array_values(array_unique(array_merge(...array_column($manifest['migrations'], 'tables'))));
     foreach ($schemas as $schema) {
         check((int) value($root, 'SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [$schema]) === 0,
             'Target database already exists: ' . $schema);
@@ -214,7 +218,12 @@ function provision(PDO $root): void
     $migrated = connection($schemas[1]);
     $applied = [];
     foreach ($manifest['migrations'] as $migration) {
-        $applied = array_merge($applied, $migration['tables']);
+        $applied = array_values(array_unique(array_merge($applied, $migration['tables'])));
+        if ($upgrade && $migration['id'] === '007') {
+            require __DIR__ . '/upgrade.php';
+            verifyRoomUpgrade($migrated, $migration, $applied);
+            continue;
+        }
         applyDdl($migrated, $migration, $applied);
     }
     $snapshot = readMetadata($direct, $tables);
@@ -228,7 +237,7 @@ function provision(PDO $root): void
         check(file_put_contents($runDir . '/' . $schema . '.json',
             json_encode($metadata, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n") !== false, 'Cannot save metadata.');
     }
-    echo "PASS [metadata] INFORMATION_SCHEMA and SHOW CREATE TABLE are identical\n";
+    echo "PASS [metadata] INFORMATION_SCHEMA and SHOW CREATE TABLE match (excluding sequence counters)\n";
 }
 
 function main(string $mode): void
@@ -253,10 +262,10 @@ function main(string $mode): void
         $root->exec('SHUTDOWN');
         return;
     }
-    check(in_array($mode, ['schema', 'test', 'dev'], true), 'Run through run.ps1.');
-    provision($root);
-    if ($mode !== 'schema') {
-        require dirname(__DIR__, 3) . '/database/seeds/demo.php';
+    check(in_array($mode, ['schema', 'test', 'dev', 'upgrade'], true), 'Run through run.ps1.');
+    require dirname(__DIR__, 3) . '/database/seeds/demo.php';
+    provision($root, $mode === 'upgrade');
+    if (in_array($mode, ['test', 'dev'], true)) {
         require __DIR__ . '/suite.php';
         runSuite($root, $mode);
     }

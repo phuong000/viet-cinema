@@ -14,5 +14,16 @@
             <?php endforeach; ?>
         </select>
     </div>
+    <?php if (isset($screeningStatuses)) : ?>
+        <div>
+            <label for="catalog-status">Trạng thái chiếu</label>
+            <select id="catalog-status" name="status">
+                <option value="">Tất cả trạng thái</option>
+                <?php foreach ($screeningStatuses as $key => $label) : ?>
+                    <option value="<?= View::escape($key) ?>"<?= $key === $screening ? ' selected' : '' ?>><?= View::escape($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    <?php endif; ?>
     <button class="button" type="submit">Tìm phim</button>
 </form>

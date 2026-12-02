@@ -11,7 +11,7 @@ module.exports = async function catalogBrowser({ chromium, executablePath, base,
         assert(await page.locator('main h1').isVisible(), label + ' has no heading');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
             && [...document.querySelectorAll('main :is(button, a, select, textarea, input:not([type=hidden]))')]
-                .filter(element => element.offsetWidth > 0)
+                .filter(element => element.offsetWidth > 0 && !element.closest('[data-scroll-region]'))
                 .every(element => {
                     const box = element.getBoundingClientRect();
                     return box.left >= -1 && box.right <= innerWidth + 1;
@@ -70,7 +70,7 @@ module.exports = async function catalogBrowser({ chromium, executablePath, base,
                     await page.getByRole('status').filter({ hasText: 'Đã thêm phim.' }).waitFor();
                     const id = new URL(page.url()).pathname.split('/')[3];
                     await page.goto(base + '/movies/' + id);
-                    const poster = page.locator('.poster-with-image img');
+                    const poster = page.locator('.detail-grid > .poster-with-image img');
                     assert(await poster.evaluate(element => element.decode().then(() => element.naturalWidth > 0)));
                     await page.goto(base + '/admin/movies/' + id + '/delete');
                     await Promise.all([page.waitForURL(base + '/admin/movies'),

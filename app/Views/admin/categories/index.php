@@ -4,9 +4,10 @@
     <a class="button" href="/admin/categories/new">Thêm thể loại</a>
 </section>
 <?php if ($categories === []) : ?>
-    <p class="panel">Chưa có thể loại.</p>
+    <p class="panel empty-state">Chưa có thể loại.</p>
 <?php else : ?>
-    <ul class="admin-records" aria-label="Danh sách thể loại">
+    <?= View::render('admin/record-filter', ['recordList' => 'category-records']) ?>
+    <ul id="category-records" class="admin-records" aria-label="Danh sách thể loại">
         <?php foreach ($categories as $category) : ?>
             <?php $id = View::escape((string) $category['ma_the_loai']); ?>
             <li class="panel admin-record">

@@ -9,10 +9,16 @@ final class Movie extends Model
 {
     private const PAGE_SIZE = 12;
 
-    public function page(string $search, ?string $category, int $requestedPage, bool $public): array
+    public const SCREENING_STATUSES = ['now' => 'Đang chiếu', 'soon' => 'Sắp chiếu'];
+    private const LOCAL_TODAY = 'DATE(UTC_TIMESTAMP() + INTERVAL 7 HOUR)';
+
+    public function page(string $search, ?string $category, int $requestedPage, bool $public, string $screening = ''): array
     {
         $conditions = $public ? ["p.trang_thai = 'PUBLISHED'"] : [];
         $values = [];
+        if ($public && isset(self::SCREENING_STATUSES[$screening])) {
+            $conditions[] = self::screeningCondition($screening);
+        }
         if ($search !== '') {
             $like = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
             $conditions[] = "(p.ten_phim LIKE ? ESCAPE '!' OR p.dao_dien LIKE ? ESCAPE '!' OR EXISTS (
@@ -34,7 +40,7 @@ final class Movie extends Model
         $offset = ($page - 1) * self::PAGE_SIZE;
         $limit = self::PAGE_SIZE;
         $movies = $this->query(
-            'SELECT p.ma_phim, p.ten_phim, p.thoi_luong, p.ngay_khoi_chieu, p.poster, p.trang_thai'
+            'SELECT p.ma_phim, p.ten_phim, p.thoi_luong, p.ngay_khoi_chieu, p.gioi_han_tuoi, p.poster, p.trang_thai'
             . $from . " ORDER BY p.ngay_khoi_chieu DESC, p.ma_phim DESC LIMIT $limit OFFSET $offset",
             $values
         )->fetchAll();
@@ -42,11 +48,35 @@ final class Movie extends Model
         return ['movies' => $this->withCategories($movies), 'page' => $page, 'pages' => $pages, 'total' => $total];
     }
 
-    public function featured(): array
+    public function featured(string $screening): array
+    {
+        $condition = self::screeningCondition($screening);
+        $order = $screening === 'soon' ? 'ASC' : 'DESC';
+        return $this->withCategories($this->query(
+            "SELECT p.ma_phim, p.ten_phim, p.thoi_luong, p.ngay_khoi_chieu, p.gioi_han_tuoi, p.mo_ta, p.poster
+            FROM PHIM p WHERE p.trang_thai = 'PUBLISHED' AND $condition
+            ORDER BY p.ngay_khoi_chieu $order, p.ma_phim DESC LIMIT 12"
+        )->fetchAll());
+    }
+
+    private static function screeningCondition(string $screening): string
+    {
+        $today = self::LOCAL_TODAY;
+        return $screening === 'soon' ? "p.ngay_khoi_chieu > $today"
+            : "p.ngay_khoi_chieu <= $today AND (p.ngay_ket_thuc IS NULL OR p.ngay_ket_thuc >= $today)";
+    }
+
+    public function related(string $id): array
     {
         return $this->withCategories($this->query(
-            "SELECT ma_phim, ten_phim, thoi_luong, ngay_khoi_chieu, poster
-            FROM PHIM WHERE trang_thai = 'PUBLISHED' ORDER BY ngay_khoi_chieu DESC, ma_phim DESC LIMIT 6"
+            "SELECT p.ma_phim, p.ten_phim, p.thoi_luong, p.ngay_khoi_chieu, p.gioi_han_tuoi, p.poster
+             FROM PHIM p
+             JOIN PHIM_THE_LOAI l ON l.ma_phim = p.ma_phim
+             JOIN PHIM_THE_LOAI source ON source.ma_the_loai = l.ma_the_loai
+             WHERE source.ma_phim = CAST(? AS UNSIGNED) AND p.ma_phim <> source.ma_phim
+                AND p.trang_thai = 'PUBLISHED'
+             GROUP BY p.ma_phim ORDER BY COUNT(*) DESC, p.ngay_khoi_chieu DESC, p.ma_phim DESC LIMIT 6",
+            [$id]
         )->fetchAll());
     }
 

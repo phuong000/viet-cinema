@@ -93,7 +93,7 @@ node tests/Integration/Auth/local.cjs $vcMysql $vcPhp $vcPlaywright $vcChrome
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/Integration/Database/run.ps1 -MySqlBin $vcMysql -Php $vcPhp
 ```
 
-Để kiểm thủ công, chạy launcher `-Dev` và cấu hình DSN cho PHP theo hướng dẫn database. Chạy acceptance Apache/Chrome từ bản sao tạm với nhãn khác `final` nếu cần tái lập bằng chứng nền. [Setup MySQL](DATABASE_SETUP_GUIDE.md) · [Setup Apache và responsive](evidence/acceptance/README.md)
+Để kiểm thủ công, chạy launcher `-Dev` và cấu hình DSN cho PHP theo hướng dẫn database. Chạy acceptance Apache/Chrome từ bản sao tạm nếu cần tái lập bằng chứng nền. [Setup MySQL](DATABASE_SETUP_GUIDE.md) · [Lệnh kiểm thử Apache và responsive](../FINAL_E2E_TEST_REPORT.md)
 
 HUY gắn `RequireAccess::login()` vào thao tác ghi đánh giá và `RequireAccess::admin()` vào routes quản trị. QUY lấy `ma_nguoi_dung` từ `SessionAccess::currentUserId()` và kiểm chủ đơn trong service khi xử lý booking. Cả hai dùng token CSRF hiện có trong body form. [Ví dụ theo từng module](AUTH_MODULE_CONTRACT.md)
 

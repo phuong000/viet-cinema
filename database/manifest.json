@@ -1,6 +1,7 @@
 {
   "baseline": "ERD Baseline v1.0",
   "approval_date": "2026-11-28",
+  "revision": "v1.0.0-rc.1",
   "mysql_version": "8.0.30",
   "engine": "InnoDB",
   "charset": "utf8mb4",
@@ -10,7 +11,7 @@
   "line_endings": "LF",
   "schema": {
     "path": "schema.sql",
-    "sha256": "e70dddaf3a712b46aa0c27d4565974cd1d6fed28a770e9c0835411a28e962e2c",
+    "sha256": "daf37a04aaaf113577b9376d02cf66c62f21d1cdb7b878264dd8e9b211ec264d",
     "statement_count": 15
   },
   "migrations": [
@@ -76,6 +77,16 @@
         "VE_XEM_PHIM"
       ],
       "statement_count": 2
+    },
+    {
+      "id": "007",
+      "path": "migrations/007_room_status.sql",
+      "sha256": "84858fdf9235e1a47b3c97642840d94024e1928876e4ead789958104417972da",
+      "operation": "ALTER TABLE",
+      "tables": [
+        "PHONG_CHIEU"
+      ],
+      "statement_count": 1
     }
   ]
 }

@@ -28,7 +28,7 @@ function insert(PDO $db, string $table, array $row): void
     $db->prepare("INSERT INTO $table ($columns) VALUES ($placeholders)")->execute(array_values($row));
 }
 
-function seed(PDO $db, string $password): array
+function seed(PDO $db, string $password, string $clock = CLOCK): array
 {
     $counts = [
         'NGUOI_DUNG' => 12, 'THE_LOAI' => 8, 'PHIM' => 15, 'PHIM_THE_LOAI' => 15,
@@ -62,8 +62,8 @@ function seed(PDO $db, string $password): array
             'Tiếng chuông xa', 'Gió qua hiên', 'Khu vườn bí mật', 'Nhịp cầu tre', 'Bên dưới mặt hồ', 'Dấu chân cát'];
         foreach ($titles as $index => $title) {
             $id = $index + 1;
-            $release = $id <= 5 ? '2026-10-01' : ($id <= 10 ? '2026-11-01' : '2026-12-02');
-            $end = $id <= 5 ? '2026-11-26' : '2026-12-31';
+            $release = substr(timeAt($id <= 5 ? '-59 days' : ($id <= 10 ? '-28 days' : '+3 days'), $clock), 0, 10);
+            $end = substr(timeAt($id <= 5 ? '-3 days' : '+32 days', $clock), 0, 10);
             insert($db, 'PHIM', [
                 'ma_phim' => $id, 'ten_phim' => $title, 'thoi_luong' => 100,
                 'ngay_khoi_chieu' => $release, 'ngay_ket_thuc' => $end, 'trang_thai' => $id <= 5 ? 'ARCHIVED' : 'PUBLISHED',
@@ -86,7 +86,7 @@ function seed(PDO $db, string $password): array
         for ($id = 1; $id <= 30; $id++) {
             $past = $id <= 10;
             $day = $past ? -20 + $id : $id - 10;
-            $start = timeAt("$day days");
+            $start = timeAt("$day days", $clock);
             $show = [
                 'ma_suat' => $id, 'ma_phim' => $past ? $id : ($id <= 20 ? 6 + ($id - 11) % 5 : 11 + ($id - 21) % 5),
                 'ma_phong' => 1 + ($id - 1) % 3, 'gio_bat_dau' => $start, 'gio_ket_thuc' => timeAt('+100 minutes', $start),
@@ -108,7 +108,7 @@ function seed(PDO $db, string $password): array
         foreach ($discounts as $index => [$name, $type, $amount, $until, $quota, $active]) {
             insert($db, 'MA_GIAM_GIA', [
                 'ma_giam_gia' => $index + 1, 'ma_code' => $name, 'loai_giam' => $type, 'gia_tri_giam' => $amount,
-                'han_su_dung' => timeAt($until), 'so_lan_toi_da' => $quota, 'hoat_dong' => $active,
+                'han_su_dung' => timeAt($until, $clock), 'so_lan_toi_da' => $quota, 'hoat_dong' => $active,
             ]);
         }
         for ($id = 1; $id <= 20; $id++) {
@@ -122,8 +122,8 @@ function seed(PDO $db, string $password): array
             };
             $created = match (true) {
                 $id <= 10 => timeAt('-1 day', $show['gio_bat_dau']),
-                $status === 'HELD' => timeAt('-2 minutes'),
-                default => timeAt('-30 minutes'),
+                $status === 'HELD' => timeAt('-2 minutes', $clock),
+                default => timeAt('-30 minutes', $clock),
             };
             $paid = $status === 'CONFIRMED' || $status === 'REFUNDED';
             $hasCombo = $id % 2 === 0;
@@ -156,7 +156,7 @@ function seed(PDO $db, string $password): array
                 insert($db, 'THANH_TOAN', [
                     'ma_don' => $id, 'phuong_thuc' => 'MOCK', 'so_tien' => $total, 'trang_thai' => $paymentStatus,
                     'ngay_thanh_toan' => $paid ? $accepted : null, 'so_tien_nhan' => $paid || $id === 16 ? $total : null,
-                    'cap_nhat_luc' => in_array($id, [16, 20], true) ? CLOCK : $accepted,
+                    'cap_nhat_luc' => in_array($id, [16, 20], true) ? $clock : $accepted,
                 ]);
             }
             if ($paid) {
@@ -171,7 +171,7 @@ function seed(PDO $db, string $password): array
             if ($id <= 10) {
                 insert($db, 'DANH_GIA', [
                     'ma_danh_gia' => $id, 'ma_nguoi_dung' => $customer, 'ma_phim' => $show['ma_phim'],
-                    'so_sao' => 3 + $id % 3, 'binh_luan' => 'Đánh giá mẫu.', 'ngay_tao' => CLOCK,
+                    'so_sao' => 3 + $id % 3, 'binh_luan' => 'Đánh giá mẫu.', 'ngay_tao' => $clock,
                 ]);
                 $db->prepare('UPDATE DON_DAT_VE SET ma_danh_gia = ? WHERE ma_don = ?')->execute([$id, $id]);
             }

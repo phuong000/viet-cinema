@@ -79,8 +79,10 @@ CREATE TABLE PHONG_CHIEU (
     ten_phong VARCHAR(100) NOT NULL,
     so_hang SMALLINT UNSIGNED NOT NULL,
     so_ghe_moi_hang SMALLINT UNSIGNED NOT NULL,
+    trang_thai VARCHAR(16) COLLATE utf8mb4_0900_bin NOT NULL DEFAULT 'ACTIVE',
     PRIMARY KEY (ma_phong),
-    CONSTRAINT ck_phong_chieu_kich_thuoc CHECK (so_hang > 0 AND so_ghe_moi_hang > 0)
+    CONSTRAINT ck_phong_chieu_kich_thuoc CHECK (so_hang > 0 AND so_ghe_moi_hang > 0),
+    CONSTRAINT ck_phong_chieu_trang_thai CHECK (trang_thai IN ('ACTIVE', 'INACTIVE', 'MAINTENANCE'))
 ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE GHE (
