@@ -130,7 +130,8 @@ final class BookingService
         }
     }
 
-    public function updateHold(string $userId, string $code, array $comboSelection, string $discountCode): bool
+    public function updateHold(string $userId, string $code, array $comboSelection, string $discountCode,
+        array $contactInput): bool
     {
         $comboSelection = $this->comboSelection($comboSelection);
         $discountCode = strtoupper(trim($discountCode));
@@ -139,7 +140,7 @@ final class BookingService
         }
         $preliminary = $this->bookingKey($code, $userId);
         return $this->transaction(function (\PDO $pdo) use (
-            $userId, $code, $comboSelection, $discountCode, $preliminary
+            $userId, $code, $comboSelection, $discountCode, $contactInput, $preliminary
         ): bool {
             $showtime = $this->lockRoomAndShowtime($pdo, (string) $preliminary['ma_suat']);
             $this->lockActiveUser($pdo, $userId);
@@ -192,6 +193,7 @@ final class BookingService
                 $this->expireOrder($pdo, (string) $order['ma_don']);
                 return false;
             }
+            $contact = BookingContact::validate($contactInput);
             $seatRows = $this->lockSeatDetails($pdo, (string) $order['ma_don']);
             if ($seatRows === [] || count(array_filter($seatRows,
                 static fn (array $row): bool => $row['trang_thai'] === 'HELD')) !== count($seatRows)) {
@@ -240,9 +242,10 @@ final class BookingService
             $total = $seatSubtotal - $discount + $comboSubtotal;
             $this->assertTotal($total);
             $this->execute($pdo,
-                'UPDATE DON_DAT_VE SET ma_giam_gia = ?, tien_giam = ?, tong_tien = ?
+                'UPDATE DON_DAT_VE SET ma_giam_gia = ?, tien_giam = ?, tong_tien = ?,
+                    nguoi_dat_ho_ten = ?, nguoi_dat_email = ?, nguoi_dat_so_dien_thoai = ?, nguoi_dat_ghi_chu = ?
                  WHERE ma_don = CAST(? AS UNSIGNED)',
-                [$discountId, (string) $discount, (string) $total, (string) $order['ma_don']]);
+                [$discountId, (string) $discount, (string) $total, ...$contact, (string) $order['ma_don']]);
             $this->execute($pdo, 'DELETE FROM CHI_TIET_COMBO WHERE ma_don = CAST(? AS UNSIGNED)',
                 [(string) $order['ma_don']]);
             foreach ($nextCombos as $item) {
@@ -281,7 +284,8 @@ final class BookingService
             $comboIds = array_map(static fn (array $row): string => (string) $row['ma_combo'], $comboRows);
             $this->lockCombos($pdo, $comboIds);
             $order = $this->one($pdo,
-                'SELECT ma_don, ma_suat, ma_danh_gia, tong_tien, tien_giam, trang_thai, giu_den
+                'SELECT ma_don, ma_suat, ma_danh_gia, tong_tien, tien_giam, trang_thai, giu_den,
+                    nguoi_dat_ho_ten, nguoi_dat_email, nguoi_dat_so_dien_thoai, nguoi_dat_ghi_chu
                  FROM DON_DAT_VE WHERE ma_don = CAST(? AS UNSIGNED)
                     AND ma_dat_ve = ? AND ma_nguoi_dung = CAST(? AS UNSIGNED) FOR UPDATE',
                 [(string) $read['ma_don'], $code, $userId]) ?? throw new \OutOfBoundsException();
@@ -314,6 +318,11 @@ final class BookingService
                 || (string) $showtime['gio_bat_dau'] <= (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)')) {
                 $this->expireOrder($pdo, (string) $order['ma_don']);
                 return 'EXPIRED';
+            }
+            try {
+                BookingContact::validate($order);
+            } catch (\InvalidArgumentException) {
+                throw new \DomainException('Vui lòng lưu thông tin người đặt hợp lệ trước khi thanh toán.');
             }
             $latest = $payments === [] ? null : $payments[array_key_last($payments)];
             if ((string) ($latest['ma_thanh_toan'] ?? '0') !== $previousAttempt) {

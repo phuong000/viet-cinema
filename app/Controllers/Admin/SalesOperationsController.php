@@ -9,6 +9,7 @@ use App\Core\Session;
 use App\Models\Booking\SalesOperations;
 use App\Models\Exhibition\Exhibition;
 use App\Services\Booking\BookingService;
+use App\Services\Booking\TicketQr;
 
 final class SalesOperationsController extends AdminController
 {
@@ -55,10 +56,17 @@ final class SalesOperationsController extends AdminController
         }
         $id = (string) $order['ma_don'];
         return $this->admin('admin/sales/order', [
-            'title' => 'Chi tiết đơn', 'order' => $order, 'payments' => $this->sales->orderPayments($id),
+            'title' => 'Chi tiết đơn', 'order' => $order, 'payments' => $this->exhibition->orderPayments($id),
             'seats' => $this->exhibition->bookingDetails($id), 'combos' => $this->exhibition->comboDetails($id),
             'tickets' => $this->exhibition->tickets($id),
         ]);
+    }
+
+    public function ticketQr(Request $request): Response
+    {
+        $code = $this->code($request);
+        $token = $code === null ? null : $this->sales->ticketQrToken($code);
+        return $token === null ? Response::error(404) : TicketQr::response($token);
     }
 
     public function ticket(Request $request): Response

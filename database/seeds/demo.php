@@ -28,7 +28,7 @@ function insert(PDO $db, string $table, array $row): void
     $db->prepare("INSERT INTO $table ($columns) VALUES ($placeholders)")->execute(array_values($row));
 }
 
-function seed(PDO $db, string $password, string $clock = CLOCK): array
+function seed(PDO $db, string $password, string $clock = CLOCK, bool $withCheckoutContact = true): array
 {
     $counts = [
         'NGUOI_DUNG' => 12, 'THE_LOAI' => 8, 'PHIM' => 15, 'PHIM_THE_LOAI' => 15,
@@ -130,11 +130,17 @@ function seed(PDO $db, string $password, string $clock = CLOCK): array
             $discountId = in_array($id, [13, 16, 18, 20], true) ? 1 : ($id === 4 ? 2 : null);
             $discount = match ($discountId) { 1 => 1000, 2 => 5001, default => 0 };
             $total = 10001 - $discount + ($hasCombo ? 1200 : 0);
+            $contact = $withCheckoutContact && $id === 2 ? [
+                'nguoi_dat_ho_ten' => 'Khách đặt vé mẫu',
+                'nguoi_dat_email' => 'booking-demo@example.test',
+                'nguoi_dat_so_dien_thoai' => '0900000000',
+                'nguoi_dat_ghi_chu' => 'Ghi chú mẫu.',
+            ] : [];
             insert($db, 'DON_DAT_VE', [
                 'ma_don' => $id, 'ma_nguoi_dung' => $customer, 'ma_suat' => $id, 'ma_giam_gia' => $discountId,
                 'ma_dat_ve' => code($id), 'ngay_tao' => $created, 'giu_den' => timeAt('+10 minutes', $created),
                 'tong_tien' => $total, 'tien_giam' => $discount, 'trang_thai' => $status,
-            ]);
+            ] + $contact);
             insert($db, 'CHI_TIET_GHE', [
                 'ma_don' => $id, 'ma_ghe' => $seat, 'ma_suat' => $id, 'gia' => 10001, 'ma_phong' => $room,
                 'trang_thai' => match ($status) { 'HELD' => 'HELD', 'CONFIRMED' => 'SOLD', default => 'RELEASED' },

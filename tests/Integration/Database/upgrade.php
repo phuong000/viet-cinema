@@ -1,15 +1,18 @@
 <?php
 declare(strict_types=1);
 
-function snapshotBeforeRoomStatus(PDO $db, array $tables, bool $hasRoomStatus): array
+function snapshotRows(PDO $db, array $tables, array $addedColumns = []): array
 {
     $snapshot = [];
     foreach ($tables as $table) {
         $rows = $db->query("SELECT * FROM $table")->fetchAll();
-        if ($hasRoomStatus && $table === 'PHONG_CHIEU') {
+        if (isset($addedColumns[$table])) {
             foreach ($rows as &$row) {
-                check($row['trang_thai'] === 'ACTIVE', 'Existing room did not inherit ACTIVE.');
-                unset($row['trang_thai']);
+                foreach ($addedColumns[$table] as $column => $expected) {
+                    check(array_key_exists($column, $row) && $row[$column] === $expected,
+                        "Unexpected migration default for $table.$column.");
+                    unset($row[$column]);
+                }
             }
             unset($row);
         }
@@ -21,10 +24,11 @@ function snapshotBeforeRoomStatus(PDO $db, array $tables, bool $hasRoomStatus): 
 
 function verifyRoomUpgrade(PDO $db, array $migration, array $tables): void
 {
-    $counts = VietCinema\Demo\seed($db, bin2hex(random_bytes(24)));
-    $before = snapshotBeforeRoomStatus($db, $tables, false);
+    $counts = VietCinema\Demo\seed($db, bin2hex(random_bytes(24)), withCheckoutContact: false);
+    $before = snapshotRows($db, $tables);
     applyDdl($db, $migration, $tables);
-    check($before === snapshotBeforeRoomStatus($db, $tables, true), 'Existing data changed during migration.');
+    check($before === snapshotRows($db, $tables, ['PHONG_CHIEU' => ['trang_thai' => 'ACTIVE']]),
+        'Existing data changed during room migration.');
     echo 'PASS [upgrade] ACTIVE backfill; ' . array_sum($counts) . ' existing rows match across 15 tables' . "\n";
 
     $db->beginTransaction();
@@ -50,4 +54,31 @@ function verifyRoomUpgrade(PDO $db, array $migration, array $tables): void
     } finally {
         $db->rollBack();
     }
+}
+
+function verifyBookingContactUpgrade(PDO $db, array $migration, array $tables): void
+{
+    $before = snapshotRows($db, $tables);
+    applyDdl($db, $migration, $tables);
+    $columns = ['nguoi_dat_ho_ten', 'nguoi_dat_email', 'nguoi_dat_so_dien_thoai', 'nguoi_dat_ghi_chu'];
+    check($before === snapshotRows($db, $tables, ['DON_DAT_VE' => array_fill_keys($columns, null)]),
+        'Migration 008 changed existing data or fabricated a contact snapshot.');
+
+    $db->beginTransaction();
+    try {
+        try {
+            query($db, 'UPDATE DON_DAT_VE SET nguoi_dat_ho_ten = ? WHERE ma_don = 13', ['Thiếu liên hệ']);
+            throw new RuntimeException('Partial contact snapshot was accepted.');
+        } catch (PDOException $error) {
+            check(($error->errorInfo[1] ?? null) === 3819, 'Unexpected partial contact error.');
+        }
+        $contact = ['Đỗ Ngọc Ánh', 'lien-he@example.test', '+84 912 345 678', 'Ghi chú bằng tiếng Việt'];
+        query($db, 'UPDATE DON_DAT_VE SET nguoi_dat_ho_ten = ?, nguoi_dat_email = ?,
+            nguoi_dat_so_dien_thoai = ?, nguoi_dat_ghi_chu = ? WHERE ma_don = 13', $contact);
+        check(array_values($db->query('SELECT ' . implode(', ', $columns) . ' FROM DON_DAT_VE WHERE ma_don = 13')->fetch())
+            === $contact, 'Contact snapshot changed on round trip.');
+    } finally {
+        $db->rollBack();
+    }
+    echo "PASS [upgrade 007 -> 008] preserved rows, NULL legacy contacts, partial CHECK and Vietnamese round trip\n";
 }

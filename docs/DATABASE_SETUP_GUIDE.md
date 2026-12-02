@@ -20,9 +20,9 @@ $vcPort = 33630
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/Integration/Database/run.ps1 -MySqlBin $vcMySql -Php $vcPhp -Port $vcPort
 ```
 
-Runner tạo instance loopback mới, kiểm data directory, PID, cổng, phiên bản, quyền, checksum 8/8 và strict SQL mode. Nó dựng `viet_cinema_schema_test` từ `schema.sql`, dựng `viet_cinema_test` từ migrations 001–007, đối chiếu `INFORMATION_SCHEMA` với `SHOW CREATE TABLE`, nạp seed và chạy suite. `-SchemaOnly` chỉ chạy DDL. Mỗi lần dùng database và data directory mới rồi dừng instance. Log và metadata nằm trong `%TEMP%\mysql-test-<id>`.
+Runner tạo instance loopback mới, kiểm data directory, PID, cổng, phiên bản, quyền, checksum 9/9 và strict SQL mode. Nó dựng `viet_cinema_schema_test` từ `schema.sql`, dựng `viet_cinema_test` từ migrations 001–008, đối chiếu `INFORMATION_SCHEMA` với `SHOW CREATE TABLE`, nạp seed và chạy suite. `-SchemaOnly` chỉ chạy DDL. Mỗi lần dùng database và data directory mới rồi dừng instance. Log và metadata nằm trong `%TEMP%\mysql-test-<id>`.
 
-`-Upgrade` dựng database theo 001–006, nạp dữ liệu, áp riêng 007 và đối chiếu các bản ghi trước và sau. Đối với database phát triển đã có 001–006, 007 là thay đổi cần áp một lần trước khi chạy mã RC. Xác nhận đích, sao lưu và kiểm `SHOW CREATE TABLE PHONG_CHIEU` khi lập lịch áp dụng. Các thử nghiệm RC dùng cổng biệt lập.
+`-Upgrade` dựng database theo 001–006, nạp dữ liệu và đối chiếu các bản ghi qua từng bước 007 rồi 008. Đối với database đã có 007, xác nhận đích, sao lưu và áp 008 một lần trước khi chạy mã VC-008. Kiểm `SHOW CREATE TABLE DON_DAT_VE` sau khi áp dụng. Các thử nghiệm dùng cổng biệt lập.
 
 ## Môi trường phát triển
 

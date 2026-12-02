@@ -70,7 +70,7 @@ tài nguyên CSS, quyền ADMIN và việc chặn đường dẫn riêng tư. [K
 
 ## 5. Environment và database
 
-`.env` là local và được Git ignore. MySQL dùng `database/schema.sql` hoặc migrations 001–007 trong manifest.
+`.env` là local và được Git ignore. MySQL dùng `database/schema.sql` hoặc migrations 001–008 trong manifest.
 Launcher `-Dev` tạo instance biệt lập và nạp seed có phim, suất, combo, mã giảm giá và tài khoản demo.
 Thanh toán mô phỏng dùng `APP_ENV=local` hoặc `test`. Đặt `SESSION_SECURE=false` cho HTTP loopback
 và `true` khi truy cập qua HTTPS. [Các bước cấu hình, seed và kiểm tra PDO](DATABASE_SETUP_GUIDE.md)

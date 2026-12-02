@@ -1,13 +1,13 @@
 # Từ điển dữ liệu Viet Cinema
 
-**Viet Cinema v1.0.0-rc.1 · 15 bảng, 100 cột.** Kế thừa ERD Baseline v1.0 và bổ sung trạng thái phòng theo migration 007. [Disposition 3.1C](ERD_RECONCILIATION.md) · [Schema](../database/schema.sql) · [Quy tắc transaction](DATABASE_CONSTRAINTS.md)
+**Viet Cinema VC-008 · 15 bảng, 104 cột.** Kế thừa ERD Baseline v1.0, trạng thái phòng theo migration 007 và thông tin người đặt theo migration 008. [Disposition 3.1C](ERD_RECONCILIATION.md) · [Schema](../database/schema.sql) · [Quy tắc transaction](DATABASE_CONSTRAINTS.md)
 
 ## Quy ước vật lý
 
 - InnoDB, charset bảng `utf8mb4`, collation mặc định `utf8mb4_0900_ai_ci`. Trạng thái và phương thức dùng `utf8mb4_0900_bin` để so khớp chính xác. Một số mã và hash dùng `ascii_bin`. Token QR lưu byte. Dùng đúng tên 15 bảng trong truy vấn và kiểm `lower_case_table_names` của môi trường test/production.
 - ID số đều `BIGINT UNSIGNED`. Kiểu và dấu của mỗi FK khớp khóa đích. PDO/JSON chuyển ID lớn dạng chuỗi thập phân. Các cột VND `DECIMAL(14,0)`; tỷ lệ/giá trị mã `DECIMAL(16,2)`. PHP 64-bit kiểm tràn khi nhân và cộng.
 - Mốc nghiệp vụ `DATETIME(6)` lưu UTC. Cấu hình timezone phiên PDO `+00:00` khi sử dụng `CURRENT_TIMESTAMP(6)`. Hiển thị theo `Asia/Ho_Chi_Minh`. Trường `DATE` ở lịch địa phương không có timezone.
-- PK, UK và index hỗ trợ FK được ghi theo thứ tự cột vật lý. Có 15 PK, 19 FK, 13 UK, 35 CHECK và 15 index thường khai báo tường minh, ngoài PK/UK. FK mặc định `ON DELETE RESTRICT ON UPDATE RESTRICT`. Hai FK phân loại phim dùng `ON DELETE CASCADE` và giữ `ON UPDATE RESTRICT`.
+- PK, UK và index hỗ trợ FK được ghi theo thứ tự cột vật lý. Có 15 PK, 19 FK, 13 UK, 36 CHECK và 15 index thường khai báo tường minh, ngoài PK/UK. FK mặc định `ON DELETE RESTRICT ON UPDATE RESTRICT`. Hai FK phân loại phim dùng `ON DELETE CASCADE` và giữ `ON UPDATE RESTRICT`.
 - FK tùy chọn duy nhất theo nullability là mã giảm và đánh giá của đơn. Quan hệ từ dòng ghế sang vé có tối đa một vé nhờ UK vé; service phát đúng một vé khi dòng ghế được bán. Các FK còn lại đảm bảo đúng một cha cho mỗi con, với số con phụ thuộc nghiệp vụ.
 - Số con tối thiểu kiểm tại service trước khi commit giữ ghế, công bố phim hoặc mở bán suất. Cụ thể, một đơn phải có ít nhất một ghế, phim công bố có thể loại và phòng mở bán có ghế.
 - “—” ở cột mặc định nghĩa là không khai báo default tường minh. Cột nullable kiểu `TEXT` nhận `NULL` khi bỏ qua giá trị. Cột GENERATED STORED do MySQL tính, không ghi bằng service. `AUTO_INCREMENT` chỉ dùng khi ghi trong kiểu cột.
@@ -195,6 +195,10 @@
 | `ngay_tao` | `DATETIME(6)` | Không | `CURRENT_TIMESTAMP(6)` | Thời điểm tạo đơn |
 | `giu_den` | `DATETIME(6)` | Không | — | Deadline giữ ghế độc quyền, tính phía server. |
 | `tien_giam` | `DECIMAL(14,0)` | Không | `0` | Số tiền giảm riêng trên subtotal vé, VND. |
+| `nguoi_dat_ho_ten` | `VARCHAR(150)` | Có | `NULL` | Họ tên UTF-8 do khách xác nhận tại checkout. |
+| `nguoi_dat_email` | `VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci` | Có | `NULL` | Email của đơn, đã qua kiểm tra định dạng. |
+| `nguoi_dat_so_dien_thoai` | `VARCHAR(24) CHARACTER SET ascii COLLATE ascii_general_ci` | Có | `NULL` | Số điện thoại của đơn, gồm 8–15 chữ số và có thể có dấu phân cách. |
+| `nguoi_dat_ghi_chu` | `VARCHAR(1000)` | Có | `NULL` | Văn bản tùy chọn, chỉ hiển thị cho chủ đơn và Admin. |
 
 - PK `(ma_don)`.
 - UK `uq_don_dat_ve_ma_dat_ve` `(ma_dat_ve)`, `uq_don_dat_ve_suat` `(ma_don, ma_suat)`.
@@ -207,6 +211,7 @@
 - CHECK `ck_don_dat_ve_giu_den` `giu_den > ngay_tao`.
 - CHECK `ck_don_dat_ve_trang_thai` `trang_thai IN ('HELD', 'CONFIRMED', 'EXPIRED', 'CANCELLED', 'REFUNDED')`.
 - CHECK `ck_don_dat_ve_ma_dat_ve` `OCTET_LENGTH(ma_dat_ve) = 32`.
+- CHECK `ck_don_dat_ve_nguoi_dat` yêu cầu cả bốn cột là `NULL` khi chưa có snapshot, hoặc họ tên, email và số điện thoại đều có giá trị. Migration 008 giữ `NULL` cho đơn cũ trước khi khách tự lưu thông tin. Sau khi xác nhận thanh toán, nghiệp vụ không sửa snapshot.
 
 ## 12. `CHI_TIET_GHE` · QUY
 

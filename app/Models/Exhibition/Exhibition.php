@@ -144,7 +144,7 @@ final class Exhibition extends Model
     public function combos(): array
     {
         return $this->query(
-            'SELECT ma_combo, ten_combo, mo_ta, gia FROM COMBO
+            'SELECT ma_combo, ten_combo, mo_ta, gia, hinh_anh FROM COMBO
              WHERE hoat_dong = 1 ORDER BY ten_combo, ma_combo'
         )->fetchAll();
     }
@@ -168,6 +168,14 @@ final class Exhibition extends Model
             [$bookingId]
         )->fetch();
         return $payment === false ? null : $payment;
+    }
+
+    public function orderPayments(string $id): array
+    {
+        return $this->query(
+            'SELECT ma_thanh_toan, phuong_thuc, trang_thai, so_tien, ngay_thanh_toan, cap_nhat_luc
+             FROM THANH_TOAN WHERE ma_don = CAST(? AS UNSIGNED) ORDER BY ma_thanh_toan DESC', [$id]
+        )->fetchAll();
     }
 
     public function review(string $reviewId): ?array
@@ -221,6 +229,8 @@ final class Exhibition extends Model
         $booking = $this->query(
             "SELECT o.ma_don, o.ma_nguoi_dung, o.ma_suat, o.ma_giam_gia, o.ma_danh_gia,
                 o.ma_dat_ve, o.tong_tien, o.tien_giam, o.ngay_tao, o.giu_den,
+                o.nguoi_dat_ho_ten, o.nguoi_dat_email, o.nguoi_dat_so_dien_thoai, o.nguoi_dat_ghi_chu,
+                u.ho_ten AS account_name, u.email AS account_email, u.so_dien_thoai AS account_phone,
                 GREATEST(0, TIMESTAMPDIFF(MICROSECOND, UTC_TIMESTAMP(6), o.giu_den)) AS hold_remaining_us,
                 CASE WHEN o.trang_thai = 'HELD' AND o.giu_den <= UTC_TIMESTAMP(6)
                     THEN 'EXPIRED' ELSE o.trang_thai END AS trang_thai,
@@ -228,6 +238,7 @@ final class Exhibition extends Model
                 s.gia_ve, p.ten_phim, r.ten_phong
              FROM DON_DAT_VE o JOIN SUAT_CHIEU s USING (ma_suat)
              JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)
+             JOIN NGUOI_DUNG u USING (ma_nguoi_dung)
              WHERE o.ma_dat_ve = ? AND o.ma_nguoi_dung = CAST(? AS UNSIGNED)",
             [$code, $userId]
         )->fetch();
@@ -247,7 +258,7 @@ final class Exhibition extends Model
     public function comboDetails(string $bookingId): array
     {
         return $this->query(
-            'SELECT d.ma_combo, d.so_luong, d.gia, c.ten_combo
+            'SELECT d.ma_combo, d.so_luong, d.gia, c.ten_combo, c.mo_ta, c.hinh_anh
              FROM CHI_TIET_COMBO d JOIN COMBO c USING (ma_combo)
              WHERE d.ma_don = CAST(? AS UNSIGNED) ORDER BY c.ten_combo, d.ma_combo',
             [$bookingId]

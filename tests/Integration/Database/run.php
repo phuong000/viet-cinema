@@ -94,7 +94,7 @@ function loadManifest(): array
 {
     $directory = dirname(__DIR__, 3) . '/database/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true, 512, JSON_THROW_ON_ERROR);
-    check(array_column($manifest['migrations'], 'id') === ['001', '002', '003', '004', '005', '006', '007'], 'Migration sequence.');
+    check(array_column($manifest['migrations'], 'id') === ['001', '002', '003', '004', '005', '006', '007', '008'], 'Migration sequence.');
     $entries = [$manifest['schema'], ...$manifest['migrations']];
     foreach ($entries as $entry) {
         $path = $directory . $entry['path'];
@@ -171,7 +171,7 @@ function readMetadata(PDO $db, array $tables): array
 
 function verifyMetadata(array $metadata, array $manifest): void
 {
-    $expected = ['PRIMARY KEY' => 15, 'FOREIGN KEY' => 19, 'UNIQUE' => 13, 'CHECK' => 35];
+    $expected = ['PRIMARY KEY' => 15, 'FOREIGN KEY' => 19, 'UNIQUE' => 13, 'CHECK' => 36];
     $counts = array_count_values(array_column($metadata['constraints'], 'CONSTRAINT_TYPE'));
     ksort($counts);
     ksort($expected);
@@ -181,7 +181,7 @@ function verifyMetadata(array $metadata, array $manifest): void
     $generated = array_values(array_map(static fn (array $row): string => $row['COLUMN_NAME'],
         array_filter($metadata['columns'], static fn (array $row): bool => $row['EXTRA'] === 'STORED GENERATED')));
     $autoIncrement = array_filter($metadata['columns'], static fn (array $row): bool => $row['EXTRA'] === 'auto_increment');
-    check(count($metadata['tables']) === 15 && count($metadata['columns']) === 100
+    check(count($metadata['tables']) === 15 && count($metadata['columns']) === 104
         && count($ordinaryIndexes) === 15 && count($autoIncrement) === 11
         && $generated === ['khoa_ghe', 'khoa_dang_xu_ly', 'khoa_thanh_cong'],
         'Unexpected table/column/index/auto-increment/generated totals.');
@@ -197,7 +197,7 @@ function verifyMetadata(array $metadata, array $manifest): void
         check($row['DELETE_RULE'] === $delete && $row['UPDATE_RULE'] === 'RESTRICT',
             'Unexpected FK actions: ' . $row['CONSTRAINT_NAME']);
     }
-    echo "PASS [metadata] 15 tables, 100 columns, 15 PK, 19 FK, 13 UK, 35 CHECK, 15 ordinary indexes,"
+    echo "PASS [metadata] 15 tables, 104 columns, 15 PK, 19 FK, 13 UK, 36 CHECK, 15 ordinary indexes,"
         . " 11 AUTO_INCREMENT, 3 STORED GENERATED, InnoDB utf8mb4_0900_ai_ci\n";
 }
 
@@ -222,6 +222,10 @@ function provision(PDO $root, bool $upgrade = false): void
         if ($upgrade && $migration['id'] === '007') {
             require __DIR__ . '/upgrade.php';
             verifyRoomUpgrade($migrated, $migration, $applied);
+            continue;
+        }
+        if ($upgrade && $migration['id'] === '008') {
+            verifyBookingContactUpgrade($migrated, $migration, $applied);
             continue;
         }
         applyDdl($migrated, $migration, $applied);

@@ -73,6 +73,7 @@ $sales = new SalesOperationsController();
 $router->add('GET', '/admin/bookings', [$sales, 'orders'], $admin);
 $router->add('GET', '/admin/payments', [$sales, 'payments'], $admin);
 $router->add('GET', '/admin/tickets', [$sales, 'tickets'], $admin);
+$router->add('GET', '/admin/tickets/{code}/qr', [$sales, 'ticketQr'], $admin);
 foreach (['GET', 'POST'] as $method) {
     $router->add($method, '/admin/bookings/{code}', [$sales, 'order'], $admin);
     $router->add($method, '/admin/tickets/{code}', [$sales, 'ticket'], $admin);

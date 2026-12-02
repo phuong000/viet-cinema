@@ -52,6 +52,8 @@
 
 ## Thanh toán mô phỏng và hoàn toàn bộ
 
+Checkout chỉ ghi thông tin người đặt khi chủ đơn còn giữ ghế hợp lệ. Snapshot, combo và tổng tiền cùng commit trong transaction cập nhật đơn. Thanh toán kiểm tra lại snapshot đã lưu dưới khóa đơn trước khi ghi giao dịch mới. Đơn đã xác nhận vẫn trả kết quả khi gửi lại, kể cả đơn cũ chưa có snapshot.
+
 1. Chỉ dùng `MOCK` trong dev/test hoặc `INTERNAL` xác nhận đơn 0 đồng. Một đơn có nhiều lần thử, PK `ma_thanh_toan` là định danh replay. Dưới khóa đơn, dùng lại lần `PENDING` đang có. Tạo lần mới chỉ khi đơn còn `HELD` hiệu lực, lần cũ không còn khả năng chấp nhận và không có đối soát mở. UK marker giới hạn một lần `PENDING`.
 2. Khi nhận kết quả, xác thực kênh mô phỏng do server kiểm soát, đọc lại đúng đơn dưới khóa và đối chiếu số tiền. Cùng lần thử và cùng kết quả trả trạng thái đã lưu, không phát vé lại. Kết quả sai thứ tự không hạ cấp `SUCCESS` hoặc `REFUNDED`. Với thất bại cuối `PENDING → FAILED`. Với khoản mô phỏng đến muộn, sai số tiền, đơn không còn hold hiệu lực hoặc xung đột, ghi `REVIEW_REQUIRED` và `so_tien_nhan`; giữ mốc chấp nhận NULL và không cấp ghế/vé.
 3. Trước deadline server, xác nhận chỉ khi đơn `HELD`, còn ghế `HELD`, số tiền bằng snapshot và lần thử đủ điều kiện. Cùng transaction đặt `SUCCESS` và `ngay_thanh_toan`, chuyển đơn `CONFIRMED`, ghế `SOLD`, phát đúng một vé mỗi ghế. Mốc này giữ nguyên sau hoàn. Marker `khoa_thanh_cong` dựa trên mốc đó nên một đơn từng chấp nhận một lần sẽ không chấp nhận lần thứ hai. Lỗi phát hành rollback tất cả.

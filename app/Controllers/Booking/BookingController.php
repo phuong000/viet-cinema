@@ -11,8 +11,7 @@ use App\Helpers\UnsignedId;
 use App\Models\Exhibition\Exhibition;
 use App\Services\Auth\SessionAccess;
 use App\Services\Booking\BookingService;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\SvgWriter;
+use App\Services\Booking\TicketQr;
 
 final class BookingController extends Controller
 {
@@ -91,20 +90,27 @@ final class BookingController extends Controller
         if ($booking['trang_thai'] !== 'HELD') {
             return new Response('', 303, ['Location' => '/booking/orders/' . rawurlencode($code)]);
         }
-        $details = $this->exhibition->bookingDetails((string) $booking['ma_don']);
-        $comboDetails = $this->exhibition->comboDetails((string) $booking['ma_don']);
-        $selected = [];
-        foreach ($comboDetails as $combo) {
-            $selected[(string) $combo['ma_combo']] = (int) $combo['so_luong'];
-        }
-        $coupon = $this->exhibition->couponForBooking((string) $booking['ma_don']);
-        $payment = $this->exhibition->latestPayment((string) $booking['ma_don']);
+        return $this->checkoutView($booking);
+    }
+
+    private function checkoutView(array $booking, ?array $submitted = null, ?string $problem = null): Response
+    {
+        $id = (string) $booking['ma_don'];
+        $coupon = $this->exhibition->couponForBooking($id);
+        $payment = $this->exhibition->latestPayment($id);
+        $contact = $submitted ?? [
+            'nguoi_dat_ho_ten' => $booking['nguoi_dat_ho_ten'] ?? $booking['account_name'],
+            'nguoi_dat_email' => $booking['nguoi_dat_email'] ?? $booking['account_email'],
+            'nguoi_dat_so_dien_thoai' => $booking['nguoi_dat_so_dien_thoai'] ?? $booking['account_phone'],
+            'nguoi_dat_ghi_chu' => $booking['nguoi_dat_ghi_chu'],
+        ];
         return $this->view('booking/checkout', [
-            'title' => 'Hoàn tất đặt vé', 'booking' => $booking, 'seats' => $details,
-            'combos' => $this->exhibition->combos(), 'selectedCombos' => $selected,
-            'couponCode' => $coupon['ma_code'] ?? '', 'comboDetails' => $comboDetails,
+            'title' => 'Hoàn tất đặt vé', 'booking' => $booking, 'seats' => $this->exhibition->bookingDetails($id),
+            'combos' => $this->exhibition->combos(), 'comboDetails' => $this->exhibition->comboDetails($id),
+            'couponCode' => $coupon['ma_code'] ?? '', 'contact' => $contact, 'submitted' => $submitted,
+            'problem' => $problem, 'hasContact' => $booking['nguoi_dat_ho_ten'] !== null,
             'paymentId' => (string) ($payment['ma_thanh_toan'] ?? '0'),
-        ]);
+        ], $problem === null ? 200 : 422, allowHttpsImages: true);
     }
 
     public function updateCheckout(Request $request): Response
@@ -119,24 +125,32 @@ final class BookingController extends Controller
             return Response::error(400);
         }
         $combos = array_filter($combos, static fn ($quantity): bool => $quantity !== '0' && $quantity !== '');
+        $userId = (string) $this->access->currentUserId();
         try {
             $active = $this->bookings->updateHold(
-                (string) $this->access->currentUserId(),
+                $userId,
                 $code,
                 $combos,
-                is_string($input['ma_code'] ?? null) ? $input['ma_code'] : ''
+                is_string($input['ma_code'] ?? null) ? $input['ma_code'] : '',
+                $input,
             );
         } catch (\OutOfBoundsException) {
             return Response::error(404);
         } catch (\InvalidArgumentException|\DomainException $problem) {
-            Session::flash('error', $problem->getMessage());
-            return new Response('', 303, ['Location' => '/booking/orders/' . rawurlencode($code) . '/checkout']);
+            $booking = $this->exhibition->booking($code, $userId);
+            if ($booking === null) {
+                return Response::error(404);
+            }
+            if ($booking['trang_thai'] === 'HELD') {
+                return $this->checkoutView($booking, $input, $problem->getMessage());
+            }
+            $active = false;
         }
         if (!$active) {
             Session::flash('error', 'Giữ ghế đã hết hạn hoặc đơn không còn ở trạng thái chờ thanh toán.');
             return new Response('', 303, ['Location' => '/booking/orders/' . rawurlencode($code)]);
         }
-        Session::flash('success', 'Đã cập nhật combo và mã giảm giá.');
+        Session::flash('success', 'Đã lưu thông tin người đặt, combo và mã giảm giá.');
         return new Response('', 303, ['Location' => '/booking/orders/' . rawurlencode($code) . '/checkout']);
     }
 
@@ -220,7 +234,7 @@ final class BookingController extends Controller
             'seats' => $this->exhibition->bookingDetails((string) $booking['ma_don']),
             'combos' => $this->exhibition->comboDetails((string) $booking['ma_don']),
             'tickets' => $tickets,
-            'payment' => $this->exhibition->latestPayment((string) $booking['ma_don']),
+            'payments' => $this->exhibition->orderPayments((string) $booking['ma_don']),
             'review' => $review,
             'reviewEligible' => $booking['trang_thai'] === 'CONFIRMED'
                 && strcmp((string) $booking['gio_ket_thuc'], gmdate('Y-m-d H:i:s') . '.999999') <= 0
@@ -239,12 +253,7 @@ final class BookingController extends Controller
         if ($ticket === null) {
             return Response::error(404);
         }
-        $token = rtrim(strtr(base64_encode($ticket['ma_qr']), '+/', '-_'), '=');
-        $svg = (new SvgWriter())->write(QrCode::create('VC:' . $token)->setSize(220)->setMargin(22));
-        return new Response($svg->getString(), 200, [
-            'Content-Type' => $svg->getMimeType(), 'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return TicketQr::response($ticket['ma_qr']);
     }
 
     private function code(Request $request): ?string

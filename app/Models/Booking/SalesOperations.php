@@ -9,7 +9,7 @@ final class SalesOperations extends Model
 {
     private const ORDER_FROM = ' FROM DON_DAT_VE o JOIN NGUOI_DUNG u USING (ma_nguoi_dung)
         JOIN SUAT_CHIEU s USING (ma_suat) JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)';
-    private const ORDER_FIELDS = "o.ma_don, o.ma_dat_ve, o.ma_nguoi_dung, u.ho_ten, p.ten_phim, r.ten_phong,
+    private const ORDER_FIELDS = "o.ma_don, o.ma_dat_ve, o.ma_nguoi_dung, u.ho_ten, o.nguoi_dat_ho_ten, p.ten_phim, r.ten_phong,
         s.gio_bat_dau, s.gio_ket_thuc, o.tong_tien, o.tien_giam, o.ngay_tao,
         CASE WHEN o.trang_thai = 'HELD' AND o.giu_den <= UTC_TIMESTAMP(6) THEN 'EXPIRED' ELSE o.trang_thai END AS trang_thai";
     private const TICKET_FROM = ' FROM VE_XEM_PHIM v JOIN DON_DAT_VE o USING (ma_don)
@@ -23,13 +23,16 @@ final class SalesOperations extends Model
         $term = '%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
         $offset = 25 * ($page - 1);
         return $this->query('SELECT ' . self::ORDER_FIELDS . self::ORDER_FROM .
-            " WHERE o.ma_dat_ve LIKE ? ESCAPE '!' OR u.ho_ten LIKE ? ESCAPE '!' OR p.ten_phim LIKE ? ESCAPE '!'
-              ORDER BY o.ma_don DESC LIMIT 26 OFFSET $offset", [$term, $term, $term])->fetchAll();
+            " WHERE CONVERT(o.ma_dat_ve USING utf8mb4) COLLATE utf8mb4_0900_bin LIKE ? ESCAPE '!'
+                OR u.ho_ten LIKE ? ESCAPE '!'
+                OR o.nguoi_dat_ho_ten LIKE ? ESCAPE '!' OR p.ten_phim LIKE ? ESCAPE '!'
+              ORDER BY o.ma_don DESC LIMIT 26 OFFSET $offset", [$term, $term, $term, $term])->fetchAll();
     }
 
     public function order(string $code): ?array
     {
-        return $this->query('SELECT ' . self::ORDER_FIELDS . self::ORDER_FROM . ' WHERE o.ma_dat_ve = ?', [$code])->fetch() ?: null;
+        return $this->query('SELECT ' . self::ORDER_FIELDS . ', o.nguoi_dat_email, o.nguoi_dat_so_dien_thoai,
+            o.nguoi_dat_ghi_chu' . self::ORDER_FROM . ' WHERE o.ma_dat_ve = ?', [$code])->fetch() ?: null;
     }
 
     public function payments(string $search, int $page): array
@@ -41,14 +44,6 @@ final class SalesOperations extends Model
              FROM THANH_TOAN t JOIN DON_DAT_VE o USING (ma_don)
              WHERE o.ma_dat_ve LIKE ? ESCAPE '!' OR t.trang_thai LIKE ? ESCAPE '!'
              ORDER BY t.ma_thanh_toan DESC LIMIT 26 OFFSET $offset", [$term, $term]
-        )->fetchAll();
-    }
-
-    public function orderPayments(string $id): array
-    {
-        return $this->query(
-            'SELECT ma_thanh_toan, phuong_thuc, trang_thai, so_tien, so_tien_nhan, cap_nhat_luc
-             FROM THANH_TOAN WHERE ma_don = CAST(? AS UNSIGNED) ORDER BY ma_thanh_toan DESC', [$id]
         )->fetchAll();
     }
 
@@ -68,6 +63,14 @@ final class SalesOperations extends Model
     public function ticket(string $code): ?array
     {
         return $this->query('SELECT ' . self::TICKET_FIELDS . self::TICKET_FROM . ' WHERE v.ma_ve = ?', [$code])->fetch() ?: null;
+    }
+
+    public function ticketQrToken(string $code): ?string
+    {
+        $token = $this->query("SELECT v.ma_qr FROM VE_XEM_PHIM v JOIN DON_DAT_VE o USING (ma_don)
+            WHERE v.ma_ve = ? AND o.trang_thai = 'CONFIRMED' AND v.trang_thai IN ('ISSUED', 'USED')",
+            [$code])->fetchColumn();
+        return is_string($token) ? $token : null;
     }
 
     public function useTicket(string $code): bool

@@ -34,7 +34,10 @@ $isPayment = $resource === 'payments';
                             <td data-label="Ghế"><?= View::escape($row['hang_ghe'] . $row['so_ghe']) ?></td>
                             <td data-label="Mã vé"><span class="order-code"><?= View::escape($row['ma_ve']) ?></span></td>
                         <?php else : ?>
-                            <td data-label="<?= $isPayment ? 'Phương thức' : 'Khách hàng' ?>"><?= View::escape($isPayment ? $row['phuong_thuc'] : $row['ho_ten']) ?></td>
+                            <td data-label="<?= $isPayment ? 'Phương thức' : 'Khách hàng' ?>">
+                                <?= View::escape($isPayment ? $row['phuong_thuc'] : ($row['nguoi_dat_ho_ten'] ?? $row['ho_ten'])) ?>
+                                <?php if (!$isPayment && $row['nguoi_dat_ho_ten'] === null) : ?><small>Tên tài khoản</small><?php endif; ?>
+                            </td>
                             <td data-label="Số tiền"><?= number_format((int) ($isPayment ? $row['so_tien'] : $row['tong_tien']), 0, ',', '.') ?> ₫</td>
                         <?php endif; ?>
                         <td data-label="Trạng thái"><?= View::render('partials/status', ['status' => $row['trang_thai']]) ?></td>

@@ -19,7 +19,8 @@ configureSession($db);
 
 switch ($mode) {
     case 'snapshot':
-        $order = query($db, 'SELECT ma_don, ma_suat, ma_dat_ve, tong_tien, tien_giam, trang_thai
+        $order = query($db, 'SELECT ma_don, ma_suat, ma_dat_ve, tong_tien, tien_giam, trang_thai,
+            nguoi_dat_ho_ten, nguoi_dat_email, nguoi_dat_so_dien_thoai, nguoi_dat_ghi_chu
             FROM DON_DAT_VE WHERE ma_dat_ve = ?', [$key])->fetch();
         check(is_array($order), 'Expected isolated order fixture.');
         $id = [(string) $order['ma_don']];
@@ -34,6 +35,19 @@ switch ($mode) {
         $order['tickets'] = $tickets;
         $order['reviews'] = (int) value($db, 'SELECT COUNT(*) FROM DON_DAT_VE WHERE ma_don = ? AND ma_danh_gia IS NOT NULL', $id);
         echo json_encode($order, JSON_THROW_ON_ERROR);
+        break;
+    case 'account':
+        $profile = query($db, 'SELECT ho_ten, email, so_dien_thoai FROM NGUOI_DUNG WHERE email = ?', [$key])->fetch();
+        check(is_array($profile), 'Expected isolated account fixture.');
+        echo json_encode($profile, JSON_THROW_ON_ERROR);
+        break;
+    case 'change-profile':
+        check(str_starts_with($key, 'full-system-') && str_ends_with($key, '@example.test'), 'Expected test account.');
+        query($db, 'UPDATE NGUOI_DUNG SET ho_ten = ?, so_dien_thoai = ? WHERE email = ?',
+            ['Tên tài khoản sau cập nhật', '0988888888', $key]);
+        break;
+    case 'invalid-combo-image':
+        query($db, 'UPDATE COMBO SET hinh_anh = ? WHERE ma_combo = 2', ['http://legacy-images.example.test/combo.webp']);
         break;
     case 'past':
         check(UnsignedId::valid($key), 'Expected isolated showtime ID.');

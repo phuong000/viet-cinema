@@ -22,12 +22,13 @@ $confirmed = $booking['trang_thai'] === 'CONFIRMED';
         <?= View::render('partials/status', ['status' => $booking['trang_thai']]) ?>
     </div>
     <p>Ghế <?= View::escape(implode(', ', array_map(static fn ($seat) => $seat['hang_ghe'] . $seat['so_ghe'], $seats))) ?></p>
-    <?php foreach ($combos as $combo) : ?>
-        <p><?= (int) $combo['so_luong'] ?> × <?= View::escape($combo['ten_combo']) ?>
-            · <?= number_format((int) $combo['gia'], 0, ',', '.') ?> ₫</p>
-    <?php endforeach; ?>
+    <?= View::render('partials/order-contact', ['order' => $booking]) ?>
+    <?= View::render('partials/order-combos', compact('combos')) ?>
     <p>Giảm giá <?= number_format((int) $booking['tien_giam'], 0, ',', '.') ?> ₫ · Tổng <?= number_format((int) $booking['tong_tien'], 0, ',', '.') ?> ₫</p>
-    <?php if ($payment) : ?><p>Thanh toán <?= View::render('partials/status', ['status' => $payment['trang_thai']]) ?></p><?php endif; ?>
+    <div class="order-customer">
+        <h3>Giao dịch thanh toán</h3>
+        <?= View::render('partials/order-payments', compact('payments')) ?>
+    </div>
     <?php if ($booking['trang_thai'] === 'HELD') : ?>
         <p><a class="button" href="<?= View::escape($base) ?>/checkout">Tiếp tục thanh toán</a></p>
     <?php endif; ?>

@@ -167,6 +167,10 @@ CREATE TABLE DON_DAT_VE (
     ngay_tao DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     giu_den DATETIME(6) NOT NULL,
     tien_giam DECIMAL(14,0) NOT NULL DEFAULT 0,
+    nguoi_dat_ho_ten VARCHAR(150) NULL DEFAULT NULL,
+    nguoi_dat_email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NULL DEFAULT NULL,
+    nguoi_dat_so_dien_thoai VARCHAR(24) CHARACTER SET ascii COLLATE ascii_general_ci NULL DEFAULT NULL,
+    nguoi_dat_ghi_chu VARCHAR(1000) NULL DEFAULT NULL,
     PRIMARY KEY (ma_don),
     UNIQUE KEY uq_don_dat_ve_ma_dat_ve (ma_dat_ve),
     UNIQUE KEY uq_don_dat_ve_suat (ma_don, ma_suat),
@@ -179,6 +183,13 @@ CREATE TABLE DON_DAT_VE (
     CONSTRAINT ck_don_dat_ve_giu_den CHECK (giu_den > ngay_tao),
     CONSTRAINT ck_don_dat_ve_trang_thai CHECK (trang_thai IN ('HELD', 'CONFIRMED', 'EXPIRED', 'CANCELLED', 'REFUNDED')),
     CONSTRAINT ck_don_dat_ve_ma_dat_ve CHECK (OCTET_LENGTH(ma_dat_ve) = 32),
+    CONSTRAINT ck_don_dat_ve_nguoi_dat CHECK (
+        (nguoi_dat_ho_ten IS NULL AND nguoi_dat_email IS NULL
+            AND nguoi_dat_so_dien_thoai IS NULL AND nguoi_dat_ghi_chu IS NULL)
+        OR (nguoi_dat_ho_ten IS NOT NULL AND CHAR_LENGTH(TRIM(nguoi_dat_ho_ten)) > 0
+            AND nguoi_dat_email IS NOT NULL AND CHAR_LENGTH(TRIM(nguoi_dat_email)) > 0
+            AND nguoi_dat_so_dien_thoai IS NOT NULL AND CHAR_LENGTH(TRIM(nguoi_dat_so_dien_thoai)) > 0)
+    ),
     CONSTRAINT fk_don_dat_ve_nguoi_dung FOREIGN KEY (ma_nguoi_dung)
         REFERENCES NGUOI_DUNG (ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT fk_don_dat_ve_suat FOREIGN KEY (ma_suat)

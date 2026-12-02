@@ -11,7 +11,7 @@
   "line_endings": "LF",
   "schema": {
     "path": "schema.sql",
-    "sha256": "daf37a04aaaf113577b9376d02cf66c62f21d1cdb7b878264dd8e9b211ec264d",
+    "sha256": "0b02c8a3f22eecee9811eb41ab61a403e9057957068f1639fed82316c813bf50",
     "statement_count": 15
   },
   "migrations": [
@@ -85,6 +85,16 @@
       "operation": "ALTER TABLE",
       "tables": [
         "PHONG_CHIEU"
+      ],
+      "statement_count": 1
+    },
+    {
+      "id": "008",
+      "path": "migrations/008_booking_contact.sql",
+      "sha256": "44fe09d00e44ffd292fd44b1c518bf084dcd1a4fc5d3562ef57d5875c0ab34a8",
+      "operation": "ALTER TABLE",
+      "tables": [
+        "DON_DAT_VE"
       ],
       "statement_count": 1
     }

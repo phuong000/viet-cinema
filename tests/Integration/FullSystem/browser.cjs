@@ -5,6 +5,7 @@ const { spawnSync } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
+const { accountPhone, assertContact, comboImage, contact, exerciseCheckout, imageOrigin, mockImages } = require('./checkout.cjs');
 
 module.exports = async function fullSystem({ chromium, chrome, base, second, demoPassword, php, testEnvironment, start, root, roomRc }) {
     const browser = await chromium.launch({ executablePath: chrome, headless: true });
@@ -96,7 +97,10 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         await post(adminContext, edit, showInput);
         mark('Showtime admin writes and rejects schedule overlap');
 
-        await post(adminContext, '/admin/combos/new', { ten_combo: 'Combo E2E', gia: '24000', mo_ta: 'Bắp và nước', hoat_dong: '1' });
+        await post(adminContext, '/admin/combos/new', { ten_combo: 'Combo E2E', gia: '24000', mo_ta: 'Bắp và nước',
+            hinh_anh: comboImage, hoat_dong: '1' });
+        await post(adminContext, '/admin/combos/new', { ten_combo: 'Ảnh không hợp lệ', gia: '1200',
+            hinh_anh: 'http://invalid.example.test/image.webp', hoat_dong: '1' }, '/admin/combos/new', 422);
         await post(adminContext, '/admin/combos/new', { ten_combo: 'Combo xóa E2E', gia: '1000', hoat_dong: '0' });
         await visit(admin, '/admin/combos?q=Combo+x%C3%B3a+E2E');
         const removeCombo = await admin.locator('.admin-record').getByText('Xóa', { exact: true }).getAttribute('href');
@@ -109,7 +113,14 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
             assert.equal(await admin.locator('#ten_combo').inputValue(), 'Combo E2E');
             assert.equal(await admin.locator('#gia').inputValue(), '24000');
         }
-        await post(adminContext, editCombo, { ten_combo: 'Combo E2E', gia: '25000', mo_ta: 'Bắp và nước', hoat_dong: '1' });
+        await post(adminContext, editCombo, { ten_combo: 'Combo E2E', gia: '25000', mo_ta: 'Bắp và nước',
+            hinh_anh: comboImage, hoat_dong: '1' });
+        const brokenCombo = { ten_combo: 'Combo ảnh lỗi E2E', gia: '1000', hinh_anh: imageOrigin + '/missing.svg', hoat_dong: '1' };
+        await post(adminContext, '/admin/combos/new', brokenCombo);
+        await visit(admin, '/admin/combos?q=' + encodeURIComponent(brokenCombo.ten_combo));
+        const brokenComboEdit = await admin.locator('.admin-record a[href$="/edit"]').getAttribute('href');
+        state('invalid-combo-image');
+        await mockImages(customer);
         const coupon = { ma_code: 'E2E20', loai_giam: 'PERCENT', gia_tri_giam: '20', han_su_dung: localStart, so_lan_toi_da: '1', hoat_dong: '1' };
         await post(adminContext, '/admin/discounts/new', coupon);
         await post(adminContext, '/admin/discounts/new', coupon, '/admin/discounts/new', 422);
@@ -125,6 +136,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         await visit(customer, '/register');
         await customer.locator('#ho_ten').fill('Người mua E2E');
         await customer.locator('#email').fill(customerEmail);
+        await customer.locator('#so_dien_thoai').fill(accountPhone);
         await customer.locator('#password').fill(password);
         await customer.locator('#password_confirmation').fill(password);
         await Promise.all([customer.waitForURL(base + '/login'), customer.locator('main form button[type=submit]').click()]);
@@ -152,12 +164,16 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         assert.equal(state('snapshot', code).trang_thai, 'HELD');
         const held = await guestContext.request.get(base + seatPath);
         assert.match(await held.text(), /A2 · VIP · Đang giữ/);
+        await exerciseCheckout({ customer, customerContext, customerEmail, checkout, order, code, combo, post, state, fit });
+        await post(adminContext, brokenComboEdit, { ...brokenCombo, hoat_dong: '0' });
+        mark('VC-008 custom and fallback images, combo quantities, live subtotal, validated contact and payment gate');
         await customer.locator('input[name="combos[' + combo + ']"]').fill('2');
         await customer.getByLabel('Mã giảm giá').fill('E2E20');
         await customer.getByRole('button', { name: 'Áp dụng và cập nhật tổng' }).click();
         await fit(customer, 'checkout');
         await customer.getByText('194.000 ₫', { exact: true }).waitFor();
-        await post(customerContext, checkout, { ['combos[' + combo + ']']: '2', ma_code: 'E2E20', tong_tien: '1', gia: '1' });
+        await post(customerContext, checkout, { ...contact, ['combos[' + combo + ']']: '2',
+            ma_code: 'E2E20', tong_tien: '1', gia: '1' });
         assert.equal(Number(state('snapshot', code).tong_tien), 194000);
         assert.equal(Number(state('snapshot', code).tien_giam), 36000);
         assert.equal(Number(state('snapshot', code).combos[0].gia), 25000);
@@ -175,6 +191,14 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         assert.equal(new URL(customer.url()).pathname, order);
         const final = state('snapshot', code);
         assert.equal(final.trang_thai, 'CONFIRMED');
+        assertContact(final);
+        assert.deepEqual(state('account', customerEmail),
+            { ho_ten: 'Người mua E2E', email: customerEmail, so_dien_thoai: accountPhone });
+        state('change-profile', customerEmail);
+        assert.equal(state('account', customerEmail).ho_ten, 'Tên tài khoản sau cập nhật');
+        assertContact(state('snapshot', code));
+        assert.equal(await customer.locator('.order-note').textContent(), contact.nguoi_dat_ghi_chu);
+        assert.equal(await customer.locator('.order-note b').count(), 0);
         assert.deepEqual(final.seats.map(row => row.trang_thai), ['SOLD', 'SOLD']);
         assert.deepEqual(final.payments.map(row => row.trang_thai), ['FAILED', 'SUCCESS']);
         assert.equal(final.tickets.length, 2);
@@ -209,6 +233,9 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
 
         const rival = await rivalContext.newPage();
         await login(rival, 'demo3@example.test', demoPassword, '/');
+        const legacyOrder = '1'.padStart(32, '0');
+        await visit(rival, '/booking/orders/' + legacyOrder);
+        assert(await rival.getByText('Đơn này chưa có thông tin người đặt được lưu.').isVisible());
         for (const target of [order, checkout, qr]) {
             assert.equal((await rivalContext.request.get(base + target)).status(), 404, target);
         }
@@ -217,6 +244,10 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         async function send(context, worker, target, form) {
             return context.request.post(worker + target, { form, maxRedirects: 0 });
         }
+        assert.equal((await send(rivalContext, second, checkout, { ...contact, _token: rivalToken })).status(), 404);
+        assert.equal((await send(customerContext, base, checkout, { ...contact, _token: customerToken,
+            nguoi_dat_ho_ten: 'Không được ghi đè' })).headers().location, order);
+        assertContact(state('snapshot', code));
         assert.equal((await send(rivalContext, second, pay, { ...failed, _token: rivalToken })).status(), 404);
         assert.equal((await send(rivalContext, second, order + '/cancel', { _token: rivalToken })).status(), 404);
         assert.equal((await send(rivalContext, second, order + '/review', { _token: rivalToken, so_sao: '5' })).status(), 404);
@@ -235,6 +266,20 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         assert.equal(state('snapshot', code).tickets.find(row => row.ma_ve === ticket.ma_ve).trang_thai, 'USED');
         await visit(admin, '/admin/bookings/' + code);
         await admin.getByText(/SUCCESS · 194.000 ₫/).waitFor();
+        for (const value of Object.values(contact)) {
+            assert(await admin.locator('.order-contact').getByText(value, { exact: true }).isVisible());
+        }
+        assert(await admin.getByText('Tên tài khoản sau cập nhật', { exact: false }).isVisible());
+        const adminQr = '/admin/tickets/' + ticket.ma_ve + '/qr';
+        assert.equal((await adminContext.request.get(base + adminQr)).headers()['content-type'], 'image/svg+xml');
+        assert.equal((await customerContext.request.get(base + adminQr)).status(), 403);
+        for (const name of [contact.nguoi_dat_ho_ten, 'Tên tài khoản sau cập nhật']) {
+            await visit(admin, '/admin/bookings?q=' + encodeURIComponent(name));
+            assert(await admin.locator('.admin-record').filter({ hasText: code }).getByText(contact.nguoi_dat_ho_ten).isVisible());
+        }
+        await visit(admin, '/admin/bookings/' + legacyOrder);
+        assert(await admin.getByText('Đơn này chưa có thông tin người đặt được lưu.').isVisible());
+        mark('VC-008 snapshot stays independent of the account; owner and Admin controls, historical order and QR');
         await visit(admin, '/admin/payments?q=' + code);
         assert.equal(await admin.locator('.admin-record').count(), 2);
         await visit(admin, '/admin');
@@ -277,8 +322,8 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
             const winningCheckout = '/booking/orders/' + winnerCode + '/checkout';
             const replay = await hold(sessions[winner], workers[winner], raceSeat, winnerCode, tokens[winner]);
             assert.equal(replay.headers().location, winningCheckout);
-            await post(sessions[winner], winningCheckout, { ma_code: 'E2E20' });
-            const checkoutAfterQuota = await (await sessions[winner].request.get(base + winningCheckout)).text();
+            const rejected = await post(sessions[winner], winningCheckout, { ...contact, ma_code: 'E2E20' }, winningCheckout, 422);
+            const checkoutAfterQuota = await rejected.text();
             assert.match(checkoutAfterQuota, /hết lượt sử dụng/);
             assert.equal(Number(state('snapshot', winnerCode).tien_giam), 0);
             state('age', winnerCode);
@@ -295,6 +340,17 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
             state('age', sweepCode);
             assert(state('sweep') >= 1);
             assert.equal(state('snapshot', sweepCode).seats[0].trang_thai, 'RELEASED');
+            const deadlineCode = randomBytes(16).toString('hex').toUpperCase();
+            const expiredOrder = '/booking/orders/' + deadlineCode;
+            assert.equal((await hold(rivalContext, second, raceSeat, deadlineCode, rivalToken))
+                .headers().location, expiredOrder + '/checkout');
+            state('age', deadlineCode);
+            assert.equal(state('snapshot', deadlineCode).trang_thai, 'HELD');
+            const blocked = await send(rivalContext, second, expiredOrder + '/checkout', { ...contact, _token: rivalToken });
+            assert.equal(blocked.headers().location, expiredOrder);
+            const expired = state('snapshot', deadlineCode);
+            assert.equal(expired.trang_thai, 'EXPIRED');
+            assert.equal(expired.nguoi_dat_ho_ten, null);
         } finally {
             lock.child.stdin.end();
             await lock.result;

@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
+const { contact } = require('./checkout.cjs');
 
 module.exports = async function roomRelease({
     browser, admin, customer, rival, guestContext, base, second, login, visit, post, send, state, mark,
@@ -67,6 +68,7 @@ module.exports = async function roomRelease({
     await admin.locator('.admin-record').filter({ hasText: roomName }).getByText('Ngừng hoạt động', { exact: true }).waitFor();
     assert.equal((await guestContext.request.get(base + seatPath)).status(), 404);
     await post(adminContext, roomEdit, { ...activeRoom, trang_thai: 'INVALID' }, roomEdit, 422);
+    await post(customerContext, orderPath(waiting) + '/checkout', contact);
 
     const replayContext = await browser.newContext();
     try {
@@ -113,7 +115,7 @@ module.exports = async function roomRelease({
             .headers().location, orderPath(client.booking) + '/checkout');
     }
     const applyPromo = client => send(client.context, client.worker, orderPath(client.booking) + '/checkout',
-        { ma_code: promo, _token: client.token });
+        { ...contact, ma_code: promo, _token: client.token });
     const pay = (client, total) => send(client.context, client.worker, orderPath(client.booking) + '/pay',
         { ket_qua: 'success', lan_thu_truoc: '0', tong_da_xem: total, _token: client.token });
     await behindLock('lock-coupon', promoId, clients.map(client => () => applyPromo(client)));

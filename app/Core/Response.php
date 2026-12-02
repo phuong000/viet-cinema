@@ -9,6 +9,7 @@ final class Response
         public readonly string $body,
         public readonly int $status = 200,
         public readonly array $headers = ['Content-Type' => 'text/html; charset=UTF-8'],
+        private readonly bool $allowHttpsImages = false,
     ) {
     }
 
@@ -35,7 +36,8 @@ final class Response
         }
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header("Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+        $images = $this->allowHttpsImages ? "'self' https:" : "'self'";
+        header("Content-Security-Policy: default-src 'self'; style-src 'self'; script-src 'self'; img-src $images; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
         if (!$head) {
             echo $this->body;
         }

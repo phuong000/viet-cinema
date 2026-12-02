@@ -40,9 +40,9 @@ DB_PASSWORD=
 Điền mật khẩu MySQL đã chọn khi chạy launcher. Đăng nhập ADMIN bằng `demo1@example.test`
 và mật khẩu demo bạn đã nhập cho launcher. Dùng tên người dùng mới khi chạy luồng đăng ký.
 Ảnh nền, minh họa combo và poster dự phòng đi kèm trong `public/assets/images/`.
-Với database trống, áp dụng `database/schema.sql` hoặc migrations 001–007 theo manifest.
-Với database đã có 001–006, áp riêng `database/migrations/007_room_status.sql` trong đợt nâng cấp được lên lịch.
-Chế độ runner `-Upgrade` diễn tập trên MySQL biệt lập trước khi nâng cấp database đang dùng.
+Với database trống, áp dụng `database/schema.sql` hoặc migrations 001–008 theo manifest.
+Với database đã có 007, sao lưu và áp một lần [migration 008](database/migrations/008_booking_contact.sql)
+trước khi chạy mã VC-008. Nếu mới đến 006, áp 007 trước 008. Chế độ runner `-Upgrade` diễn tập cả hai bước trên MySQL biệt lập.
 Giữ `.env` và dữ liệu local bên ngoài Git. [Lệnh launcher, biến môi trường và cách nạp seed](docs/DATABASE_SETUP_GUIDE.md#môi-trường-phát-triển)
 
 ## Kiểm thử
@@ -56,7 +56,7 @@ node --check public/assets/js/app.js
 ```
 
 Bộ lệnh trên chạy hồi quy MVC độc lập với MySQL. Bộ E2E mở MySQL loopback, hai tiến trình PHP và Chrome headless.
-Xem lệnh và kết quả trong [FINAL_E2E_TEST_REPORT.md](FINAL_E2E_TEST_REPORT.md).
+Xem [kết quả VC-008](docs/VC008_CHECKOUT_COMPLIANCE_REPORT.md) và [lệnh E2E của Cinematic Edition](FINAL_E2E_TEST_REPORT.md).
 
 Git audit `--portable` dùng cho clone mới, nhánh thành viên và CI. Chạy không có cờ này là
 nghiệm thu lịch sử giai đoạn 2, yêu cầu đúng nhánh foundation và refs baseline; không dùng làm gate của develop.
@@ -66,7 +66,9 @@ nghiệm thu lịch sử giai đoạn 2, yêu cầu đúng nhánh foundation và
 - Vào `/showtimes` để chọn phim và ngày. Vào `/booking` để xem lịch sử sau khi đăng nhập.
 - Trong `/admin/rooms`, chọn **Hoạt động**, **Ngừng hoạt động** hoặc **Bảo trì**. Chỉ phòng đang hoạt động tiếp nhận suất mới và giữ ghế mới. Đơn đã giữ còn hạn tiếp tục checkout. Khi bật lại phòng, các suất tương lai còn mở bán xuất hiện trở lại.
 - Giữ ghế tối đa 10 phút và kết thúc chậm nhất lúc suất bắt đầu. Có thể thử lại thanh toán thất bại trước hạn.
+- Ở checkout, kiểm tra họ tên, email và số điện thoại được điền từ tài khoản, chỉnh cho đơn hiện tại nếu cần và thêm ghi chú tùy chọn. Chọn combo bằng nút tăng, giảm hoặc xóa, rồi bấm **Áp dụng và cập nhật tổng** trước khi thanh toán.
 - Máy chủ tự tính tiền từ giá vé, combo và mã giảm giá đã lưu. Thanh toán mô phỏng chạy với `APP_ENV=local` hoặc `test`.
+- Chi tiết đơn của khách và Admin hiển thị thông tin người đặt đã lưu. Đơn cũ thiếu snapshot có thông báo riêng. Thay đổi thông tin khi checkout chỉ áp dụng cho đơn đang giữ ghế.
 - Quản trị viên dùng `/admin/tickets` để nhập mã vé hoặc dán nội dung quét QR và xác nhận vé đã sử dụng.
 - Có thể chạy `php bin/expire-bookings.php` định kỳ để đồng bộ đơn quá hạn về `EXPIRED`.
   Khi khách khác chọn một ghế đã hết hạn giữ, ứng dụng tự giải phóng ghế trong transaction đặt mới.
@@ -96,7 +98,9 @@ bootstrap.php           Autoload và environment
 - **QUY**: Booking, Combos, Discounts, Payment, Tickets, Booking History.
 
 Các nhánh cá nhân `PHUONG`, `HUY`, `QUY` mở Pull Request vào `develop`; `main` là nhánh ổn định.
-Gate phát hành cho credential lịch sử `15974e9` đang **OPEN**.
+Hồ sơ phát hành ngày 02/12/2026 ghi nhận gate cho credential lịch sử `15974e9` đã **CLOSED**.
+Xác nhận của chủ dự án và đối chiếu cấu hình cho thấy credential hiện không được dùng trên các instance đã xác định.
+Việc từng sử dụng credential trong quá khứ chưa được xác minh.
 
 Tài liệu: [kiến trúc](docs/ARCHITECTURE.md), [quy trình nhóm](docs/TEAM_WORKFLOW.md),
 [coding standard](docs/CODING_STANDARD.md).

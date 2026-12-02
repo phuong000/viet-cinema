@@ -1,6 +1,6 @@
 # Viet Cinema database
 
-Baseline ERD v1.0 được duyệt ngày 28/11/2026. Bản `v1.0.0-rc.1` dùng MySQL Community 8.0.30, InnoDB và utf8mb4. `schema.sql` và migrations 001–007 dựng cùng một schema trống. `manifest.json` cố định thứ tự, số câu lệnh, loại DDL và SHA-256. [Từ điển dữ liệu](../docs/DATA_DICTIONARY.md)
+Baseline ERD v1.0 được duyệt ngày 28/11/2026. Schema VC-008 dùng MySQL Community 8.0.30, InnoDB và utf8mb4. `schema.sql` và migrations 001–008 dựng cùng một schema trống. `manifest.json` cố định thứ tự, số câu lệnh, loại DDL và SHA-256. [Từ điển dữ liệu](../docs/DATA_DICTIONARY.md)
 
 ## MySQL runtime, seed và integration
 

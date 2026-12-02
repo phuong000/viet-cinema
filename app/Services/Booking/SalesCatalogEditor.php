@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services\Booking;
 
+use App\Helpers\ComboImage;
 use App\Models\Booking\SalesCatalog;
 
 final class SalesCatalogEditor
@@ -47,8 +48,7 @@ final class SalesCatalogEditor
             || preg_match('/\A(?:0|[1-9][0-9]{0,13})\z/D', $price) !== 1) {
             throw new \InvalidArgumentException('Kiểm tra tên, mô tả và giá combo.');
         }
-        if ($image !== '' && (strlen($image) > 2048 || !str_starts_with($image, 'https://')
-            || filter_var($image, FILTER_VALIDATE_URL) === false)) {
+        if ($image !== '' && !ComboImage::validUrl($image)) {
             throw new \InvalidArgumentException('Đường dẫn ảnh phải là URL HTTPS hợp lệ.');
         }
         return ['ten_combo' => $name, 'mo_ta' => $description ?: null, 'gia' => $price, 'hinh_anh' => $image ?: null];
