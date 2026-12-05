@@ -1,13 +1,16 @@
 <?php
 use App\Core\View;
-use App\Services\Movies\PosterStorage;
+use App\Helpers\PremiumArtwork;
 
-$posterUrl = PosterStorage::url($movie['poster'] ?? null);
+$poster = PremiumArtwork::portraitSet($movie);
 $variant = abs(crc32((string) ($movie['ma_phim'] ?? $movie['ten_phim']))) % 6;
 ?>
-<div class="poster poster-variant-<?= $variant ?><?= $posterUrl === null ? '' : ' poster-with-image' ?>">
+<div class="poster poster-variant-<?= $variant ?><?= $poster === null ? '' : ' poster-with-image' ?>">
     <div class="poster-placeholder" aria-hidden="true"><span><?= View::escape($movie['ten_phim']) ?></span></div>
-    <?php if ($posterUrl !== null) : ?>
-        <img src="<?= View::escape($posterUrl) ?>" alt="" loading="<?= ($priority ?? false) ? 'eager' : 'lazy' ?>">
+    <?php if ($poster !== null) : ?>
+        <img src="<?= View::escape($poster['url']) ?>" alt="" width="<?= $poster['width'] ?>" height="<?= $poster['height'] ?>"
+            <?php if ($poster['srcset'] !== null) : ?>srcset="<?= View::escape($poster['srcset']) ?>"
+                sizes="<?= View::escape($sizes ?? '(max-width: 767px) 45vw, 250px') ?>"<?php endif; ?>
+            loading="<?= ($priority ?? false) ? 'eager' : 'lazy' ?>" decoding="async" data-premium-image data-poster-placeholder>
     <?php endif; ?>
 </div>

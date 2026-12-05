@@ -82,3 +82,14 @@ function verifyBookingContactUpgrade(PDO $db, array $migration, array $tables): 
     }
     echo "PASS [upgrade 007 -> 008] preserved rows, NULL legacy contacts, partial CHECK and Vietnamese round trip\n";
 }
+
+function verifyManualPaymentUpgrade(PDO $db, array $migration, array $tables): void
+{
+    $before = snapshotRows($db, $tables);
+    applyDdl($db, $migration, $tables);
+    $columns = ['tao_luc', 'phien_cau_hinh', 'bao_chuyen_khoan_luc', 'ma_giao_dich_ngan_hang', 'nguoi_xac_nhan',
+        'doi_soat_luc', 'ghi_chu_doi_soat', 'ly_do_doi_soat', 'khoa_thu_cong'];
+    check($before === snapshotRows($db, $tables, ['THANH_TOAN' => array_fill_keys($columns, null)]),
+        'Migration 009 changed existing rows or created manual audit values for old payments.');
+    echo "PASS [upgrade 008 -> 009] all 15 tables preserved and legacy audit columns NULL\n";
+}

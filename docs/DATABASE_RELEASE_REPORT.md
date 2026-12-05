@@ -56,7 +56,7 @@ Bản sao hồi quy cũ có `run.php` và launcher từ trước lượt MySQL �
 
 ## Lệnh chủ dự án thực hiện
 
-Chạy từ `E:\viet-cinema` trên nhánh `feature/database-foundation`. Sau khi push, mở PR từ `feature/database-foundation` vào `develop`.
+Chạy từ `<repo>` trên nhánh `feature/database-foundation`. Sau khi push, mở PR từ `feature/database-foundation` vào `develop`.
 
 ```powershell
 git commit -m "feat(database): add MySQL database foundation"

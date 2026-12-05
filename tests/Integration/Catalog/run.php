@@ -128,10 +128,13 @@ passed('foundation', send('/health')['status'] === 200 && send('/index.php?resou
 $admin = login('demo1@example.test');
 $customer = login('demo3@example.test');
 $dashboard = send('/admin', $admin);
-passed('admin', $dashboard['status'] === 200 && str_contains($dashboard['body'], '<h1>Khu vực quản trị</h1>')
-    && str_contains($dashboard['body'], '/admin/movies') && str_contains($dashboard['body'], '/admin/users')
-    && str_contains($dashboard['body'], '<strong>' . value($db, 'SELECT COUNT(*) FROM PHIM') . '</strong>'),
-    'Dashboard displays canonical counts and navigation');
+$orderCount = (int) value($db, 'SELECT COUNT(*) FROM DON_DAT_VE');
+$ticketCount = (int) value($db, "SELECT COUNT(*) FROM VE_XEM_PHIM WHERE trang_thai IN ('ISSUED', 'USED')");
+passed('admin', $dashboard['status'] === 200 && str_contains($dashboard['body'], '<h1>Xin chào, ')
+    && str_contains($dashboard['body'], 'href="/admin/movies"') && str_contains($dashboard['body'], 'href="/admin/users"')
+    && preg_match('~<span>Đơn đặt vé</span>[^<]*<span[^>]*>[^<]*</span>\s*<strong>' . $orderCount . '</strong>~u', $dashboard['body'])
+    && preg_match('~<span>Vé đã phát hành</span>[^<]*<span[^>]*>[^<]*</span>\s*<strong>' . $ticketCount . '</strong>~u', $dashboard['body']),
+    'Dashboard displays canonical order and valid ticket counts and navigation');
 foreach (['/admin/movies', '/admin/categories', '/admin/users', '/admin/movies/new', '/admin/categories/new'] as $path) {
     passed('security', send($path)['status'] === 401 && send($path, $customer)['status'] === 403,
         "Guest and customer cannot open $path");

@@ -21,12 +21,14 @@ final class Session
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
         ini_set('session.gc_maxlifetime', '1800');
-        $directory = dirname(__DIR__, 2) . '/storage/cache/sessions';
+        $richDemo = preg_match('/\Amysql:host=127\.0\.0\.1;port=[0-9]+;dbname=viet_cinema_rich_demo;charset=utf8mb4\z/D',
+            (string) getenv('DB_DSN')) === 1;
+        $directory = dirname(__DIR__, 2) . '/storage/cache/' . ($richDemo ? 'sessions-rich' : 'sessions');
         if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
             throw new \RuntimeException('Session storage is unavailable.');
         }
         session_save_path($directory);
-        session_name('viet_cinema_session');
+        session_name($richDemo ? 'viet_cinema_rich_session' : 'viet_cinema_session');
         session_set_cookie_params(self::cookieOptions());
         if (!session_start()) {
             throw new \RuntimeException('Session could not be started.');

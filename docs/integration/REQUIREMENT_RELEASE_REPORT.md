@@ -2,7 +2,7 @@
 
 **20/20 yêu cầu local đã nghiệm thu. Git index đã được nghiệm thu. HOLD commit, push và merge vào `main`. NO-GO production và mở rộng nghiệp vụ đặt vé.**
 
-Workspace `E:\viet-cinema-integration`, nhánh `integration/team-v1`, HEAD `485b553e3f0e469956f3a515775095a719cbeab0`. Baseline main `bd063598beced5d2e9cb28c363a557a5e87d1bff` có cùng cây nguồn trước triển khai. Bản Unified đã được kiểm tra theo từng đường dẫn trước khi chuyển các thay đổi Architecture Stabilization vào nhánh tích hợp. [Báo cáo final staging](FINAL_STAGING_REPORT.md)
+Workspace `<repo>`, nhánh `integration/team-v1`, HEAD `485b553e3f0e469956f3a515775095a719cbeab0`. Baseline main `bd063598beced5d2e9cb28c363a557a5e87d1bff` có cùng cây nguồn trước triển khai. Bản Unified đã được kiểm tra theo từng đường dẫn trước khi chuyển các thay đổi Architecture Stabilization vào nhánh tích hợp. [Báo cáo final staging](FINAL_STAGING_REPORT.md)
 
 ## Ma trận 20 yêu cầu
 

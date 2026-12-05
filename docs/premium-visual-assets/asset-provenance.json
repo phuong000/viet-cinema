@@ -1,0 +1,1405 @@
+{
+    "legacy-1-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "296826cee1cc722b93ccb61b46219a4d12ece2359ddc91117e9055f289cd60a2",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create one dedicated vertical 2:3 text-free cinematic poster for the fictional film “Sân ga cuối mùa”. The reference supplies visual continuity only. Show the same lone traveler closer in a slightly lower angle cropped to torso in a 2:3 composition, old suitcase clearly visible, dark rails and autumn canopy in depth. Newly compose the portrait shot rather than cropping. Match textures, green/amber or original palette, and the existing characters if present. No text, logo, watermark or split collage.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-1-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "420047bcab60daf6e8560d71a1b2b3329c5733c8386afb8463a3fe8a7731aa1c",
+                "bytes": 30418
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-1-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "c80f39c6be4fb3a5239357d8235f2b60eb5823cf91ec388d6087958fdc9d55c2",
+                "bytes": 88992
+            }
+        ]
+    },
+    "legacy-1-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "922df06d86724e69ac5d15e15727f1f34e6e134ab32bd5667b539f93cbbb61a5",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide horizontal 16:9 cinematic backdrop for the fictional Vietnamese drama “Sân ga cuối mùa”. A solitary traveler with a worn suitcase is on the right under a quiet rural railway platform canopy in late autumn, a departing train beyond the platform. Dusty gold and muted slate, quiet observational realism, restrained shadow detail. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-1-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "6d2890fe243eb9a9278606ae7015d4d485368f270a58b0ba7402637a4fcd807a",
+                "bytes": 41388
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-1-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "eec5dd1132f37bb5af2b9cd630ab7b80025d6bee8db924400be78d22ba304f30",
+                "bytes": 161004
+            }
+        ]
+    },
+    "legacy-2-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "68a5afe4d18715211eff8c5a4d5290f87c765f926a0e75d43dc58ff28350fdc1",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Bên kia triền đồi”. The attached image is only a continuity reference for people, material and lighting. Stand the same traveler in small scale on the right footpath, placing contrasting, clearly separate hill masses one over another in the portrait composition. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-2-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "9cd69ae390f22eaf258d4e8190aee03b89e155e1272fc934714575b5cc750ccc",
+                "bytes": 30544
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-2-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "c13ec3461497a10de37b00e18184d63cf8ff73b6a8541022c850769eb683ceb2",
+                "bytes": 93088
+            }
+        ]
+    },
+    "legacy-2-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "7f4b3d5280a3e82e96e58b7665ebdb7d0c5f6990bb7489d98b9baf5f14ad4b6e",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide horizontal 16:9 Vietnamese rural drama key art for the fictional film “Bên kia triền đồi”. Quiet rolling northern Vietnamese hills in morning mist, one small Vietnamese traveler in an indigo coat on the right facing a far hillside trail, soft green tones, mist layers and gentle documentary realism. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-2-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "6d82e2f967f47b8807822324a33789fe4c012a53ba758dd3885f6353f7cc0cfc",
+                "bytes": 39812
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-2-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "c8aed3138097c28628e68f092aebb65e3f4a2c228af56a90d850feed025a346a",
+                "bytes": 159842
+            }
+        ]
+    },
+    "legacy-3-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "a3744813afbf8e41536f52a03b2920c27d480eb240512240b34f45b03b66107f",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Mùa mưa ở phố nhỏ”. The attached image is only a continuity reference for people, material and lighting. Bring the same translucent umbrella close in the upper portion, with the woman and the reflective old Vietnamese street underneath. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-3-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "9b2f94ba0c9b383374dfba14c404072509e2c41943db45d744abfb1b144075e3",
+                "bytes": 42042
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-3-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "801ca77229de78da836c7b4889672dfe751c5ed1d3483796f25636dbd9eae2db",
+                "bytes": 128224
+            }
+        ]
+    },
+    "legacy-3-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "893c03a994c0e3b48a8e7e8d34d9a8e7b09778483b390b310f9d4ce8ac7900c7",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide horizontal 16:9 Vietnamese drama backdrop for fictional film “Mùa mưa ở phố nhỏ”. Close atmosphere of rain in a small Vietnamese town, a Vietnamese woman under a translucent umbrella on right near an old shop door, reflections and warm amber light against slate-blue rain. No readable storefront signage. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-3-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "f61b95be5bf7e00b372966c056f3bf5eeedb89b9eb1396dd019d7483d33d2462",
+                "bytes": 54166
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-3-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "022710198fc65336465cbb343cffd78801a21640497de9cc643f12d7717e907b",
+                "bytes": 204274
+            }
+        ]
+    },
+    "legacy-4-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "653b7ef5a681d884beace88db454626017e5994584f2e0a745b916684a2c7d0c",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Chuyến tàu giấy”. The attached image is only a continuity reference for people, material and lighting. Use the same child in a rust-red raincoat and tactile origami train, closer and framed vertically near the platform edge. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-4-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "9ff6460077d6b8b57d316b1cadda41f9c9795e991b143fed0186a8cf7bdf8916",
+                "bytes": 45046
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-4-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "c7c9a15023622cb1fba6ca17ff33a451e020f8459f2c7fdeb68f84e25b3290cf",
+                "bytes": 129502
+            }
+        ]
+    },
+    "legacy-4-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "041cb53f676390e16f8444b0cf33ea068657312fc49e69e418b966c8dcf23437",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide horizontal 16:9 Vietnamese lyrical adventure drama backdrop for fictional film “Chuyến tàu giấy”. A child in a rust-red raincoat watches an origami paper train on the right at the edge of a quiet wet platform, optimistic gentle light, tactile paper detail, grounded cinematic realism with a suggestive dreamlike atmosphere. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-4-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "15e003df2d04d12d80829ac71555b0b25a63446d5e7fb5807923330a3cd6a7a6",
+                "bytes": 52746
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-4-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "cfa20a1986137312fbfdc2fc63cbab2d7a459e8e2188e3ec55f86918e18fbfc5",
+                "bytes": 201474
+            }
+        ]
+    },
+    "legacy-5-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "583f8797c4b508ea82bfaa6f469ee3ee96211cf6bdeff85605ec963f60788184",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create one dedicated vertical 2:3 text-free cinematic poster for the fictional film “Đêm đèn lồng”. The reference supplies visual continuity only. Use a low portrait composition with the same reaching woman and one dominant lantern, show the narrow Vietnamese alley disappearing behind her, with restrained burgundy and cobalt color. Newly compose the portrait shot rather than cropping. Match textures, green/amber or original palette, and the existing characters if present. No text, logo, watermark or split collage.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-5-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "6584ccf9a25bb7b4361b05943be3231c620c957270e23a0ba83dca46b2cda9d1",
+                "bytes": 22922
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-5-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "0dd9117f5b53c91697c15d5250da8e520523589fbd8bede3beb093bce3844771",
+                "bytes": 65434
+            }
+        ]
+    },
+    "legacy-5-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "1ae7718446d4513a2565d45fd90f669e29d5b82402733d1663ca93e7ad741525",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide horizontal 16:9 cinematic key art for fictional Vietnamese mystery “Đêm đèn lồng”. A quiet old Vietnamese alley at blue hour, a solitary young Vietnamese woman at right reaching toward one glowing silk lantern, deep burgundy and cobalt, restrained mystery, distinct shadow textures. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-5-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "d91f50b1893b0e81e90bad26480719fbb92ba4c1b99b3982035a58938d712023",
+                "bytes": 31138
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-5-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "9966562412b419b71d593aa8fcf6e2724a6ca7fc42e8ad25a260be3066be2264",
+                "bytes": 116944
+            }
+        ]
+    },
+    "legacy-11-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "c2d27b245159faeb7ad5044febfd32a12459657fd9d53f8c0db0801041a4841f",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create one dedicated vertical 2:3 text-free cinematic poster for the fictional film “Gió qua hiên”. The reference supplies visual continuity only. Use a closer portrait viewpoint looking along the same timber veranda, linen folds as protagonist and woven textures in the lower half, without showing a new human character. Newly compose the portrait shot rather than cropping. Match textures, green/amber or original palette, and the existing characters if present. No text, logo, watermark or split collage.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-11-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "a8a26cf3ef7793a49cd6cf92ce0cd6087bc0bf2acfffb4bb3c0787da1c39db7f",
+                "bytes": 34048
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-11-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "c1cd9fb6686cba78b7e4ae073d53c087b114de34fc66f55ed9fef2131c136200",
+                "bytes": 89138
+            }
+        ]
+    },
+    "legacy-11-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "7bf70cd954890d3a0771fa530d2562c5e9f7a8f744993ba3a910245570fb17f1",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "An original widescreen 16:9 Vietnamese family drama backdrop inspired by the existing fictional film title “Gió qua hiên”. Modest old timber veranda in late-afternoon light; on the right, a light linen curtain moves in a gust, with soft orchard light and one old woven chair. Quiet open deep wood shadow on the left for interface copy. Cinematic texture, warm olive and ivory. No invented plot or actors. Original art only, no typography, logo or watermark.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-11-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "b9d52ba42824182dda678a3c18731ad4f178bef55385de148a96ac76f1c20c54",
+                "bytes": 28536
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-11-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "2496b67895318740d45c823348cf118e316ece515fd047a585f3cabaf9052233",
+                "bytes": 110822
+            }
+        ]
+    },
+    "legacy-12-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "13edfe1f0fe23e76d67c697f199e774f58b37a5c071f2307c682181b3eaa7dfb",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create one dedicated vertical 2:3 text-free cinematic poster for the fictional film “Khu vườn bí mật”. The reference supplies visual continuity only. Keep the same young Vietnamese woman and dark green rain jacket, reframe her closer on the garden side of the iron gate, above her grow deep overhanging rainy foliage with amber rim light. Newly compose the portrait shot rather than cropping. Match textures, green/amber or original palette, and the existing characters if present. No text, logo, watermark or split collage.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/legacy-12-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "b1bc055950d02164d299847fda5e384482c4f6c867da41bbfe7623ec547d49ca",
+                "bytes": 26872
+            },
+            {
+                "url": "/assets/images/movies/posters/legacy-12-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "ad6e41560009622ab5558e5afe1ee14616addee88d1c2d7b819cbf581049075b",
+                "bytes": 69440
+            }
+        ]
+    },
+    "legacy-12-backdrop": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "bbc70c83892595d679dd87cef6eb9233a9ccc6b2ec10fd1fdebcf02414371a99",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Original landscape 16:9 right-weighted hero for the existing fictional Vietnamese psychological film “Khu vườn bí mật”. A young Vietnamese woman in a dark green rain jacket stands at a narrow iron gate set in a green overgrown enclosed garden, with a light just visible through night rain. Seen on the right in three-quarter profile, left low contrast garden shadows for the title. Carefully exposed realistic night photography, cool emerald greens and restrained amber, no textual elements. Original art only, no typography, logo or watermark.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/legacy-12-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "4f3d159c8ab97029a4d66aceb72ad459719821f7380e5eab9b8d7cb0df969c4a",
+                "bytes": 26030
+            },
+            {
+                "url": "/assets/images/movies/backdrops/legacy-12-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "17059a806ff3b3d91962fc66acceb261849c1a9656031d4c0a91667085ed3e14",
+                "bytes": 109026
+            },
+            {
+                "url": "/assets/images/banners/legacy-12-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "d25edb70d39360cc0c5f67413bd7f694791a972d293bbbda526b8ca49e029725",
+                "bytes": 148046
+            }
+        ]
+    },
+    "rich-092-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "3f6cb37d68522d5f6edb3eff1d1023baf0e123be92241786a5d22ef0ada68306",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Ba phút trước khai mạc”. The attached image is only a continuity reference for people, material and lighting. A close character portrait of the same Vietnamese event runner in a mustard windbreaker holding the red ribbon, backstage drapery giving the portrait shape. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/rich-092-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "70466dc5491c32ff089c8044abae424a944e5f73c86f0b14977ab5ef7513e7a1",
+                "bytes": 26274
+            },
+            {
+                "url": "/assets/images/movies/posters/rich-092-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "a703dd83f4c5f975e96fbf437c63c898422665da2012d2f598fe68b76c20d16f",
+                "bytes": 67928
+            }
+        ]
+    },
+    "rich-092-hero": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "645780df86705248118c52eae341af0fa79097668fe5ffc19f4395dd16df6909",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide 16:9 cinematic banner for fictional Vietnamese comedy “Ba phút trước khai mạc”. A flustered young Vietnamese event runner in a mustard windbreaker searches through coiled spools backstage just before a community hall opening; his right hand holds an ordinary red ribbon, officials suggested in the far background. Subject and props on right, empty shadowed stage drape on left for site copy. Warm tungsten and cool backstage shadows, expressive grounded realism. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/rich-092-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "925b0ae4cdf6d7af1738520b6998fcc80cd9ca98a1bd0641094548309d020a47",
+                "bytes": 26480
+            },
+            {
+                "url": "/assets/images/movies/backdrops/rich-092-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "8fd73c6ebf45c8e0e7f9da8cd1d4f493a964373ee2b8ba22704c435e4ee8b92f",
+                "bytes": 91490
+            },
+            {
+                "url": "/assets/images/banners/rich-092-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "1257ecd4913f4cc8c764e2dac449e13569ebffbf69f7cb1d6a191a303567258c",
+                "bytes": 126146
+            }
+        ]
+    },
+    "rich-113-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "96d62d6dd78721ef05521b77b2641c8a3a49f60ad90de7374632c8cadff29f6d",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Biển là một chiếc khăn”. The attached image is only a continuity reference for people, material and lighting. Focus on the same two cloth dolls as they lift one corner of the worn woven blue blanket, the five tiny clay fish below forming an upward arc. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/rich-113-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "ef6485743d0e4caf12d0edea1cff54d801042026a5387c5c0cddad44d3a76798",
+                "bytes": 38160
+            },
+            {
+                "url": "/assets/images/movies/posters/rich-113-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "598d63632df6bc689178c2d5fba42c240d399c5a32d4cac01b01ab829931537d",
+                "bytes": 106484
+            }
+        ]
+    },
+    "rich-113-hero": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "ee13225e89058b4c7328962315904387e052c6bdee600cc7406da751adece357",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide 16:9 stop-motion feature key art for fictional Vietnamese animation “Biển là một chiếc khăn”. Two small handmade cloth dolls turn a worn, visibly woven blue blanket into a tiny ocean to rescue exactly five small clay fish. Handcrafted macro photography, expressive muted coral and teal, stitched fabric detail. Main dolls and action on right, simple folds and low contrast blue on left for UI. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/rich-113-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "e48377760966e31bb168cfcaf8e81675e8b46d96a6d94ad7340b5d44fe8d96de",
+                "bytes": 43014
+            },
+            {
+                "url": "/assets/images/movies/backdrops/rich-113-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "5e692d18997b7520f6cdff48a7c5e3cf8aa3869b0fea4cf74c9009ee4506051b",
+                "bytes": 166934
+            },
+            {
+                "url": "/assets/images/banners/rich-113-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "bc9f3833a44e1d5712dd25497c265cd2efa1c2602e131e146fd14102eedb29ff",
+                "bytes": 234686
+            }
+        ]
+    },
+    "rich-134-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "21e6b0dd850227cb1abd929d8ee95e1ddfeb55b5ea452f3e8596cb39875f4d04",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Vỏ ốc thu bão”. The attached image is only a continuity reference for people, material and lighting. Center the same scientist and a close group of clearly visible seashells and instruments, window and storm reconstructed vertically in the background. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/rich-134-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "dddaeb919d63ecc7ba08d2a9c32384932b64a3d9cea94c01d7b982a1b45be625",
+                "bytes": 29366
+            },
+            {
+                "url": "/assets/images/movies/posters/rich-134-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "b400a3364f487270370e73d611df0aaaa8fd4d35b56986dc453e9d7688d0fa21",
+                "bytes": 81236
+            }
+        ]
+    },
+    "rich-134-hero": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "415322f2e3abbf4cff146e9a773e7725e35ac1f1a5ea56176808b1a2a98a2ec5",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide 16:9 streaming banner for fictional Vietnamese science fiction “Vỏ ốc thu bão”. Inside a coastal sound laboratory, a Vietnamese female scientist in a dark waterproof jacket studies three natural seashells in a field recorder, while a faint luminous storm form appears through the rain-washed right window. Right-sided composition, left side calm dark sea haze, believable practical technology and cinematic color. Original artwork. Text-free. No logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/rich-134-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "cec7413fff26f12c42cbb13c861dfa61cd426643eae3b893b2ea9f1aa1eb55d5",
+                "bytes": 29766
+            },
+            {
+                "url": "/assets/images/movies/backdrops/rich-134-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "e930d0c8a9064e0cf07b04a6fadfd258bfd9308732f2eb295665b78ff8ae22d0",
+                "bytes": 116748
+            },
+            {
+                "url": "/assets/images/banners/rich-134-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "2d4da48fceba3bfd356947e451b2bd3e785eab07fe13418642dc9eb7a763dc93",
+                "bytes": 165930
+            }
+        ]
+    },
+    "rich-211-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "036fadf157b48e0ac45b950f4b75026af0169df23222a2d70fe47fe6817334ea",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Chuyến phà không bán lẻ”. The attached image is only a continuity reference for people, material and lighting. Show the same Vietnamese woman detective closer to camera on the ferry gangway, charcoal raincoat and folded passenger manifest, river lights higher in the portrait frame. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/rich-211-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "5f470b579fa4a1d9200d39e6916a0c69b4b0ed2ddffce9003fd699d819781b25",
+                "bytes": 27366
+            },
+            {
+                "url": "/assets/images/movies/posters/rich-211-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "f869ea2d0827ac80b7774f0f887297e8a7c8b1761ec3b86f64345cb7dc894af0",
+                "bytes": 76996
+            }
+        ]
+    },
+    "rich-211-hero": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "3398337bfb4adf4e93a9931b2e91a633fe1d5ad24f350402ba91221f78b60a50",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide 16:9 cinematic key art for the fictional Vietnamese crime drama “Chuyến phà không bán lẻ”. A Vietnamese woman detective in a charcoal raincoat checks a folded passenger manifest on a privately chartered river ferry pier at blue hour, the single ferry at right in fine rain and warm deck lights. Woman and ferry in the right half; the open dark river and mist on the left provide restrained negative space for the UI. Contemporary grounded Vietnamese crime drama, realistic photography, readable shadow detail. No text, labels, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/rich-211-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "879ddf5bc6cedbbaaf4570fede955cba966026780e061efc4c207b3b0d696234",
+                "bytes": 20704
+            },
+            {
+                "url": "/assets/images/movies/backdrops/rich-211-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "9e89bd0e5dba10e21ff9c468dacba68066a219247a6700f8c4a55a9baac39ff1",
+                "bytes": 81952
+            },
+            {
+                "url": "/assets/images/banners/rich-211-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "b2102d1749c4b2b63696d9bddd84cc90293d04b1c4db16bf34e8025a3dce0da4",
+                "bytes": 115080
+            }
+        ]
+    },
+    "rich-221-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "ebb4beb0cb1f0dc7d0dfb19e77d557e4453fde849e9565caf175fab50b6bc75e",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create one dedicated vertical 2:3 text-free cinematic poster for the fictional film “Cá chép vượt tầng mây”. The reference supplies visual continuity only. The same teenage girl in burnt-red indigo-trimmed jacket is much closer on a rice terrace in the bottom third. Organize the large copper-gold carp above her to arc vertically into the top of frame, with stacked wet terraces and dusk. Newly compose the portrait shot rather than cropping. Match textures, green/amber or original palette, and the existing characters if present. No text, logo, watermark or split collage.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/rich-221-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "d2ce6c5e49858d9dbbf9f718bded426345622ed68f50a618fee35b79dcaf653c",
+                "bytes": 34702
+            },
+            {
+                "url": "/assets/images/movies/posters/rich-221-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "74f430cc52a1672fd97663d6d5d5a24f19641479a170393d5c12a9ace30be3aa",
+                "bytes": 102072
+            }
+        ]
+    },
+    "rich-221-hero": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "eb8082315a91a0ff6fa85fc2b64f57f5a5235fe1282fe0a909d2422e7f62070f",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Photoreal fantasy wide 16:9 streaming hero for original Vietnamese film “Cá chép vượt tầng mây”. Behind and in the right half, a teenage Vietnamese girl in a plain burnt-red indigo-trimmed jacket looks up from northern rice terraces toward one enormous luminous copper-gold carp swimming in the clouds. A soft, low contrast, sky and terraces area occupies the left half as a natural text-safe field. Right hand girl's profile and fish stay safe in the central right crop for phones. Luminous dusk, fine rain and realistic water, no lettering. Original art only, no typography, logo or watermark.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/rich-221-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "4bb39040ecdf07ea9b722f9952418f678d606d5963de6998c6d7d85e174920c2",
+                "bytes": 25888
+            },
+            {
+                "url": "/assets/images/movies/backdrops/rich-221-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "2119fc3e464346936a890b991300f9657215114f15f9b8ca86e9c983b6cca386",
+                "bytes": 112072
+            },
+            {
+                "url": "/assets/images/banners/rich-221-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "3d1851f6d47c7217d797bd434966575063e68f16a9f731302c2c8b009d7055d3",
+                "bytes": 161630
+            }
+        ]
+    },
+    "rich-232-poster": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "2e973332b3c078c028d542b057cb4e516158924231b03fefc590acc5d05f6444",
+        "source_dimensions": [
+            1024,
+            1536
+        ],
+        "prompt": "Create dedicated vertical 2:3 cinematic poster artwork for the fictional film “Dấu chân người dệt gió”. The attached image is only a continuity reference for people, material and lighting. Recompose around a closer waist-up view of the indigo-jacketed young weaver on the terraced path. The suspended footprints and threads rise behind her. Compose the whole shot anew for portrait orientation with space for the app title, no imposed split panels. Do not crop the reference; reposition props or camera as specified. High-detail original art with the same medium. No text, digits, logos or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/posters/rich-232-poster-320.webp",
+                "width": 320,
+                "height": 480,
+                "sha256": "26ce851a5246cb3a52529f0d1d25f15ae27220f979a2e4c830300ec68ff1d10d",
+                "bytes": 34014
+            },
+            {
+                "url": "/assets/images/movies/posters/rich-232-poster-600.webp",
+                "width": 600,
+                "height": 900,
+                "sha256": "68a42612b8889e2aef9c68a7285bd44d6db3df9b7ce75cb8fbd3295e657a841a",
+                "bytes": 100314
+            }
+        ]
+    },
+    "rich-232-hero": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "a86effa15c71ed3ce05fc74a0be57d3b070564fa6399d52185b79d07298de351",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Premium wide 16:9 cinematic streaming key art for the fictional Vietnamese fantasy film “Dấu chân người dệt gió”. At dawn in the northern highlands, a young female weaving apprentice in a muted indigo jacket with a woven sash follows glowing footprints suspended among drifting indigo threads, traces of her elderly weaving mentor. Put the apprentice and the clearest threads on the right, with open misty mountain air on the left for the website title. Soft jade and bronze natural light, authentic woven texture, gradual contrast, finely detailed original fantasy film frame. No text, typography, watermark or logo.",
+        "outputs": [
+            {
+                "url": "/assets/images/movies/backdrops/rich-232-backdrop-640.webp",
+                "width": 640,
+                "height": 360,
+                "sha256": "d4aeef0d072e97f47ceadfbd216d36630433ee29a03e6b9dca7957407948eb11",
+                "bytes": 39760
+            },
+            {
+                "url": "/assets/images/movies/backdrops/rich-232-backdrop-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "a2b03024c91c8ce58ddb9be52899183a08f7a59bac6fab34ca17b2aae56cd94b",
+                "bytes": 159868
+            },
+            {
+                "url": "/assets/images/banners/rich-232-hero-1664.webp",
+                "width": 1664,
+                "height": 936,
+                "sha256": "9b6b939639768f4c6eb2ea5b5f4e4906b73b4b5b4352020e3f034ca3460150da",
+                "bytes": 231966
+            }
+        ]
+    },
+    "combo-10-v2": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "edefd7c6218f10424223fd53b5aac468a84d15786139f0923d2af3004216bf85",
+        "source_dimensions": [
+            1752,
+            897
+        ],
+        "prompt": "Premium commercial catalog photograph on a dark matte surface, studio lighting. Exactly ONE large completely blank PLAIN charcoal popcorn box divided into three visible sections of differently colored popcorn. Exactly FOUR transparent unmarked glasses of soft drink, two on either side with each entirely distinguishable. The carton must be absolutely plain dark charcoal without any printing, graphics, patterns, letters, type, logo, symbols or illustrations. No other products, packaging or writing. Wide composition, front three-quarter view, realistic textures, product count visible.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-10-160.webp",
+                "width": 160,
+                "height": 82,
+                "sha256": "9924af8e9a07611e19f7edca43734d92b0b9f3d18dfad457aa40a528434a5eca",
+                "bytes": 2504
+            },
+            {
+                "url": "/assets/images/combos/rich-10-360.webp",
+                "width": 360,
+                "height": 184,
+                "sha256": "6942f4898fd245bb426a71c0301338fb58d554e9d912fb54856d943f1e56d6c6",
+                "bytes": 9202
+            },
+            {
+                "url": "/assets/images/combos/rich-10-800.webp",
+                "width": 800,
+                "height": 410,
+                "sha256": "06d191bdd3001e7a9a453b68f31c94570c417fac3d269d348caf1f425916ffc7",
+                "bytes": 51504
+            }
+        ]
+    },
+    "combo-11": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "157b5fa1c55034528556be853727530f87d76e7506535b3791ed9bae8dd6e43e",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly ONE small pale popcorn carton and ONE closed small unbranded milk carton. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-11-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "158794df9a3293f4945f4775cb896ec320e052a3a45ec98f7d97c24afd988a90",
+                "bytes": 1578
+            },
+            {
+                "url": "/assets/images/combos/rich-11-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "87ef1c5c8445a2a57e3ead851437b0066c170880851cceca30f7457aee574674",
+                "bytes": 5204
+            },
+            {
+                "url": "/assets/images/combos/rich-11-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "8f2a45b1e4c64da186d167b7381a9269da80a2f340e0e9a6fff978ffd22a49b7",
+                "bytes": 29798
+            }
+        ]
+    },
+    "combo-12": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "903b66ddd5fbf4d638eba2da2d504d403aedde658c41f1e3814607d14a3c071f",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly ONE small open kraft paper bag of popcorn, ONE clear glass of apple juice and ONE individual cookie. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-12-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "4aa9aa5021b4f980b64d92b8a999fe0126d25e6261c75e6c24a64516d7d47600",
+                "bytes": 2268
+            },
+            {
+                "url": "/assets/images/combos/rich-12-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "9d5124c7038618170895d006986d18a70506c368aeb2d5e29a005d595ecb4b57",
+                "bytes": 7574
+            },
+            {
+                "url": "/assets/images/combos/rich-12-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "c1c0916e7cdb6de8c3a1d0cff5d368f9695a8ba45988d47de94363bfa4ad152b",
+                "bytes": 43294
+            }
+        ]
+    },
+    "combo-13": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "c11b5615db4ac87a5713966e2efab8eaff93c402133be652ccc6916bd6af2e0d",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly ONE clear cup of apple juice and ONE box of golden honey-glazed popcorn. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-13-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "448b59b223ac8f38f7e5af993a969ee1bbfc32e5c40c4dda6db658fb6bc183cc",
+                "bytes": 2474
+            },
+            {
+                "url": "/assets/images/combos/rich-13-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "b8bda0fde49f86be53a7094dd3f8d7b6cb838eb7116367d7fe9b462ff9f296a2",
+                "bytes": 8572
+            },
+            {
+                "url": "/assets/images/combos/rich-13-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "9c6c6cf86ade4a0149d5119b17760f4e417d5e47282a6422ff0435340ed886bd",
+                "bytes": 43854
+            }
+        ]
+    },
+    "combo-14": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "19fbf66f3c0277d9127fc375c46638cab2441c884d29da1b8cf49a5dab889af0",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly TWO large popcorn cartons and FOUR clear cups of sparkling soda. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-14-160.webp",
+                "width": 160,
+                "height": 90,
+                "sha256": "3cf5955cc2fb2dd31e18f46f284876a38725672e0d16e0971f94745e821bff5d",
+                "bytes": 3032
+            },
+            {
+                "url": "/assets/images/combos/rich-14-360.webp",
+                "width": 360,
+                "height": 203,
+                "sha256": "41c64501497432866353ad04beae289d1747a2878db0eacc8aefd79cefa2bde4",
+                "bytes": 11062
+            },
+            {
+                "url": "/assets/images/combos/rich-14-800.webp",
+                "width": 800,
+                "height": 450,
+                "sha256": "6f45638c1945abad090142e43e4e8f214d2f4762bfb718ef0ce9d7eb3ad88b9f",
+                "bytes": 57614
+            }
+        ]
+    },
+    "combo-15": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "652334a69c9d7b488a99c0ab822a4dc4073bad12c39e4e93a38f8f36c9c1e836",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly THREE small popcorn cartons, ONE black tea serving in a clear glass and ONE small dish of savory crisps. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-15-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "2419547e3b3e492b7753ebb7d45eec4e8a9d85953a41fd5b5d8e194d57a07d33",
+                "bytes": 3234
+            },
+            {
+                "url": "/assets/images/combos/rich-15-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "150fa0c3bcef366710f28103045c921703ab82dfb0ba75ea97a8e6e54f8c24eb",
+                "bytes": 11622
+            },
+            {
+                "url": "/assets/images/combos/rich-15-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "b7ab9ecd6e480140ff651d1dd6e9ebd3d362aabc13522f085f50e32bca0db05f",
+                "bytes": 58294
+            }
+        ]
+    },
+    "combo-16": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "f08406e28ac2cbc0e358410b1a7d263bb254a73ba9d4f86894f0278fb84ed35b",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly TWO large popcorn cartons, FIVE clearly distinct soft drink cups, and ONE small dish of roasted nuts. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-16-160.webp",
+                "width": 160,
+                "height": 90,
+                "sha256": "0afa88033cf6ea8dee0f07b97d67a02d63074f3071937883c92e129734af0b06",
+                "bytes": 3012
+            },
+            {
+                "url": "/assets/images/combos/rich-16-360.webp",
+                "width": 360,
+                "height": 203,
+                "sha256": "aca099922a9879f398637fe7e036421f507923a73660b92077860df87020c8bd",
+                "bytes": 10582
+            },
+            {
+                "url": "/assets/images/combos/rich-16-800.webp",
+                "width": 800,
+                "height": 450,
+                "sha256": "268ee93aad39c5c2955f253b54d003bf227d8e57d5da6dc66beb17e70bcff231",
+                "bytes": 53602
+            }
+        ]
+    },
+    "combo-17": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "9f6927c239e4cbb7106c6287ab1570fe38e4d1317013f366b96cdf47ff1c6a78",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE premium black carton of golden butter popcorn and ONE clear cup of fruit tea. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-17-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "43ddc99654bbef9808d24ed18dcd685bfd2d1a48bec00cb129f2cddee88a2cdf",
+                "bytes": 2584
+            },
+            {
+                "url": "/assets/images/combos/rich-17-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "e420ebaa4f76ee3f4bd5d60780ae802e8d12892a13ad069e0788e0a21c3ab0de",
+                "bytes": 9080
+            },
+            {
+                "url": "/assets/images/combos/rich-17-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "e6e49d58fcc9377c0c742e576778749447823c622d30c53afdba3db0b69800dd",
+                "bytes": 46506
+            }
+        ]
+    },
+    "combo-18": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "450261a3b11fd96fbd2da27506509a0ff3fb8fdb8488dfe243b9e702f9fd3805",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE large carton of butter popcorn and exactly TWO unbranded bottles of plain water. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-18-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "a9076bf7e53cd574bcf6ed0c3745799e63ee9662f3b1f4e4c387f87d6a641e8c",
+                "bytes": 3180
+            },
+            {
+                "url": "/assets/images/combos/rich-18-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "f7756a5f0feb43f3f84af5e4e918faccba1f6cbc70c9d5e7ef721b4f182c2f4b",
+                "bytes": 10454
+            },
+            {
+                "url": "/assets/images/combos/rich-18-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "96dfc28b4aebc6d24f1831edb3039b56bcab9a24439fd324d50e6c0ecca743b2",
+                "bytes": 48332
+            }
+        ]
+    },
+    "combo-19": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "730acd038a51e4e6836231a727680cf8c21c247f788ce66e85dafe418376de5d",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE carton of cocoa-dusted dark popcorn and ONE cup of dark iced black tea. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-19-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "30841171716ed23fa8966412d6dffb084e3a89f86dd328a25f3d0d892c387c33",
+                "bytes": 2406
+            },
+            {
+                "url": "/assets/images/combos/rich-19-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "c57759eaa0e2bb11037a6196c3d2b4bf2b0a4b5c9c15e446a3f9e4a37322f142",
+                "bytes": 8824
+            },
+            {
+                "url": "/assets/images/combos/rich-19-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "39628e40cd0e45bc1112c3ae0f2b06a2131385a75415ff1064f7cc557e74bc52",
+                "bytes": 47890
+            }
+        ]
+    },
+    "combo-20": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "8946a471719cc8caa13c15c79d87740b1beb0ec874e661d79238c0ea9ed0d598",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show one large popcorn carton visibly split into two flavors, one serving vessel of fruit tea and one dish of savory crisps. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-20-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "d76a9ce6d2eecb0809359a0081d9a6842e22563b71894623185344fb41b351a6",
+                "bytes": 3102
+            },
+            {
+                "url": "/assets/images/combos/rich-20-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "fe46f6aa84d7ca5c42874a14165a65d33935982e29de83624a3f4da4f24fbb08",
+                "bytes": 10162
+            },
+            {
+                "url": "/assets/images/combos/rich-20-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "54cbd08cc5fa654fa13a1a758ac368adac1c0959c14bcd91791934ef7e97eeda",
+                "bytes": 47852
+            }
+        ]
+    },
+    "combo-01": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "6da47899636b90179ff7e46f05ebcf0a6e11427d74504a121ecb399c28c5c99f",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE small carton of butter popcorn and ONE small clear cup of caramel-colored soda. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-01-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "8cd247b65dd641038fbbb0120ee803f4d6dfc80a6d5f279e4d310f5fe3b84760",
+                "bytes": 2660
+            },
+            {
+                "url": "/assets/images/combos/rich-01-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "6914e48de3fcd3374c90119f2daf161b16587825cff82dcd2d8b46314a01f67c",
+                "bytes": 9688
+            },
+            {
+                "url": "/assets/images/combos/rich-01-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "3ab142b12ceb3c49e8c784996ba94b289da41bafdce7abc88dbb52c7e156c438",
+                "bytes": 50298
+            }
+        ]
+    },
+    "combo-02": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "a952d6f50493e55025f0221e36260efaf124c0253283d2284dea71d7d14be29a",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE carton of caramel-coated popcorn and ONE tall cup of sparkling pale ginger soda. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-02-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "2ae0c4fb23569d2af399249d09d5a09a8b0fa7816b51814839249dddc8563b1e",
+                "bytes": 2752
+            },
+            {
+                "url": "/assets/images/combos/rich-02-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "3c0a1c96bb9eb0604fd945e93acf83c504ac63623b1d751945624d84bddf507f",
+                "bytes": 9584
+            },
+            {
+                "url": "/assets/images/combos/rich-02-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "e7589d0237b1f0a8b9f35b2b538d9a27cc06e3f8dae43bce239b6f23263cde86",
+                "bytes": 47976
+            }
+        ]
+    },
+    "combo-03": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "a79e3fbb360d61171016cb23996fa45ecdeb0e4e091d5e3542a3931b1a5fdbd9",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE carton of popcorn with visible nori fragments and ONE glass of iced peach tea with a fresh peach slice in the tea. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-03-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "be80abd6e3ce2e5948c58f04be8d36e152cb4e4e4fbfceff35366d15b0df0a72",
+                "bytes": 2908
+            },
+            {
+                "url": "/assets/images/combos/rich-03-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "cd2889f4386f0bc6750da24ae65b70792c16b9aa3cc2689ed2a1a45dfb749739",
+                "bytes": 10050
+            },
+            {
+                "url": "/assets/images/combos/rich-03-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "de8d2156e0a25e67f2b7c944331a6abf90139a53100bc2ab7ed7ec08f9f31a30",
+                "bytes": 52294
+            }
+        ]
+    },
+    "combo-04": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "3e2b92fc18747402b85ef9694c3a9ff628f2438db921a815f21ef7528bcb1449",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show ONE carton of cheddar-orange popcorn and ONE clear glass of lemon soda with one lemon slice in the soda. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-04-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "c7a9aa3e7b80c92f84da8c02dac784ba6201d5b08384b9db8785186685c776c6",
+                "bytes": 2608
+            },
+            {
+                "url": "/assets/images/combos/rich-04-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "5a0ff0738d15d2b8d758338a464426425ddf195a16b61c53f1f11275d47c902e",
+                "bytes": 9076
+            },
+            {
+                "url": "/assets/images/combos/rich-04-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "a4ab1d7d61821f69b114f7a85e77b7e2f90dbfeea95a8860a3b7f130b21767bb",
+                "bytes": 48102
+            }
+        ]
+    },
+    "combo-05": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "f411448e13101003106903014ece5d81fefc7d68e475cc75456938d2988a2d16",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly TWO small cartons of lightly salted popcorn and exactly TWO clear cups of cola. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-05-160.webp",
+                "width": 160,
+                "height": 90,
+                "sha256": "f7eede48dffea50a0ca9c53c8bd7cb6d300d9f447795c3ea5b6c019bd13c03e2",
+                "bytes": 2842
+            },
+            {
+                "url": "/assets/images/combos/rich-05-360.webp",
+                "width": 360,
+                "height": 203,
+                "sha256": "0b67a651db47223abde9d003666668aafe703676f5f3ec2c8f1d7ffa2e4a08ab",
+                "bytes": 10392
+            },
+            {
+                "url": "/assets/images/combos/rich-05-800.webp",
+                "width": 800,
+                "height": 450,
+                "sha256": "811d00b0eb550afc7b68672ba7aa9c4c6d49530fad9c8a82fc1a8beeca79d1d2",
+                "bytes": 56704
+            }
+        ]
+    },
+    "combo-06": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "29990f24435dc3f6d57d2ced55b0f42d79078a4a2f169c64e169f276abc631f8",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly ONE large carton of caramel popcorn and TWO clear cups of amber iced tea. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-06-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "d9f9f71b2a2cc1d9b7b948f896a2edb792c2162c2adcfa1b8e9eb9588a9052ce",
+                "bytes": 3026
+            },
+            {
+                "url": "/assets/images/combos/rich-06-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "260a9eb03b8e58fd3fc29fc391d977b9014595b95cd62d47339011eb657a2a88",
+                "bytes": 10674
+            },
+            {
+                "url": "/assets/images/combos/rich-06-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "2981a68337dd4f973b38150d2478eba3be85a447d42122eddea8c83080e5e743",
+                "bytes": 57110
+            }
+        ]
+    },
+    "combo-07": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "0083799a270ca849cbd51ae80728f38d043d08cbc881485775fc6b8c749e3341",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show TWO cups of distinct fresh fruit drinks, ONE large popcorn carton and ONE small dish of cookies. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-07-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "723a609be91ddbd0517a4e9290a1f8cee2d9ada57bc6c0c862bed8435ccb63c1",
+                "bytes": 3096
+            },
+            {
+                "url": "/assets/images/combos/rich-07-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "b80f16c591b08873e66f139531961e0a2e7c7c09e8b8252e85bf576e4d0d49da",
+                "bytes": 10312
+            },
+            {
+                "url": "/assets/images/combos/rich-07-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "12fec2bc34efd1869be60159a20b106a80986c3b54c0cdd60b822e6bf9d13fc7",
+                "bytes": 51818
+            }
+        ]
+    },
+    "combo-08": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "e21a142748f4d87b4fd929154f4140cebf25ae91256353063667c3f8db6ca784",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly TWO popcorn cartons, THREE clear soft drink cups, and ONE small dish of roasted nuts. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-08-160.webp",
+                "width": 160,
+                "height": 90,
+                "sha256": "9b529383f78ab5168aa4d92429368d15a79cb90d100c067cf8bb05c48f56f6c9",
+                "bytes": 2924
+            },
+            {
+                "url": "/assets/images/combos/rich-08-360.webp",
+                "width": 360,
+                "height": 203,
+                "sha256": "a30364eb717fc6122bb9ceb499b7c626dbb76b38c6cd72c1712b4c25f0873119",
+                "bytes": 10098
+            },
+            {
+                "url": "/assets/images/combos/rich-08-800.webp",
+                "width": 800,
+                "height": 450,
+                "sha256": "d541cc3ab34e3db190db52a99da05420d3e579c98487867a355f39988e17453a",
+                "bytes": 50114
+            }
+        ]
+    },
+    "combo-09": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "b17d5b803a544664c4823e1543ee9abe9239d6878f43c1129fc040b27888b490",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show exactly TWO large popcorn cartons, FOUR clear soft drink cups, and ONE small tray of savory crisps. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/combos/rich-09-160.webp",
+                "width": 160,
+                "height": 107,
+                "sha256": "c44accf4595e1be0d6bc97f222a44a2666e1bfcbfa6f1b7d586d0cb66fe8235f",
+                "bytes": 3842
+            },
+            {
+                "url": "/assets/images/combos/rich-09-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "e981cd0c395873c880477313ac476a703eecfae31d7570e637106f18cde1c99b",
+                "bytes": 14014
+            },
+            {
+                "url": "/assets/images/combos/rich-09-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "51263ae44c65120aa53aa897accf723649665a4f0f22860fa78d0e981cc6bb39",
+                "bytes": 74864
+            }
+        ]
+    },
+    "promotion": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "20e763dec62c222ef651531e8a68b191227f323845565a09a4b2bacae88b679c",
+        "source_dimensions": [
+            1672,
+            941
+        ],
+        "prompt": "Wide 16:9 commercial editorial studio image for the general Viet Cinema ticket promotions area. Two elegant unprinted cinema admission tickets arranged on a dark burgundy velvet surface on the right; subtle movie projector beam and dimensional shadows. The left area remains low contrast for interface copy. Photorealistic, refined restrained red highlights, no people, no price, no typography, no logo, no watermark, no food or product quantities pictured.",
+        "outputs": [
+            {
+                "url": "/assets/images/promotions/promotions-360.webp",
+                "width": 360,
+                "height": 203,
+                "sha256": "02ddd5cadaf67d8eb547b263cb7a803903e8d7326217c1464107e4c313179dee",
+                "bytes": 5206
+            },
+            {
+                "url": "/assets/images/promotions/promotions-800.webp",
+                "width": 800,
+                "height": 450,
+                "sha256": "7f95a1028feb56f9fa4647dc0230ee9d9c4689a6ad86643c6779d1da8696ef11",
+                "bytes": 21432
+            },
+            {
+                "url": "/assets/images/promotions/promotions-1280.webp",
+                "width": 1280,
+                "height": 720,
+                "sha256": "287216ca83c95af99fb3482eee78d684bfd900e5c2201eea6f86619d43dee695",
+                "bytes": 46344
+            }
+        ]
+    },
+    "combo-category": {
+        "tool": "OpenAI ImageGen tích hợp",
+        "source_sha256": "3c1626118307a78916ebc7555efe3ccb77141d53237f9e6eca1ac65bd5787989",
+        "source_dimensions": [
+            1536,
+            1024
+        ],
+        "prompt": "Premium landscape commercial studio product photograph for the fictional Viet Cinema concessions catalog. Show one neatly sealed matte-black takeaway cinema concessions bag with a red fold-over seal on a dark countertop; all contents concealed, no food or beverages visible, no branded text on packaging. All pieces front-facing or three-quarter in a single arrangement where items can be counted individually, no hidden rear objects. Spacious black slate surface, dark studio sweep, warm highlights, crisp realistic texture. Center objects with room around edges. No extra products, loose garnish outside the stated items, hands, lettering, brand logos, prices or watermarks.",
+        "outputs": [
+            {
+                "url": "/assets/images/fallback/concessions-360.webp",
+                "width": 360,
+                "height": 240,
+                "sha256": "0bbac64a5b37022d818e77c26e72bfab41ea095982f7e588ecf6412c70dfa0bc",
+                "bytes": 3692
+            },
+            {
+                "url": "/assets/images/fallback/concessions-800.webp",
+                "width": 800,
+                "height": 533,
+                "sha256": "c8b442326d7dd175acfc110842db129094519bd8bf70f33dd03e40e35799e9b3",
+                "bytes": 21238
+            },
+            {
+                "url": "/assets/images/fallback/concessions-1280.webp",
+                "width": 1280,
+                "height": 853,
+                "sha256": "0979cea486f719ac78267a94ca854532af257dde64b3a41e591ba6644e2ae997",
+                "bytes": 48532
+            }
+        ]
+    }
+}

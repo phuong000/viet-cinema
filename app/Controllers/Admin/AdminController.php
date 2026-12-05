@@ -9,6 +9,9 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Helpers\UnsignedId;
+use App\Models\Auth\UserRepository;
+use App\Services\Auth\SessionAccess;
+use App\Services\Admin\ListLocation;
 
 abstract class AdminController extends Controller
 {
@@ -21,14 +24,21 @@ abstract class AdminController extends Controller
         return $id;
     }
 
-    protected function admin(string $view, array $data, int $status = 200): Response
+    protected function admin(string $view, array $data, int $status = 200, bool $allowHttpsImages = false): Response
     {
-        return $this->view($view, $data, $status, 'admin');
+        $id = (new SessionAccess())->currentUserId();
+        $data['adminName'] = $id === null ? null : (new UserRepository())->displayName($id);
+        if (isset($data['action'], $data['back'])) {
+            $data['action'] = ListLocation::carry($data['action'], $data['back']);
+            $data['back'] = ListLocation::back($data['back']);
+        }
+        return $this->view($view, $data, $status, 'admin', $allowHttpsImages);
     }
 
-    protected function saved(string $path, string $message): Response
+    protected function saved(string $path, string $message, ?string $list = null): Response
     {
         Session::flash('success', $message);
-        return new Response('', 303, ['Location' => $path, 'Cache-Control' => 'no-store']);
+        $location = $list === null ? ListLocation::back($path) : ListLocation::carry($path, $list);
+        return new Response('', 303, ['Location' => $location, 'Cache-Control' => 'no-store']);
     }
 }

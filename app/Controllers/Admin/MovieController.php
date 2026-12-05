@@ -5,7 +5,6 @@ namespace App\Controllers\Admin;
 
 use App\Core\Request;
 use App\Core\Response;
-use App\Helpers\UnsignedId;
 use App\Models\Movies\Category;
 use App\Models\Movies\Movie;
 use App\Services\Movies\CatalogEditor;
@@ -17,22 +16,6 @@ final class MovieController extends AdminController
         private readonly Category $categories = new Category(),
         private readonly CatalogEditor $editor = new CatalogEditor(),
     ) {
-    }
-
-    public function index(Request $request): Response
-    {
-        $search = trim($request->input('q'));
-        $category = $request->input('category');
-        if (preg_match('/\A.{0,100}\z/us', $search) !== 1
-            || ($category !== '' && !UnsignedId::valid($category))) {
-            return Response::error(400);
-        }
-
-        $listing = $this->movies->page($search, $category === '' ? null : $category, (int) $request->input('page', '1'), false);
-        return $this->admin('admin/movies/index', $listing + [
-            'title' => 'Quản lý phim', 'search' => $search, 'category' => $category,
-            'categories' => $this->categories->all(),
-        ]);
     }
 
     public function create(Request $request): Response
@@ -93,7 +76,7 @@ final class MovieController extends AdminController
             return Response::error(404);
         }
 
-        return $this->saved('/admin/movies/' . $saved . '/edit', $id === null ? 'Đã thêm phim.' : 'Đã cập nhật phim.');
+        return $this->saved('/admin/movies/' . $saved . '/edit', $id === null ? 'Đã thêm phim.' : 'Đã cập nhật phim.', '/admin/movies');
     }
 
     private function form(?string $id, array $values, ?string $problem = null): Response
@@ -101,6 +84,7 @@ final class MovieController extends AdminController
         return $this->admin('admin/movies/form', [
             'title' => $id === null ? 'Thêm phim' : 'Sửa phim',
             'action' => $id === null ? '/admin/movies' : '/admin/movies/' . $id . '/edit',
+            'back' => '/admin/movies',
             'values' => $values, 'categories' => $this->categories->all(), 'problem' => $problem,
         ], $problem === null ? 200 : 422);
     }

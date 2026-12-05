@@ -1,7 +1,6 @@
 <?php
 use App\Core\Csrf;
 use App\Core\View;
-use App\Helpers\ComboImage;
 
 $base = '/booking/orders/' . rawurlencode($booking['ma_dat_ve']);
 $expiry = (new DateTimeImmutable($booking['giu_den'], new DateTimeZone('UTC')))
@@ -14,7 +13,6 @@ foreach ($comboDetails as $item) {
 $seatNames = implode(', ', array_map(static fn ($seat) => $seat['hang_ghe'] . $seat['so_ghe'], $seats));
 $seatSubtotal = array_sum(array_column($seats, 'gia'));
 $comboSubtotal = array_sum(array_map(static fn ($item) => (int) $item['gia'] * (int) $item['so_luong'], $comboDetails));
-$simulation = in_array(getenv('APP_ENV'), ['local', 'test'], true);
 $field = static fn (array $data, string $name, int $limit): string =>
     View::escape(is_string($data[$name] ?? null) ? substr($data[$name], 0, $limit) : '');
 $canPay = $hasContact && $problem === null;
@@ -65,13 +63,10 @@ $canPay = $hasContact && $problem === null;
             $quantity = is_scalar($draft) ? filter_var($draft, FILTER_VALIDATE_INT) : false;
             $quantity = $quantity === false ? $savedQuantity : $quantity;
             $price = $quantity === $savedQuantity ? $savedPrice : $catalogPrice;
-            $image = (string) ($combo['hinh_anh'] ?? '');
-            $hasImage = ComboImage::validUrl($image);
             ?>
             <article class="combo-row" data-combo data-catalog-price="<?= $catalogPrice ?>"
                 data-saved-price="<?= $savedPrice ?>" data-saved-quantity="<?= $savedQuantity ?>">
-                <img src="<?= View::escape($hasImage ? $image : ComboImage::FALLBACK) ?>" width="72" height="72" alt=""
-                    <?php if ($hasImage) : ?>data-combo-fallback="<?= ComboImage::FALLBACK ?>" referrerpolicy="no-referrer"<?php endif; ?>>
+                <?= View::render('partials/combo-image', ['combo' => $combo, 'sizes' => '72px']) ?>
                 <div class="combo-info">
                     <strong><?= View::escape($combo['ten_combo']) ?></strong>
                     <?php if (!empty($combo['mo_ta'])) : ?><small><?= View::escape($combo['mo_ta']) ?></small><?php endif; ?>
@@ -118,6 +113,21 @@ $canPay = $hasContact && $problem === null;
                 <button class="button" name="ket_qua" value="success" <?= $canPay ? '' : 'disabled' ?>>Thanh toán mô phỏng</button>
                 <button class="button button-outline" name="ket_qua" value="failure" <?= $canPay ? '' : 'disabled' ?>>Mô phỏng thất bại</button>
             </form>
+        <?php elseif ($methods !== [] && (int) $booking['tong_tien'] > 0) : ?>
+            <p class="muted" data-checkout-payment-notice <?= $canPay ? 'hidden' : '' ?>>Lưu thông tin người đặt và các thay đổi trước khi thanh toán.</p>
+            <form method="post" action="<?= View::escape($base) ?>/payment" class="form-stack" data-checkout-payment>
+                <input type="hidden" name="_token" value="<?= View::escape(Csrf::token()) ?>">
+                <input type="hidden" name="tong_da_xem" value="<?= View::escape((string) $booking['tong_tien']) ?>">
+                <fieldset class="payment-methods">
+                    <legend>Phương thức thanh toán</legend>
+                    <?php foreach ($methods as $method => $label) : ?>
+                        <label><input type="radio" name="method" value="<?= View::escape($method) ?>" required> <?= View::escape($label) ?></label>
+                    <?php endforeach; ?>
+                </fieldset>
+                <button class="button" <?= $canPay ? '' : 'disabled' ?>>Tiếp tục thanh toán</button>
+            </form>
+        <?php else : ?>
+            <p class="muted">Phương thức thanh toán trực tuyến cho đơn này hiện chưa khả dụng. Vui lòng liên hệ quầy vé.</p>
         <?php endif; ?>
         <form method="post" action="<?= View::escape($base) ?>/cancel">
             <input type="hidden" name="_token" value="<?= View::escape(Csrf::token()) ?>">

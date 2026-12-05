@@ -1,6 +1,6 @@
 # Báo cáo triển khai database Viet Cinema
 
-**28/11/2026 · 3.1C APPROVED · 3.2 hoàn thành ở mức kiểm tra tĩnh.** Workspace `E:\viet-cinema`, nhánh `feature/database-foundation`, base `5487630`. Nguồn chuẩn là ERD Baseline v1.0 đã xác nhận ngày 28/11/2026. [ERD nguồn](erd/viet-cinema-erd-baseline.jpg) · [Chi tiết disposition](ERD_RECONCILIATION.md)
+**28/11/2026 · 3.1C APPROVED · 3.2 hoàn thành ở mức kiểm tra tĩnh.** Workspace `<repo>`, nhánh `feature/database-foundation`, base `5487630`. Nguồn chuẩn là ERD Baseline v1.0 đã xác nhận ngày 28/11/2026. [ERD nguồn](erd/viet-cinema-erd-baseline.jpg) · [Chi tiết disposition](ERD_RECONCILIATION.md)
 
 ## 1. Trạng thái quyết định
 

@@ -14,7 +14,10 @@ $confirmed = $booking['trang_thai'] === 'CONFIRMED';
     <p><a class="text-link" href="/booking">Lịch sử đặt vé</a></p>
     <h1><?= $confirmed ? 'Vé đã sẵn sàng' : 'Chi tiết đặt vé' ?></h1>
     <p class="lead"><?= View::escape($booking['ten_phim']) ?> · <?= View::escape($booking['ten_phong']) ?> · <?= $start->format('d/m/Y H:i') ?></p>
-    <?php if ($confirmed && $tickets !== []) : ?><p class="muted">Xuất trình mã QR trên từng vé khi đến rạp.</p><?php endif; ?>
+    <?php if ($canPrint) : ?>
+        <p class="muted">Xuất trình mã QR trên từng vé khi đến rạp.</p>
+        <p><a class="button button-outline button-small" href="<?= View::escape($base) ?>/print">In vé điện tử</a></p>
+    <?php endif; ?>
 </section>
 <section class="panel form-stack">
     <div class="order-heading">
@@ -30,18 +33,21 @@ $confirmed = $booking['trang_thai'] === 'CONFIRMED';
         <?= View::render('partials/order-payments', compact('payments')) ?>
     </div>
     <?php if ($booking['trang_thai'] === 'HELD') : ?>
-        <p><a class="button" href="<?= View::escape($base) ?>/checkout">Tiếp tục thanh toán</a></p>
+        <p><a class="button" href="<?= View::escape($base) ?><?= $manualPayment === null ? '/checkout' : '/payment' ?>">Tiếp tục thanh toán</a></p>
+    <?php elseif ($manualPayment !== null && !$confirmed) : ?>
+        <p><a class="button button-outline" href="<?= View::escape($base) ?>/payment">Xem trạng thái thanh toán</a></p>
     <?php endif; ?>
 </section>
 <?php if ($tickets !== []) : ?>
     <section class="ticket-grid" aria-label="Vé đã phát hành">
     <?php foreach ($tickets as $ticket) : ?>
         <article class="panel cinema-ticket">
+            <img class="ticket-brand-logo" src="/assets/images/brand/viet-cinema-logo-dark.svg" width="640" height="200" alt="Viet Cinema">
             <div class="ticket-head">
                 <h2>Ghế <?= View::escape($ticket['hang_ghe'] . $ticket['so_ghe']) ?></h2>
                 <?= View::render('partials/status', ['status' => $ticket['trang_thai']]) ?>
             </div>
-            <?php if ($ticket['trang_thai'] !== 'VOID') : ?>
+            <?php if ($confirmed && in_array($ticket['trang_thai'], ['ISSUED', 'USED'], true)) : ?>
                 <img src="<?= View::escape($base) ?>/tickets/<?= View::escape($ticket['ma_ve']) ?>/qr"
                     alt="<?= View::escape('Mã QR vé ghế ' . $ticket['hang_ghe'] . $ticket['so_ghe']) ?>" width="220" height="220">
             <?php endif; ?>
@@ -55,15 +61,17 @@ $confirmed = $booking['trang_thai'] === 'CONFIRMED';
         <p><?= (int) $review['so_sao'] ?>/5 · <?= View::escape($review['binh_luan'] ?? '') ?></p>
     </section>
 <?php elseif ($reviewEligible) : ?>
-    <form method="post" action="<?= View::escape($base) ?>/review" class="panel form-stack order-review">
+    <form method="post" action="<?= View::escape($base) ?>/review" class="panel form-stack order-review" id="viet-danh-gia">
         <h2>Đánh giá phim</h2>
         <input type="hidden" name="_token" value="<?= View::escape(Csrf::token()) ?>">
-        <label>Điểm
-            <select name="so_sao" required>
-                <?php foreach ([5, 4, 3, 2, 1] as $stars) : ?><option value="<?= $stars ?>"><?= $stars ?>/5</option><?php endforeach; ?>
-            </select>
-        </label>
-        <label>Bình luận <textarea name="binh_luan" maxlength="2000"></textarea></label>
+        <fieldset class="customer-star-choice">
+            <legend>Chấm điểm</legend>
+            <?php for ($stars = 1; $stars <= 5; $stars++) : ?>
+                <label><input type="radio" name="so_sao" value="<?= $stars ?>" required>
+                    <span><?= $stars ?> <span aria-hidden="true">★</span><span class="sr-only"> sao</span></span></label>
+            <?php endfor; ?>
+        </fieldset>
+        <label>Nhận xét <textarea name="binh_luan" maxlength="2000" rows="4"></textarea></label>
         <button class="button">Gửi đánh giá</button>
     </form>
 <?php endif; ?>

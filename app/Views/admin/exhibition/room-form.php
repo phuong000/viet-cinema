@@ -29,6 +29,6 @@ $value = static fn (string $field): string => is_scalar($values[$field] ?? null)
     <p class="muted">Kích thước phải chứa toàn bộ vị trí ghế hiện có.</p>
     <div class="actions">
         <button class="button" type="submit">Lưu phòng</button>
-        <a class="button button-outline" href="/admin/rooms">Quay lại</a>
+        <a class="button button-outline" href="<?= View::escape($back) ?>">Quay lại</a>
     </div>
 </form>

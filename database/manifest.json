@@ -1,7 +1,7 @@
 {
   "baseline": "ERD Baseline v1.0",
   "approval_date": "2026-11-28",
-  "revision": "v1.0.0-rc.1",
+  "revision": "VC-009",
   "mysql_version": "8.0.30",
   "engine": "InnoDB",
   "charset": "utf8mb4",
@@ -11,7 +11,7 @@
   "line_endings": "LF",
   "schema": {
     "path": "schema.sql",
-    "sha256": "0b02c8a3f22eecee9811eb41ab61a403e9057957068f1639fed82316c813bf50",
+    "sha256": "2e940ea3532cb3c5e1d0bd37e1161f214f40e125139ef3cb559c1eed488f877e",
     "statement_count": 15
   },
   "migrations": [
@@ -95,6 +95,16 @@
       "operation": "ALTER TABLE",
       "tables": [
         "DON_DAT_VE"
+      ],
+      "statement_count": 1
+    },
+    {
+      "id": "009",
+      "path": "migrations/009_manual_payment.sql",
+      "sha256": "227d76470880e6f3f2a26b2a6a72ea895cd1ef6f337216be9c28755fdc8c74a6",
+      "operation": "ALTER TABLE",
+      "tables": [
+        "THANH_TOAN"
       ],
       "statement_count": 1
     }

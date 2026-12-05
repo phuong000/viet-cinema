@@ -9,6 +9,15 @@ const renderRoles = {
         '/admin/bookings', '/admin/combos', '/admin/discounts', '/admin/payments', '/admin/tickets', '/admin/users'],
 };
 
+async function navigate(page, url) {
+    try {
+        return await page.goto(url);
+    } catch (error) {
+        if (!error.message.includes('net::ERR_NETWORK_IO_SUSPENDED')) throw error;
+        return page.goto(url);
+    }
+}
+
 function routeShape(url) {
     return url.pathname.replace(/\/(?:[0-9]+|[A-F0-9]{32})(?=\/|$)/g, '/:id')
         + '?' + [...url.searchParams.keys()].sort().join('&');
@@ -29,10 +38,10 @@ async function cinematicControls({ base, guest, customer, admin, customerDetails
     const film = await quick.locator('select[name=movie]').selectOption({ index: 1 });
     const date = await quick.locator('select[name=day] option[data-movies]:not(:disabled)').first().getAttribute('value');
     await quick.locator('select[name=day]').selectOption(date);
-    await quick.getByRole('button', { name: 'Xem suất chiếu' }).click();
-    assert.equal(new URL(guest.url()).searchParams.get('movie'), film[0]);
-    assert.equal(new URL(guest.url()).searchParams.get('day'), date);
-    assert(await guest.locator('.showtime-card').count() > 0);
+    const instance = await quick.locator('select[name=showtime] option[data-movie]:not(:disabled)').first().getAttribute('value');
+    await quick.locator('select[name=showtime]').selectOption(instance);
+    await Promise.all([guest.waitForURL(url => url.pathname === '/showtimes/' + instance + '/seats'),
+        quick.getByRole('button', { name: 'Mua vé nhanh' }).click()]);
 
     await guest.goto(base + '/movies?status=soon');
     assert.equal(await guest.locator('#catalog-status').inputValue(), 'soon');
@@ -57,12 +66,16 @@ async function cinematicControls({ base, guest, customer, admin, customerDetails
 
     await admin.goto(base + '/admin');
     const totals = await admin.locator('.chart-plot meter').evaluateAll(meters => meters.map(meter => meter.value));
-    assert.equal(totals.length, 14, 'Show fourteen local calendar days');
+    assert.equal(totals.length, 7, 'Show seven local calendar days by default');
     assert(totals.some(total => total > 0), 'Show settled payment data from the fixture');
     await admin.goto(base + '/admin/showtimes');
-    await admin.locator('[data-record-status]').selectOption('CLOSED');
-    const showtimeStatuses = await admin.locator('#showtime-records > :visible').evaluateAll(rows => rows.map(row => row.dataset.status));
-    assert(showtimeStatuses.length > 0 && showtimeStatuses.every(status => status === 'CLOSED'));
+    const filterToggle = admin.locator('[data-dt-filter-toggle]');
+    if (await filterToggle.isVisible()) await filterToggle.click();
+    await admin.locator('.dt-filters select[name="status"]').selectOption('CLOSED');
+    await Promise.all([admin.waitForURL(url => url.searchParams.get('status') === 'CLOSED'),
+        admin.getByRole('button', { name: 'Lọc', exact: true }).click()]);
+    const showtimeStatuses = await admin.locator('.dt-table tbody [data-dt-column="status"]').allTextContents();
+    assert(showtimeStatuses.length > 0 && showtimeStatuses.every(status => status.trim() === 'Đã đóng bán'));
 }
 
 module.exports = async function auditUi({ base, guest, customer, admin, customerDetails, adminDetails }) {
@@ -92,8 +105,11 @@ module.exports = async function auditUi({ base, guest, customer, admin, customer
             }
         };
         const requestFailure = request => {
+            const failure = request.failure()?.errorText;
+            // Navigation can cancel a pending lazy image from the previous page.
+            if (failure === 'net::ERR_ABORTED') return;
             if (['stylesheet', 'script', 'image'].includes(request.resourceType())) {
-                badEvents.push('Failed asset load: ' + new URL(request.url()).pathname + ' (' + request.failure()?.errorText + ')');
+                badEvents.push('Failed asset load: ' + new URL(request.url()).pathname + ' (' + failure + ')');
             }
         };
         page.on('console', consoleListener);
@@ -106,7 +122,7 @@ module.exports = async function auditUi({ base, guest, customer, admin, customer
                 const seenGlobal = new Set();
                 for (const route of routes) {
                     const label = role + ' ' + width + 'px ' + route;
-                    assert.equal((await page.goto(base + route)).status(), 200, label);
+                    assert.equal((await navigate(page, base + route)).status(), 200, label);
                     assert(await page.locator('main h1').isVisible(), label + ' heading');
                     const metrics = await page.evaluate(() => ({
                         overflow: document.documentElement.scrollWidth - innerWidth,
@@ -153,7 +169,7 @@ module.exports = async function auditUi({ base, guest, customer, admin, customer
                             assert(!await widget.isChecked(), label + ' seat tile deselection');
                         } else if (identity.type === 'INPUT' && await widget.getAttribute('type') === 'file') {
                             await widget.focus();
-                            assert(await widget.evaluate(element => document.activeElement === element), label + ' file input focus');
+                            assert(await widget.evaluate(element => document.activeElement === element), label + ' keyboard control focus');
                         } else {
                             try {
                                 await widget.click({ trial: true });
@@ -185,12 +201,25 @@ module.exports = async function auditUi({ base, guest, customer, admin, customer
 
                 if (role === 'admin') {
                     for (const route of renderRoles.admin) {
-                        await page.goto(base + (route === '/admin' ? '/admin/movies' : '/admin'));
-                        const menu = page.getByRole('navigation', { name: 'Điều hướng quản trị' });
-                        await Promise.all([
-                            page.waitForEvent('load'),
-                            menu.locator('a[href="' + route + '"]').click(),
-                        ]);
+                        await navigate(page, base + (route === '/admin' ? '/admin/movies' : '/admin'));
+                        const menu = page.locator('.admin-links');
+                        const toggle = page.locator('[data-admin-toggle]');
+                        if (await toggle.isVisible()) {
+                            await toggle.press('Enter');
+                            await page.locator('[data-admin-toggle][aria-expanded="true"]').waitFor();
+                        }
+                        const link = menu.locator('a[href="' + route + '"]');
+                        if (!(await link.isVisible())) {
+                            await link.locator('xpath=ancestor::details[1]').locator('summary').click();
+                        }
+                        try {
+                            await Promise.all([
+                                page.waitForURL(base + route, { waitUntil: 'domcontentloaded' }),
+                                link.click(),
+                            ]);
+                        } catch (error) {
+                            throw new Error('Admin sidebar ' + width + 'px ' + route + ' from ' + page.url() + '\n' + error.message);
+                        }
                         assert.equal(new URL(page.url()).pathname, route, 'Admin sidebar navigation ' + width + 'px');
                     }
                 }

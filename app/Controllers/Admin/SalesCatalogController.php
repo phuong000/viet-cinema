@@ -19,20 +19,6 @@ final class SalesCatalogController extends AdminController
     ) {
     }
 
-    public function index(Request $request): Response
-    {
-        $search = trim($request->input('q'));
-        if (preg_match('/\A.{0,100}\z/us', $search) !== 1) {
-            return Response::error(400);
-        }
-        $page = max(1, min(100000, (int) $request->input('page', '1')));
-        $rows = $this->catalog->listing($this->resource, $search, $page);
-        return $this->admin('admin/sales/catalog', [
-            'title' => self::TITLES[$this->resource], 'resource' => $this->resource,
-            'rows' => array_slice($rows, 0, 25), 'search' => $search, 'page' => $page, 'hasNext' => count($rows) > 25,
-        ]);
-    }
-
     public function create(Request $request): Response
     {
         return $this->form($request, null, ['hoat_dong' => $this->resource === 'combos' ? 1 : 0]);
@@ -80,7 +66,7 @@ final class SalesCatalogController extends AdminController
     {
         $base = '/admin/' . $this->resource;
         $data = ['title' => ($id === null ? 'Thêm ' : 'Sửa ') . self::TITLES[$this->resource],
-            'resource' => $this->resource, 'action' => $id === null ? "$base/new" : "$base/$id/edit"];
+            'resource' => $this->resource, 'action' => $id === null ? "$base/new" : "$base/$id/edit", 'back' => $base];
         if ($request->method === 'POST') {
             try {
                 $this->editor->save($this->resource, $id, $request->all());
@@ -88,9 +74,10 @@ final class SalesCatalogController extends AdminController
             } catch (\InvalidArgumentException|\DomainException $problem) {
                 return $this->admin('admin/sales/catalog-form', $data + [
                     'values' => $request->all(), 'problem' => $problem->getMessage(),
-                ], 422);
+                ], 422, $this->resource === 'combos');
             }
         }
-        return $this->admin('admin/sales/catalog-form', $data + ['values' => $values, 'problem' => null]);
+        return $this->admin('admin/sales/catalog-form', $data + ['values' => $values, 'problem' => null],
+            200, $this->resource === 'combos');
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services\Booking;
 
 use App\Core\Database;
+use App\Helpers\CinemaDates;
 use App\Helpers\UnsignedId;
 
 final class BookingService
@@ -34,10 +35,11 @@ final class BookingService
                     return $code;
                 }
 
-                $movieStatus = $this->scalar($pdo, 'SELECT trang_thai FROM PHIM WHERE ma_phim = CAST(? AS UNSIGNED) FOR SHARE',
-                    [(string) $showtime['ma_phim']]);
+                $movie = $this->one($pdo, 'SELECT trang_thai, ngay_khoi_chieu, ngay_ket_thuc
+                    FROM PHIM WHERE ma_phim = CAST(? AS UNSIGNED) FOR SHARE', [(string) $showtime['ma_phim']]);
                 if ($showtime['trang_thai'] !== 'OPEN' || $showtime['trang_thai_phong'] !== 'ACTIVE'
-                    || $movieStatus !== 'PUBLISHED') {
+                    || ($movie['trang_thai'] ?? null) !== 'PUBLISHED'
+                    || !CinemaDates::withinFilm($showtime['gio_bat_dau'], $movie)) {
                     throw new \DomainException('Suất chiếu không còn mở bán.');
                 }
                 $now = (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)');
@@ -193,6 +195,9 @@ final class BookingService
                 $this->expireOrder($pdo, (string) $order['ma_don']);
                 return false;
             }
+            if ($this->manualPayment($pdo, (string) $order['ma_don']) !== null) {
+                throw new \DomainException('Đơn đã có yêu cầu thanh toán. Tổng tiền và thông tin người đặt đã được cố định.');
+            }
             $contact = BookingContact::validate($contactInput);
             $seatRows = $this->lockSeatDetails($pdo, (string) $order['ma_don']);
             if ($seatRows === [] || count(array_filter($seatRows,
@@ -265,8 +270,8 @@ final class BookingService
             || preg_match('/\A(?:0|[1-9][0-9]{0,13})\z/D', $seenTotal) !== 1) {
             throw new \InvalidArgumentException('Kết quả mô phỏng thanh toán không hợp lệ.');
         }
-        if (!in_array(getenv('APP_ENV'), ['local', 'test'], true)) {
-            throw new \DomainException('Thanh toán mô phỏng chỉ khả dụng trong môi trường local/test.');
+        if (!PaymentMode::mockEnabled()) {
+            throw new \DomainException('Thanh toán mô phỏng chỉ khả dụng trên database kiểm thử biệt lập.');
         }
         $preliminary = $this->bookingKey($code, $userId);
         return $this->transaction(function (\PDO $pdo) use ($userId, $code, $outcome, $previousAttempt, $seenTotal, $preliminary): string {
@@ -301,6 +306,9 @@ final class BookingService
                 'SELECT ma_thanh_toan, phuong_thuc, so_tien, trang_thai, ngay_thanh_toan
                  FROM THANH_TOAN WHERE ma_don = CAST(? AS UNSIGNED)
                  ORDER BY ma_thanh_toan FOR UPDATE', [(string) $order['ma_don']]);
+            if (array_intersect(array_keys(PaymentMode::MANUAL_METHODS), array_column($payments, 'phuong_thuc'))) {
+                throw new \DomainException('Đơn đã có yêu cầu thanh toán thủ công.');
+            }
             $tickets = $this->all($pdo,
                 'SELECT ma_ve, ma_ghe, trang_thai FROM VE_XEM_PHIM
                  WHERE ma_don = CAST(? AS UNSIGNED) ORDER BY ma_ghe FOR UPDATE',
@@ -332,12 +340,7 @@ final class BookingService
                 static fn (array $row): bool => $row['trang_thai'] === 'HELD')) !== count($seatRows)) {
                 throw new \DomainException('Các ghế của đơn không còn được giữ.');
             }
-            $seatSubtotal = array_sum(array_map(static fn (array $row): int => (int) $row['gia'], $seatRows));
-            $comboSubtotal = 0;
-            foreach ($orderCombos as $combo) {
-                $comboSubtotal += (int) $combo['gia'] * (int) $combo['so_luong'];
-            }
-            $amount = $seatSubtotal - (int) $order['tien_giam'] + $comboSubtotal;
+            $amount = $this->snapshotAmount($order, $seatRows, $orderCombos);
             $this->assertTotal($amount);
             if ((string) $amount !== (string) $order['tong_tien']) {
                 throw new \DomainException('Tổng tiền của đơn không khớp snapshot.');
@@ -373,24 +376,233 @@ final class BookingService
                     ngay_thanh_toan = UTC_TIMESTAMP(6), cap_nhat_luc = UTC_TIMESTAMP(6)
                  WHERE ma_thanh_toan = CAST(? AS UNSIGNED) AND trang_thai = 'PENDING'",
                 [$paymentId]);
-            $this->execute($pdo,
-                "UPDATE DON_DAT_VE SET trang_thai = 'CONFIRMED'
-                 WHERE ma_don = CAST(? AS UNSIGNED) AND trang_thai = 'HELD'",
-                [(string) $order['ma_don']]);
-            $this->execute($pdo,
-                "UPDATE CHI_TIET_GHE SET trang_thai = 'SOLD'
-                 WHERE ma_don = CAST(? AS UNSIGNED) AND trang_thai = 'HELD'",
-                [(string) $order['ma_don']]);
-            foreach ($seatRows as $seat) {
-                $ticketCode = strtoupper(bin2hex(random_bytes(16)));
-                $qrToken = random_bytes(32);
-                $this->execute($pdo,
-                    "INSERT INTO VE_XEM_PHIM (ma_ve, ma_don, ma_qr, trang_thai, ma_ghe)
-                     VALUES (?, CAST(? AS UNSIGNED), ?, 'ISSUED', CAST(? AS UNSIGNED))",
-                    [$ticketCode, (string) $order['ma_don'], $qrToken, (string) $seat['ma_ghe']]);
-            }
+            $this->completeOrder($pdo, (string) $order['ma_don'], $seatRows);
             return 'CONFIRMED';
         });
+    }
+
+    public function startManualPayment(string $userId, string $code, string $method, string $seenTotal): void
+    {
+        $this->requireManualMode();
+        if (!isset(PaymentMode::MANUAL_METHODS[$method])) {
+            throw new \InvalidArgumentException('Phương thức thanh toán không hợp lệ.');
+        }
+        $key = $this->bookingKey($code, $userId);
+        $this->transaction(function (\PDO $pdo) use ($key, $userId, $method, $seenTotal): void {
+            $id = (string) $key['ma_don'];
+            $show = $this->lockRoomAndShowtime($pdo, (string) $key['ma_suat']);
+            $this->lockActiveUser($pdo, $userId);
+            $order = $this->paymentOrder($pdo, $id);
+            $now = (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)');
+            if ($order['trang_thai'] !== 'HELD' || $order['giu_den'] <= $now) {
+                throw new \DomainException('Đơn đã hết thời gian giữ ghế hoặc không còn chờ thanh toán.');
+            }
+            $existing = $this->manualPayment($pdo, $id);
+            if ($existing !== null) {
+                if ($existing['phuong_thuc'] !== $method) {
+                    throw new \DomainException('Phương thức đã được cố định cho đơn này.');
+                }
+                return;
+            }
+            if (!$this->showOnSale($pdo, $show, $now)) {
+                throw new \DomainException('Suất chiếu không còn mở bán.');
+            }
+            $profile = (new PaymentSettings())->current();
+            $enabled = $method === PaymentMode::BANK_QR ? $profile['bank_enabled'] : $profile['cash_enabled'];
+            if (!$enabled || $profile['version'] === '') {
+                throw new \DomainException('Phương thức này chưa được mở.');
+            }
+            BookingContact::validate($order);
+            $seats = $this->lockSeatDetails($pdo, $id);
+            if (!$this->heldSeats($seats)) {
+                throw new \DomainException('Ghế của đơn không còn được giữ.');
+            }
+            $amount = $this->snapshotAmount($order, $seats, $this->paymentCombos($pdo, $id));
+            $this->assertTotal($amount);
+            if ($amount <= 0 || (string) $amount !== (string) $order['tong_tien'] || (string) $amount !== $seenTotal) {
+                throw new \DomainException('Hãy kiểm tra lại tổng tiền đã lưu. Đơn thanh toán thủ công phải có số tiền dương.');
+            }
+            if ($this->scalar($pdo, "SELECT ma_thanh_toan FROM THANH_TOAN WHERE ma_don = CAST(? AS UNSIGNED)
+                AND (trang_thai = 'PENDING' OR ngay_thanh_toan IS NOT NULL) LIMIT 1", [$id]) !== false
+                || $this->hasTickets($pdo, $id)) {
+                throw new \DomainException('Đơn đã có giao dịch hoặc vé cần kiểm tra.');
+            }
+            $now = (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)');
+            if ($order['giu_den'] <= $now || $show['gio_bat_dau'] <= $now) {
+                throw new \DomainException('Đã hết thời gian để bắt đầu thanh toán.');
+            }
+            $this->execute($pdo, "INSERT INTO THANH_TOAN
+                (ma_don, phuong_thuc, so_tien, trang_thai, tao_luc, cap_nhat_luc, phien_cau_hinh)
+                VALUES (CAST(? AS UNSIGNED), ?, ?, 'PENDING', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), ?)",
+                [$id, $method, (string) $amount, $profile['version']]);
+        });
+    }
+
+    public function reportBankTransfer(string $userId, string $code): void
+    {
+        $this->requireManualMode();
+        $key = $this->bookingKey($code, $userId);
+        $this->transaction(function (\PDO $pdo) use ($key, $userId): void {
+            $id = (string) $key['ma_don'];
+            $this->lockActiveUser($pdo, $userId);
+            $this->paymentOrder($pdo, $id);
+            $payment = $this->manualPayment($pdo, $id);
+            if (($payment['phuong_thuc'] ?? null) !== PaymentMode::BANK_QR) {
+                throw new \OutOfBoundsException();
+            }
+            $this->execute($pdo, "UPDATE THANH_TOAN SET bao_chuyen_khoan_luc = UTC_TIMESTAMP(6), cap_nhat_luc = UTC_TIMESTAMP(6)
+                WHERE ma_thanh_toan = CAST(? AS UNSIGNED) AND bao_chuyen_khoan_luc IS NULL
+                    AND trang_thai IN ('PENDING', 'FAILED')", [(string) $payment['ma_thanh_toan']]);
+        });
+    }
+
+    public function confirmManualPayment(string $adminId, string $paymentId, string $received, string $reference, string $note): string
+    {
+        $this->requireManualMode();
+        $reference = strtoupper(trim($reference));
+        $note = trim($note);
+        if (!UnsignedId::valid($adminId) || !UnsignedId::valid($paymentId)
+            || preg_match('/\A[1-9][0-9]{0,13}\z/D', $received) !== 1
+            || $note === '' || mb_strlen($note, 'UTF-8') > 500 || !mb_check_encoding($note, 'UTF-8')
+            || preg_match('/[<>\p{C}]/u', $note)) {
+            throw new \InvalidArgumentException('Nhập số tiền thực nhận và ghi chú đối soát hợp lệ.');
+        }
+        $key = $this->one(Database::connection(), 'SELECT o.ma_suat, o.ma_don FROM THANH_TOAN t
+            JOIN DON_DAT_VE o USING (ma_don) WHERE t.ma_thanh_toan = CAST(? AS UNSIGNED)', [$paymentId])
+            ?? throw new \OutOfBoundsException();
+        try {
+            return $this->transaction(function (\PDO $pdo) use ($key, $adminId, $paymentId, $received, $reference, $note): string {
+                $show = $this->lockRoomAndShowtime($pdo, (string) $key['ma_suat']);
+                $admin = $this->one($pdo, 'SELECT vai_tro, bi_khoa FROM NGUOI_DUNG
+                    WHERE ma_nguoi_dung = CAST(? AS UNSIGNED) FOR UPDATE', [$adminId]);
+                if (($admin['vai_tro'] ?? null) !== 'ADMIN' || (int) $admin['bi_khoa'] !== 0) {
+                    throw new \App\Core\HttpException(403);
+                }
+                $id = (string) $key['ma_don'];
+                $coupon = $this->scalar($pdo, 'SELECT ma_giam_gia FROM DON_DAT_VE WHERE ma_don = CAST(? AS UNSIGNED)', [$id]);
+                $this->lockDiscounts($pdo, $coupon === null ? [] : [(string) $coupon]);
+                $order = $this->paymentOrder($pdo, $id);
+                $seats = $this->lockSeatDetails($pdo, $id);
+                $combos = $this->paymentCombos($pdo, $id);
+                $payment = $this->manualPayment($pdo, $id);
+                if ((string) ($payment['ma_thanh_toan'] ?? '') !== $paymentId) {
+                    throw new \OutOfBoundsException();
+                }
+                if (!in_array($payment['trang_thai'], ['PENDING', 'FAILED'], true)) {
+                    return $payment['trang_thai'];
+                }
+                $bank = $payment['phuong_thuc'] === PaymentMode::BANK_QR;
+                if ($bank ? preg_match('/\A[A-Z0-9][A-Z0-9._\/-]{0,95}\z/D', $reference) !== 1 : $reference !== '') {
+                    throw new \InvalidArgumentException($bank ? 'Nhập mã giao dịch ngân hàng hợp lệ.' : 'Thanh toán tiền mặt dùng ghi chú biên nhận.');
+                }
+                $hasTickets = $this->hasTickets($pdo, $id);
+                $snapshot = $this->snapshotAmount($order, $seats, $combos);
+                $now = (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)');
+                $onSale = $this->showOnSale($pdo, $show, $now);
+                $now = (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)');
+                $reason = match (true) {
+                    $order['trang_thai'] === 'EXPIRED' || ($order['trang_thai'] === 'HELD' && $order['giu_den'] <= $now) => 'HOLD_EXPIRED',
+                    $order['trang_thai'] !== 'HELD' || $payment['trang_thai'] !== 'PENDING' => 'ORDER_UNAVAILABLE',
+                    !$onSale || $show['gio_bat_dau'] <= $now => 'SHOW_UNAVAILABLE',
+                    !$this->heldSeats($seats) || $hasTickets => 'SEATS_UNAVAILABLE',
+                    (string) $snapshot !== (string) $order['tong_tien']
+                        || (string) $snapshot !== (string) $payment['so_tien'] => 'SNAPSHOT_CHANGED',
+                    (int) $received < $snapshot => 'UNDERPAID',
+                    (int) $received > $snapshot => 'OVERPAID',
+                    default => null,
+                };
+                if ($reason === 'HOLD_EXPIRED') {
+                    $this->expireOrder($pdo, $id);
+                }
+                $status = $reason === null ? 'SUCCESS' : 'REVIEW_REQUIRED';
+                $count = $this->execute($pdo, "UPDATE THANH_TOAN SET trang_thai = ?, so_tien_nhan = ?,
+                    ma_giao_dich_ngan_hang = ?, nguoi_xac_nhan = CAST(? AS UNSIGNED), doi_soat_luc = ?,
+                    ghi_chu_doi_soat = ?, ly_do_doi_soat = ?, ngay_thanh_toan = ?, cap_nhat_luc = ?
+                    WHERE ma_thanh_toan = CAST(? AS UNSIGNED) AND trang_thai IN ('PENDING', 'FAILED')",
+                    [$status, $received, $bank ? $reference : null, $adminId, $now, $note, $reason,
+                        $reason === null ? $now : null, $now, $paymentId]);
+                if ($count !== 1) {
+                    throw new \DomainException('Giao dịch đã thay đổi, vui lòng mở lại.');
+                }
+                if ($reason === null) {
+                    $this->completeOrder($pdo, $id, $seats);
+                }
+                return $status;
+            });
+        } catch (\PDOException $error) {
+            if ((int) ($error->errorInfo[1] ?? 0) === 1062 && str_contains($error->getMessage(), 'uq_thanh_toan_gd_ngan_hang')) {
+                throw new \DomainException('Mã giao dịch ngân hàng đã được ghi nhận cho đơn khác.');
+            }
+            throw $error;
+        }
+    }
+
+    private function requireManualMode(): void
+    {
+        if (!PaymentMode::manualEnabled()) {
+            throw new \DomainException('Thanh toán xác nhận thủ công chưa được mở.');
+        }
+    }
+
+    private function paymentOrder(\PDO $pdo, string $id): array
+    {
+        return $this->one($pdo, 'SELECT ma_don, ma_suat, tong_tien, tien_giam, trang_thai, giu_den,
+            nguoi_dat_ho_ten, nguoi_dat_email, nguoi_dat_so_dien_thoai, nguoi_dat_ghi_chu
+            FROM DON_DAT_VE WHERE ma_don = CAST(? AS UNSIGNED) FOR UPDATE', [$id]) ?? throw new \OutOfBoundsException();
+    }
+
+    private function manualPayment(\PDO $pdo, string $id): ?array
+    {
+        return $this->one($pdo, "SELECT ma_thanh_toan, phuong_thuc, so_tien, trang_thai
+            FROM THANH_TOAN WHERE ma_don = CAST(? AS UNSIGNED) AND phuong_thuc IN ('BANK_QR', 'CASH') FOR UPDATE", [$id]);
+    }
+
+    private function paymentCombos(\PDO $pdo, string $id): array
+    {
+        return $this->all($pdo, 'SELECT gia, so_luong FROM CHI_TIET_COMBO
+            WHERE ma_don = CAST(? AS UNSIGNED) ORDER BY ma_combo FOR UPDATE', [$id]);
+    }
+
+    private function hasTickets(\PDO $pdo, string $id): bool
+    {
+        return $this->scalar($pdo, 'SELECT ma_ve FROM VE_XEM_PHIM WHERE ma_don = CAST(? AS UNSIGNED) LIMIT 1 FOR UPDATE', [$id]) !== false;
+    }
+
+    private function heldSeats(array $seats): bool
+    {
+        return $seats !== [] && array_unique(array_column($seats, 'trang_thai')) === ['HELD'];
+    }
+
+    private function showOnSale(\PDO $pdo, array $show, string $now): bool
+    {
+        if ($show['trang_thai'] !== 'OPEN' || $show['trang_thai_phong'] !== 'ACTIVE' || $show['gio_bat_dau'] <= $now) {
+            return false;
+        }
+        $movie = $this->one($pdo, 'SELECT trang_thai, ngay_khoi_chieu, ngay_ket_thuc
+            FROM PHIM WHERE ma_phim = CAST(? AS UNSIGNED) FOR SHARE', [(string) $show['ma_phim']]);
+        return ($movie['trang_thai'] ?? null) === 'PUBLISHED' && CinemaDates::withinFilm($show['gio_bat_dau'], $movie);
+    }
+
+    private function snapshotAmount(array $order, array $seats, array $combos): int
+    {
+        return array_sum(array_map(static fn (array $seat): int => (int) $seat['gia'], $seats))
+            + array_sum(array_map(static fn (array $combo): int => (int) $combo['gia'] * (int) $combo['so_luong'], $combos))
+            - (int) $order['tien_giam'];
+    }
+
+    private function completeOrder(\PDO $pdo, string $id, array $seats): void
+    {
+        if ($this->execute($pdo, "UPDATE DON_DAT_VE SET trang_thai = 'CONFIRMED'
+            WHERE ma_don = CAST(? AS UNSIGNED) AND trang_thai = 'HELD'", [$id]) !== 1
+            || $this->execute($pdo, "UPDATE CHI_TIET_GHE SET trang_thai = 'SOLD'
+            WHERE ma_don = CAST(? AS UNSIGNED) AND trang_thai = 'HELD'", [$id]) !== count($seats)) {
+            throw new \DomainException('Đơn hoặc ghế đã thay đổi trước khi phát hành vé.');
+        }
+        foreach ($seats as $seat) {
+            $this->execute($pdo, "INSERT INTO VE_XEM_PHIM (ma_ve, ma_don, ma_qr, trang_thai, ma_ghe)
+                VALUES (?, CAST(? AS UNSIGNED), ?, 'ISSUED', CAST(? AS UNSIGNED))",
+                [strtoupper(bin2hex(random_bytes(16))), $id, random_bytes(32), (string) $seat['ma_ghe']]);
+        }
     }
 
     public function cancel(string $userId, string $code, bool $allowLockedOwner = false): string
@@ -450,7 +662,7 @@ final class BookingService
         });
     }
 
-    public function review(string $userId, string $code, array $input): string
+    public function review(string $userId, string $code, array $input, ?\PDO $transaction = null): string
     {
         $rating = filter_var($input['so_sao'] ?? null, FILTER_VALIDATE_INT);
         $comment = $input['binh_luan'] ?? '';
@@ -459,10 +671,11 @@ final class BookingService
             || preg_match('/\A.{0,2000}\z/us', $comment) !== 1) {
             throw new \InvalidArgumentException('Số sao hoặc nội dung đánh giá không hợp lệ.');
         }
-        $preliminary = $this->bookingKey($code, $userId);
-        return $this->transaction(function (\PDO $pdo) use (
-            $userId, $code, $rating, $comment, $preliminary
-        ): string {
+        if ($transaction !== null && !$transaction->inTransaction()) {
+            throw new \LogicException('An active transaction is required when supplying a review connection.');
+        }
+        $preliminary = $this->bookingKey($code, $userId, $transaction);
+        $review = function (\PDO $pdo) use ($userId, $code, $rating, $comment, $preliminary): string {
             $showtime = $this->lockRoomAndShowtime($pdo, (string) $preliminary['ma_suat']);
             $this->lockActiveUser($pdo, $userId);
             $read = $this->one($pdo,
@@ -515,7 +728,8 @@ final class BookingService
                  WHERE ma_don = CAST(? AS UNSIGNED)',
                 [$reviewId, (string) $order['ma_don']]);
             return $reviewId;
-        });
+        };
+        return $transaction === null ? $this->transaction($review) : $review($transaction);
     }
 
     public function releaseExpired(): int
@@ -636,12 +850,12 @@ final class BookingService
             [$orderId, $orderId]);
     }
 
-    private function bookingKey(string $code, string $userId): array
+    private function bookingKey(string $code, string $userId, ?\PDO $pdo = null): array
     {
         if (preg_match('/\A[A-F0-9]{32}\z/D', $code) !== 1 || !UnsignedId::valid($userId)) {
             throw new \InvalidArgumentException('Mã đơn không hợp lệ.');
         }
-        $row = $this->one(Database::connection(),
+        $row = $this->one($pdo ?? Database::connection(),
             'SELECT ma_don, ma_suat FROM DON_DAT_VE
              WHERE ma_dat_ve = ? AND ma_nguoi_dung = CAST(? AS UNSIGNED)',
             [$code, $userId]);
@@ -752,10 +966,11 @@ final class BookingService
         return implode(', ', array_fill(0, $count, 'CAST(? AS UNSIGNED)'));
     }
 
-    private function execute(\PDO $pdo, string $sql, array $values): void
+    private function execute(\PDO $pdo, string $sql, array $values): int
     {
         $statement = $pdo->prepare($sql);
         $statement->execute($values);
+        return $statement->rowCount();
     }
 
     private function one(\PDO $pdo, string $sql, array $values): ?array

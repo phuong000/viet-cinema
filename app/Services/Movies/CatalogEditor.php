@@ -38,6 +38,13 @@ final class CatalogEditor
             } else {
                 $movie = $movies->find($id, lock: true) ?? throw new \OutOfBoundsException();
                 $previous = $movie['poster'];
+                $release = $fields['ngay_khoi_chieu'];
+                $end = $fields['ngay_ket_thuc'];
+                $laterRelease = $release !== null && ($movie['ngay_khoi_chieu'] === null || $release > $movie['ngay_khoi_chieu']);
+                $earlierEnd = $end !== null && ($movie['ngay_ket_thuc'] === null || $end < $movie['ngay_ket_thuc']);
+                if (($laterRelease || $earlierEnd) && $movies->scheduleOutside($id, $laterRelease ? $release : null, $earlierEnd ? $end : null)) {
+                    throw new \InvalidArgumentException('Khoảng chiếu mới xung đột với suất chiếu đã lên lịch hoặc có lịch sử đặt vé.');
+                }
                 $movies->update($id, $fields, $poster ?? $previous);
             }
             $movies->replaceCategories($id, $selection);

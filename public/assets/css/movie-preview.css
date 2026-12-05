@@ -1,0 +1,340 @@
+.movie-card[data-movie-preview] {
+    position: relative;
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.movie-card__media {
+    position: relative;
+    display: block;
+}
+
+.premium-art-link .movie-card__media {
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.movie-card__media img {
+    transition: transform 320ms cubic-bezier(.2, .65, .3, 1);
+}
+
+.movie-card__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.premium-art-link .movie-card__overlay {
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09);
+    transition: box-shadow 220ms ease;
+}
+
+[data-movie-preview-link]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.premium-card-info [data-movie-preview-link]:focus-visible {
+    outline-offset: -1px;
+}
+
+@media (min-width: 768px) and (any-hover: hover) and (any-pointer: fine) {
+    .movie-card[data-movie-preview]:is(:hover, :focus-within, .is-active) {
+        z-index: 2;
+        transform: translateY(-6px);
+        box-shadow: 0 16px 30px -8px rgb(0 0 0 / .8);
+    }
+
+    .movie-card[data-movie-preview]:is(:hover, .is-active)::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -6px;
+        height: 6px;
+    }
+
+    .movie-card[data-movie-preview]:is(:hover, :focus-within, .is-active) .movie-card__media img,
+    .schedule-poster:is(:hover, :focus-visible) img,
+    .schedule-movie.is-active .schedule-poster img {
+        transform: scale(1.04);
+    }
+
+    .premium-card:is(:hover, :focus-within, .is-active) .movie-card__overlay {
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3);
+    }
+}
+
+.movie-hover-panel {
+    --movie-panel-background: rgb(20 21 25 / .94);
+    --movie-panel-border: rgb(255 255 255 / .16);
+    --movie-panel-slide: -7px;
+    display: none;
+    position: fixed;
+    inset: auto;
+    top: var(--movie-panel-top, 0px);
+    left: var(--movie-panel-left, 0px);
+    width: var(--movie-panel-width, 22rem);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    transform-origin: left var(--movie-panel-caret, 44px);
+}
+
+.movie-hover-panel:popover-open {
+    display: block;
+}
+
+.movie-hover-panel::backdrop {
+    pointer-events: none;
+}
+
+.movie-hover-panel[data-side="left"] {
+    --movie-panel-slide: 7px;
+    transform-origin: right var(--movie-panel-caret, 44px);
+}
+
+.movie-hover-panel.is-active {
+    animation: movie-panel-in 220ms cubic-bezier(.2, .7, .25, 1) both;
+}
+
+/* The pointer can cross the gap at the caret without losing the panel. */
+.movie-hover-panel::before,
+.movie-hover-panel::after {
+    content: "";
+    position: absolute;
+    top: var(--movie-panel-caret, 44px);
+}
+
+.movie-hover-panel::before {
+    left: -14px;
+    width: 14px;
+    height: 56px;
+    transform: translateY(-50%);
+}
+
+.movie-hover-panel::after {
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    border-left: 1px solid var(--movie-panel-border);
+    border-bottom: 1px solid var(--movie-panel-border);
+    background: #202126;
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
+}
+
+.movie-hover-panel[data-side="left"]::before,
+.movie-hover-panel[data-side="left"]::after {
+    left: auto;
+}
+
+.movie-hover-panel[data-side="left"]::before {
+    right: -14px;
+}
+
+.movie-hover-panel[data-side="left"]::after {
+    right: -6px;
+    transform: translateY(-50%) rotate(225deg);
+}
+
+.movie-hover-panel__surface {
+    max-height: var(--movie-panel-max-height, calc(100dvh - 24px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 1px solid var(--movie-panel-border);
+    border-radius: 1.25rem;
+    background: var(--movie-panel-background);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 22px 62px rgb(0 0 0 / .68), 0 4px 16px rgb(0 0 0 / .45);
+}
+
+.movie-hover-panel__hero {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    background: #202126;
+}
+
+.movie-hover-panel__hero img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.movie-hover-panel__hero::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgb(17 18 21 / .56));
+    pointer-events: none;
+}
+
+.movie-hover-panel__body {
+    display: grid;
+    gap: .5rem;
+    padding: .9rem 1rem 1rem;
+}
+
+.movie-hover-panel__heading {
+    display: grid;
+    justify-items: start;
+    gap: .45rem;
+}
+
+.movie-hover-panel__title {
+    color: var(--text);
+    font: 800 1.25rem/1.24 var(--font-title);
+}
+
+.movie-hover-panel__body p {
+    margin: 0;
+    color: var(--secondary-text);
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+.movie-hover-panel__body .movie-hover-panel__dates {
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.movie-hover-panel__dates span {
+    margin-inline: .25em;
+}
+
+.movie-hover-panel__dates time {
+    white-space: nowrap;
+}
+
+.movie-hover-panel__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+}
+
+.movie-hover-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .35rem;
+}
+
+.movie-hover-panel__actions .button {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+    padding: .5rem .65rem;
+    border-radius: .7rem;
+    font-size: .83rem;
+}
+
+.movie-hover-panel__actions .movie-hover-panel__trailer {
+    flex: none;
+    width: 2.75rem;
+    padding-inline: 0;
+    border-radius: .7rem;
+    text-decoration: none;
+}
+
+.movie-preview-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, 34rem);
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: 0 auto;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(255 255 255 / .16);
+    border-bottom: 0;
+    border-radius: 1.35rem 1.35rem 0 0;
+    background: #141519;
+    color: var(--text);
+    box-shadow: 0 -16px 55px rgb(0 0 0 / .58);
+}
+
+.movie-preview-sheet:not([open]) {
+    display: none;
+}
+
+.movie-preview-sheet[open] {
+    animation: movie-sheet-in 250ms cubic-bezier(.2, .7, .25, 1) both;
+}
+
+.movie-preview-sheet::backdrop {
+    background: rgb(0 0 0 / .62);
+    backdrop-filter: blur(3px);
+    animation: movie-panel-scrim-in 220ms ease both;
+}
+
+.movie-preview-sheet__close {
+    position: absolute;
+    z-index: 1;
+    top: .65rem;
+    right: .65rem;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / .26);
+    border-radius: 50%;
+    background: rgb(13 14 17 / .84);
+    color: var(--text);
+    font-size: 1.4rem;
+}
+
+.movie-preview-sheet .movie-hover-panel__body {
+    padding: 1rem clamp(1rem, 5vw, 1.4rem) 1.25rem;
+}
+
+.movie-preview-sheet .movie-hover-panel__title {
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+}
+
+html:has(.movie-preview-sheet[open]) {
+    overflow: hidden;
+}
+
+@keyframes movie-panel-in {
+    from { opacity: 0; transform: translate(var(--movie-panel-slide), 5px) scale(.98); }
+    to { opacity: 1; transform: translate(0) scale(1); }
+}
+
+@keyframes movie-sheet-in {
+    from { opacity: .5; transform: translateY(2rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes movie-panel-scrim-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .movie-card[data-movie-preview],
+    .movie-card__media img,
+    .premium-art-link .movie-card__overlay {
+        transition: none;
+    }
+
+    .movie-card[data-movie-preview]:is(:hover, :focus-within, .is-active),
+    .movie-card[data-movie-preview]:is(:hover, :focus-within, .is-active) .movie-card__media img,
+    .schedule-poster:is(:hover, :focus-visible) img,
+    .schedule-movie.is-active .schedule-poster img {
+        transform: none;
+    }
+
+    .movie-hover-panel.is-active,
+    .movie-preview-sheet[open],
+    .movie-preview-sheet::backdrop {
+        animation: none;
+    }
+}

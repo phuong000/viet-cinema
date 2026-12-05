@@ -1,106 +1,34 @@
-# Viet Cinema Cinematic Edition
+# Viet Cinema Cinematic Edition v1.0.0
 
-Phiên bản đề xuất `v1.0.0-rc.1`. [Kết quả nghiệm thu và điều kiện phát hành](FULL_SYSTEM_IMPLEMENTATION_REPORT.md)
+Website rạp chiếu phim PHP MVC của PHUONG, HUY và QUY, dùng schema **VC-009**. Khách xem phim, tra lịch chiếu, giữ ghế, đặt combo, áp dụng mã giảm giá, thanh toán QR hoặc tiền mặt, nhận vé QR và xem lịch sử. Admin quản lý danh mục, lịch chiếu và giao dịch. Admin đối soát chuyển khoản thủ công. Phiên bản này chưa tích hợp webhook ngân hàng.
 
-Website rạp chiếu phim PHP MVC của nhóm PHUONG, HUY và QUY. Khách có thể
-xem phim và lịch chiếu, giữ ghế, đặt combo, áp dụng mã giảm giá, thanh toán mô phỏng,
-nhận vé QR và xem lịch sử. Quản trị viên quản lý danh mục, lịch chiếu và giao dịch.
+## Cài và chạy bản demo trên Windows với Laragon
 
-## Công nghệ
-
-PHP 8.1+, MySQL 8.0, PDO, HTML/CSS và JavaScript. Chạy `composer install`
-để cài bộ tạo QR theo `composer.lock`. Laragon cần bật `pdo_mysql`, sessions,
-`iconv` và `SimpleXML`. Bộ kiểm thử HTTP còn dùng `curl` và `proc_open`.
-
-## Cài đặt và chạy
+Mở Laragon Terminal có Git, PHP 8.1+ và Composer 2 trên PATH. Bật PDO MySQL, session, `iconv` và `SimpleXML` trong PHP CLI. Chọn thư mục `bin` của MySQL Community Server và client 8.0.30 trên máy.
 
 ```powershell
-git clone https://github.com/phuong000/viet-cinema.git
-cd viet-cinema
-composer install
-Copy-Item .env.example .env
+git clone --branch v1.0.0 https://github.com/phuong000/viet-cinema.git
+Set-Location viet-cinema
+composer install --no-interaction --prefer-dist
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+$vcLaragon = 'C:\laragon' # Đổi theo nơi cài Laragon.
+$vcMySql = Join-Path $vcLaragon 'bin/mysql/mysql-8.0.30-winx64/bin'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup.ps1 -Profile Rich -Action Install -MySqlBin $vcMySql -MySqlPort 33630 -WebPort 8004
 ```
 
-Sau khi cấu hình MySQL, chạy `php -S 127.0.0.1:8000 -t public public/index.php` và mở
-<http://127.0.0.1:8000>. Có thể dùng Apache Laragon với DocumentRoot trỏ đến `public/`,
-`mod_rewrite` và `AllowOverride All`. [Cấu hình VirtualHost](docs/SETUP.md#4-apache-laragon-hoặc-xampp)
+Tạo mật khẩu demo theo prompt (12–72 byte) rồi mở <http://127.0.0.1:8004>. Dùng `rich-admin@example.test` hoặc `rich-guest-001@example.test` với mật khẩu vừa chọn. Rich có phim, poster, backdrop, lịch chiếu, combo và thanh toán mô phỏng. `setup.ps1 -WebPort` khởi động cả MySQL và PHP trên loopback. Nhấn Enter để dừng phiên demo. Chọn cổng trống khác nếu cần.
 
-## Cấu hình database
+## Tài liệu
 
-Để bắt đầu với đủ phim, phòng, ghế, lịch và tài khoản mẫu, chạy launcher `-Dev` và giữ terminal đó mở.
-Launcher tạo instance MySQL loopback riêng và nạp schema canonical. Chọn cổng riêng, ví dụ 33630.
-Trong `.env`, đặt `APP_ENV=local`, `SESSION_SECURE=false` với HTTP, và các biến sau.
+- [Cài đặt Windows và Apache Laragon](docs/SETUP.md) · [Schema, migration và seed](database/README.md)
+- [Hướng dẫn khách hàng và đặt vé](docs/CUSTOMER_GUIDE.md) · [Hướng dẫn Admin và phân quyền](docs/ADMIN_GUIDE.md) · [Thanh toán QR và tiền mặt](docs/PAYMENT_GUIDE.md)
+- [Kiến trúc PHP MVC](docs/ARCHITECTURE.md) · [ERD VC-009](docs/erd/schema-009.md) · [Từ điển dữ liệu](docs/DATA_DICTIONARY.md)
+- [Changelog](CHANGELOG.md) · [Release notes](docs/RELEASE_NOTES_v1.0.0.md) · [Báo cáo phát hành và kiểm thử](docs/FINAL_RELEASE_REPORT.md)
 
-```dotenv
-DB_DSN=mysql:host=127.0.0.1;port=33630;dbname=viet_cinema_test;charset=utf8mb4
-DB_USERNAME=vc_app
-DB_PASSWORD=
-```
+## Cấu trúc và làm việc nhóm
 
-Điền mật khẩu MySQL đã chọn khi chạy launcher. Đăng nhập ADMIN bằng `demo1@example.test`
-và mật khẩu demo bạn đã nhập cho launcher. Dùng tên người dùng mới khi chạy luồng đăng ký.
-Ảnh nền, minh họa combo và poster dự phòng đi kèm trong `public/assets/images/`.
-Với database trống, áp dụng `database/schema.sql` hoặc migrations 001–008 theo manifest.
-Với database đã có 007, sao lưu và áp một lần [migration 008](database/migrations/008_booking_contact.sql)
-trước khi chạy mã VC-008. Nếu mới đến 006, áp 007 trước 008. Chế độ runner `-Upgrade` diễn tập cả hai bước trên MySQL biệt lập.
-Giữ `.env` và dữ liệu local bên ngoài Git. [Lệnh launcher, biến môi trường và cách nạp seed](docs/DATABASE_SETUP_GUIDE.md#môi-trường-phát-triển)
+- **PHUONG** phụ trách Auth, phân quyền, User, Admin, Core và layout chung.
+- **HUY** phụ trách phim, thể loại, phòng, ghế, lịch chiếu và đánh giá.
+- **QUY** phụ trách đặt vé, combo, mã giảm giá, thanh toán, vé và lịch sử.
 
-## Kiểm thử
-
-```powershell
-php tests/run.php
-php tests/Integration/http.php
-php tests/Integration/git-audit.php --portable
-php tests/lint.php
-node --check public/assets/js/app.js
-```
-
-Bộ lệnh trên chạy hồi quy MVC độc lập với MySQL. Bộ E2E mở MySQL loopback, hai tiến trình PHP và Chrome headless.
-Xem [kết quả VC-008](docs/VC008_CHECKOUT_COMPLIANCE_REPORT.md) và [lệnh E2E của Cinematic Edition](FINAL_E2E_TEST_REPORT.md).
-
-Git audit `--portable` dùng cho clone mới, nhánh thành viên và CI. Chạy không có cờ này là
-nghiệm thu lịch sử giai đoạn 2, yêu cầu đúng nhánh foundation và refs baseline; không dùng làm gate của develop.
-
-## Đặt vé và quản trị
-
-- Vào `/showtimes` để chọn phim và ngày. Vào `/booking` để xem lịch sử sau khi đăng nhập.
-- Trong `/admin/rooms`, chọn **Hoạt động**, **Ngừng hoạt động** hoặc **Bảo trì**. Chỉ phòng đang hoạt động tiếp nhận suất mới và giữ ghế mới. Đơn đã giữ còn hạn tiếp tục checkout. Khi bật lại phòng, các suất tương lai còn mở bán xuất hiện trở lại.
-- Giữ ghế tối đa 10 phút và kết thúc chậm nhất lúc suất bắt đầu. Có thể thử lại thanh toán thất bại trước hạn.
-- Ở checkout, kiểm tra họ tên, email và số điện thoại được điền từ tài khoản, chỉnh cho đơn hiện tại nếu cần và thêm ghi chú tùy chọn. Chọn combo bằng nút tăng, giảm hoặc xóa, rồi bấm **Áp dụng và cập nhật tổng** trước khi thanh toán.
-- Máy chủ tự tính tiền từ giá vé, combo và mã giảm giá đã lưu. Thanh toán mô phỏng chạy với `APP_ENV=local` hoặc `test`.
-- Chi tiết đơn của khách và Admin hiển thị thông tin người đặt đã lưu. Đơn cũ thiếu snapshot có thông báo riêng. Thay đổi thông tin khi checkout chỉ áp dụng cho đơn đang giữ ghế.
-- Quản trị viên dùng `/admin/tickets` để nhập mã vé hoặc dán nội dung quét QR và xác nhận vé đã sử dụng.
-- Có thể chạy `php bin/expire-bookings.php` định kỳ để đồng bộ đơn quá hạn về `EXPIRED`.
-  Khi khách khác chọn một ghế đã hết hạn giữ, ứng dụng tự giải phóng ghế trong transaction đặt mới.
-
-## Cấu trúc
-
-```text
-app/Controllers/{Auth,Movies,Booking,Admin}/
-app/Models/{Auth,Movies,Exhibition,Booking}/
-app/Services/{Auth,Movies,Exhibition,Booking}/
-app/{Core,Middleware,Helpers}/
-app/Views/{layouts,partials,auth,movies,booking,admin,errors}/
-config/                  Cấu hình tham khảo, cấu hình thật bị ignore
-database/{migrations,seeds}/  SQL đã nghiệm thu và seed giả
-public/{index.php,assets/}    DocumentRoot duy nhất
-routes/{web,auth,movies,booking,admin}.php
-storage/{logs,cache}/    File nội bộ, không public
-tests/{Unit,Integration}/
-docs/                   Kiến trúc, setup, quy chuẩn và workflow
-bootstrap.php           Autoload và environment
-```
-
-## Làm việc nhóm
-
-- **PHUONG**: Auth, Authorization, Users, Administration, Core, config và layout chung.
-- **HUY**: Movies, Categories, Cinema Rooms, Seats, Showtimes, Reviews.
-- **QUY**: Booking, Combos, Discounts, Payment, Tickets, Booking History.
-
-Các nhánh cá nhân `PHUONG`, `HUY`, `QUY` mở Pull Request vào `develop`; `main` là nhánh ổn định.
-Hồ sơ phát hành ngày 02/12/2026 ghi nhận gate cho credential lịch sử `15974e9` đã **CLOSED**.
-Xác nhận của chủ dự án và đối chiếu cấu hình cho thấy credential hiện không được dùng trên các instance đã xác định.
-Việc từng sử dụng credential trong quá khứ chưa được xác minh.
-
-Tài liệu: [kiến trúc](docs/ARCHITECTURE.md), [quy trình nhóm](docs/TEAM_WORKFLOW.md),
-[coding standard](docs/CODING_STANDARD.md).
+Các nhánh cá nhân mở PR vào `develop`. `main` là nhánh ổn định. `public/` là document root, `app/` chứa các lớp MVC, `routes/` định tuyến từng module, `database/` chứa schema và seed hư cấu, `storage/` chứa dữ liệu runtime ở máy cài. [Quy trình nhóm](docs/TEAM_WORKFLOW.md) · [Quy chuẩn mã](docs/CODING_STANDARD.md)

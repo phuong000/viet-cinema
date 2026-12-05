@@ -4,7 +4,7 @@ use App\Core\View;
 use App\Models\Auth\Role;
 ?>
 <section class="page-heading"><h1><?= View::escape($title) ?></h1></section>
-<form class="panel admin-form" method="post" action="<?= View::escape($action) ?>">
+<form class="panel admin-form" method="post" action="<?= View::escape($action) ?>" data-admin-confirm="Xác nhận thay đổi vai trò và trạng thái tài khoản?">
     <input type="hidden" name="_token" value="<?= View::escape(Csrf::token()) ?>">
     <?php if (isset($problem)) : ?><p class="alert alert-error" role="alert"><?= View::escape($problem) ?></p><?php endif; ?>
     <h2><?= View::escape($account['ho_ten']) ?></h2>
@@ -22,6 +22,6 @@ use App\Models\Auth\Role;
     </select>
     <div class="actions">
         <button class="button" type="submit">Lưu tài khoản</button>
-        <a class="button button-outline" href="/admin/users">Quay lại</a>
+        <a class="button button-outline" href="<?= View::escape($back) ?>">Quay lại</a>
     </div>
 </form>

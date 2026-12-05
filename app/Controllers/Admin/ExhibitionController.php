@@ -17,28 +17,26 @@ final class ExhibitionController extends AdminController
     ) {
     }
 
-    public function rooms(): Response
-    {
-        return $this->admin('admin/exhibition/rooms', [
-            'title' => 'Quản lý phòng chiếu', 'rooms' => $this->exhibition->rooms(),
-        ]);
-    }
-
     public function closeSales(Request $request): Response
     {
+        $id = $this->id($request);
+        if ($request->method === 'GET') {
+            $room = $this->exhibition->room($id);
+            if ($room === null) {
+                return Response::error(404);
+            }
+            return $this->admin('admin/confirm-delete', [
+                'title' => 'Đóng bán suất chiếu', 'itemName' => $room['ten_phong'], 'back' => '/admin/rooms',
+                'action' => '/admin/rooms/' . $id . '/close-sales', 'confirmLabel' => 'Xác nhận đóng bán',
+                'question' => 'Đóng bán toàn bộ suất tương lai đang mở bán của phòng',
+            ]);
+        }
         try {
-            $count = $this->editor->closeRoomSales($this->id($request));
+            $count = $this->editor->closeRoomSales($id);
         } catch (\OutOfBoundsException) {
             return Response::error(404);
         }
         return $this->saved('/admin/rooms', "Đã đóng bán $count suất chiếu tương lai của phòng.");
-    }
-
-    public function seatRooms(): Response
-    {
-        return $this->admin('admin/exhibition/seat-rooms', [
-            'title' => 'Quản lý ghế', 'rooms' => $this->exhibition->rooms(),
-        ]);
     }
 
     public function room(Request $request): Response
@@ -86,22 +84,6 @@ final class ExhibitionController extends AdminController
             return $this->admin('admin/confirm-delete', $data + ['problem' => $problem->getMessage()], 409);
         }
         return $this->saved('/admin/rooms', 'Đã xóa phòng chiếu.');
-    }
-
-    public function seats(Request $request): Response
-    {
-        $roomId = $request->parameter('room');
-        if (!UnsignedId::valid($roomId)) {
-            return Response::error(404);
-        }
-        $room = $this->exhibition->room($roomId);
-        if ($room === null) {
-            return Response::error(404);
-        }
-        return $this->admin('admin/exhibition/seats', [
-            'title' => 'Sơ đồ ghế · ' . $room['ten_phong'], 'room' => $room,
-            'seats' => $this->exhibition->seats($roomId),
-        ]);
     }
 
     public function seat(Request $request): Response
@@ -157,13 +139,6 @@ final class ExhibitionController extends AdminController
             return $this->admin('admin/confirm-delete', $data + ['problem' => $problem->getMessage()], 409);
         }
         return $this->saved($data['back'], 'Đã xóa ghế.');
-    }
-
-    public function showtimes(): Response
-    {
-        return $this->admin('admin/exhibition/showtimes', [
-            'title' => 'Quản lý suất chiếu', 'showtimes' => $this->exhibition->showtimes(),
-        ]);
     }
 
     public function showtime(Request $request): Response
@@ -222,6 +197,7 @@ final class ExhibitionController extends AdminController
         return $this->admin('admin/exhibition/room-form', [
             'title' => $id === null ? 'Thêm phòng chiếu' : 'Sửa phòng chiếu',
             'action' => $id === null ? '/admin/rooms/new' : '/admin/rooms/' . $id . '/edit',
+            'back' => '/admin/rooms',
             'values' => $values, 'problem' => $problem,
         ], $status);
     }
@@ -234,6 +210,7 @@ final class ExhibitionController extends AdminController
                 ? '/admin/rooms/' . $room['ma_phong'] . '/seats/new'
                 : '/admin/rooms/' . $room['ma_phong'] . '/seats/' . $id . '/edit',
             'room' => $room, 'values' => $values, 'problem' => $problem,
+            'back' => '/admin/rooms/' . $room['ma_phong'] . '/seats',
         ], $status);
     }
 
@@ -244,6 +221,7 @@ final class ExhibitionController extends AdminController
             'action' => $id === null ? '/admin/showtimes/new' : '/admin/showtimes/' . $id . '/edit',
             'values' => $values, 'movies' => $this->exhibition->movies(), 'rooms' => $this->exhibition->rooms(),
             'problem' => $problem, 'creating' => $id === null,
+            'back' => '/admin/showtimes',
         ], $status);
     }
 

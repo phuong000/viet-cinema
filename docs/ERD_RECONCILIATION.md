@@ -253,6 +253,8 @@ Các khuyến nghị và trạng thái của phần 3.1B phía trên là lịch 
 
 ### 14. `THANH_TOAN`
 
+Phần dưới ghi nhận đối chiếu ERD gốc. Quan hệ và khóa bổ sung cho đối soát thanh toán hiện nằm trong [ERD VC-009](erd/payment-009.md).
+
 | Cột ERD | Cột dự thảo | Đối chiếu 3.1B | Disposition | Cột cuối | Căn cứ |
 | --- | --- | --- | --- | --- | --- |
 | `ma_thanh_toan` | `id_thanh_toan` | CONFLICT | RENAME | `ma_thanh_toan` | Khôi phục tên theo D-01. |

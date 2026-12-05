@@ -250,11 +250,23 @@ CREATE TABLE THANH_TOAN (
     cap_nhat_luc DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     khoa_dang_xu_ly TINYINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN trang_thai = 'PENDING' THEN 1 ELSE NULL END) STORED,
     khoa_thanh_cong TINYINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN ngay_thanh_toan IS NOT NULL THEN 1 ELSE NULL END) STORED,
+    tao_luc DATETIME(6) NULL DEFAULT NULL,
+    phien_cau_hinh CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+    bao_chuyen_khoan_luc DATETIME(6) NULL DEFAULT NULL,
+    ma_giao_dich_ngan_hang VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+    nguoi_xac_nhan BIGINT UNSIGNED NULL DEFAULT NULL,
+    doi_soat_luc DATETIME(6) NULL DEFAULT NULL,
+    ghi_chu_doi_soat VARCHAR(500) NULL DEFAULT NULL,
+    ly_do_doi_soat VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+    khoa_thu_cong TINYINT UNSIGNED GENERATED ALWAYS AS
+        (CASE WHEN phuong_thuc IN ('BANK_QR', 'CASH') THEN 1 ELSE NULL END) STORED,
     PRIMARY KEY (ma_thanh_toan),
     UNIQUE KEY uq_thanh_toan_dang_xu_ly (ma_don, khoa_dang_xu_ly),
     UNIQUE KEY uq_thanh_toan_thanh_cong (ma_don, khoa_thanh_cong),
+    UNIQUE KEY uq_thanh_toan_thu_cong (ma_don, khoa_thu_cong),
+    UNIQUE KEY uq_thanh_toan_gd_ngan_hang (ma_giao_dich_ngan_hang),
     KEY ix_thanh_toan_doi_soat (trang_thai, cap_nhat_luc, ma_thanh_toan),
-    CONSTRAINT ck_thanh_toan_phuong_thuc CHECK ((phuong_thuc = 'MOCK' AND so_tien > 0) OR (phuong_thuc = 'INTERNAL' AND so_tien = 0)),
+    KEY ix_thanh_toan_tao_luc (tao_luc, ma_thanh_toan),
     CONSTRAINT ck_thanh_toan_tien_nhan CHECK (so_tien_nhan IS NULL OR so_tien_nhan >= 0),
     CONSTRAINT ck_thanh_toan_moc CHECK (ngay_thanh_toan IS NULL OR ngay_thanh_toan <= cap_nhat_luc),
     CONSTRAINT ck_thanh_toan_ket_qua CHECK (
@@ -264,7 +276,26 @@ CREATE TABLE THANH_TOAN (
         OR (trang_thai = 'REFUNDED' AND so_tien_nhan IS NOT NULL AND (ngay_thanh_toan IS NULL OR so_tien_nhan = so_tien))
     ),
     CONSTRAINT fk_thanh_toan_don FOREIGN KEY (ma_don)
-        REFERENCES DON_DAT_VE (ma_don) ON DELETE RESTRICT ON UPDATE RESTRICT
+        REFERENCES DON_DAT_VE (ma_don) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_thanh_toan_nguoi_xac_nhan FOREIGN KEY (nguoi_xac_nhan)
+        REFERENCES NGUOI_DUNG (ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_thanh_toan_phuong_thuc CHECK (
+        (phuong_thuc IN ('MOCK', 'BANK_QR', 'CASH') AND so_tien > 0)
+        OR (phuong_thuc = 'INTERNAL' AND so_tien = 0)
+    ),
+    CONSTRAINT ck_thanh_toan_thu_cong CHECK (
+        (phuong_thuc IN ('MOCK', 'INTERNAL') AND tao_luc IS NULL AND phien_cau_hinh IS NULL
+            AND bao_chuyen_khoan_luc IS NULL AND ma_giao_dich_ngan_hang IS NULL AND nguoi_xac_nhan IS NULL
+            AND doi_soat_luc IS NULL AND ghi_chu_doi_soat IS NULL AND ly_do_doi_soat IS NULL)
+        OR (phuong_thuc IN ('BANK_QR', 'CASH') AND tao_luc IS NOT NULL AND phien_cau_hinh IS NOT NULL
+            AND (phuong_thuc = 'BANK_QR' OR (bao_chuyen_khoan_luc IS NULL AND ma_giao_dich_ngan_hang IS NULL))
+            AND ((trang_thai IN ('PENDING', 'FAILED') AND nguoi_xac_nhan IS NULL AND doi_soat_luc IS NULL
+                    AND ghi_chu_doi_soat IS NULL AND ma_giao_dich_ngan_hang IS NULL AND ly_do_doi_soat IS NULL)
+                OR (trang_thai IN ('SUCCESS', 'REVIEW_REQUIRED', 'REFUNDED')
+                    AND nguoi_xac_nhan IS NOT NULL AND doi_soat_luc IS NOT NULL AND ghi_chu_doi_soat IS NOT NULL
+                    AND (phuong_thuc = 'CASH' OR ma_giao_dich_ngan_hang IS NOT NULL)
+                    AND (trang_thai <> 'REVIEW_REQUIRED' OR ly_do_doi_soat IS NOT NULL))))
+    )
 ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE VE_XEM_PHIM (

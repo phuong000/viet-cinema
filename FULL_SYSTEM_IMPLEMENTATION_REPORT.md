@@ -2,7 +2,7 @@
 
 ## Baseline và phạm vi
 
-Ngày thực hiện 01/12/2026. Sau `git fetch origin`, `origin/main` là `002c18f`, `origin/integration/team-v1` là `f9115c5`, `origin/HUY` là `460dd23`, `origin/QUY` là `40c52ee`, và `origin/PHUONG` là `c17e853`. Nhánh `feature/full-system-integration` được tạo từ `origin/main` trong worktree `E:\viet-cinema-final\storage\cache\full-system`. Branch `integration/viet-cinema-deployment` trong workspace chính có thay đổi chưa commit. Worktree mới lấy lại phần triển khai Cinema/Booking đang có để kiểm tra, sửa lỗi và hoàn thiện. Checkpoint cũ vẫn ở workspace ban đầu.
+Ngày thực hiện 01/12/2026. Sau `git fetch origin`, `origin/main` là `002c18f`, `origin/integration/team-v1` là `f9115c5`, `origin/HUY` là `460dd23`, `origin/QUY` là `40c52ee`, và `origin/PHUONG` là `c17e853`. Nhánh `feature/full-system-integration` được tạo từ `origin/main` trong worktree `<repo>\storage\cache\full-system`. Branch `integration/viet-cinema-deployment` trong workspace chính có thay đổi chưa commit. Worktree mới lấy lại phần triển khai Cinema/Booking đang có để kiểm tra, sửa lỗi và hoàn thiện. Checkpoint cũ vẫn ở workspace ban đầu.
 
 Mọi chức năng web đi qua `public/index.php`, Router, PDO factory, Authentication, Authorization và middleware CSRF hiện có. Bản RC bảo toàn 59 file của bàn giao trước và kế thừa kết quả kiểm thử nền.
 

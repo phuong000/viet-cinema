@@ -6,9 +6,9 @@
 
 | Hạng mục | Bằng chứng |
 | --- | --- |
-| Workspace | `E:\viet-cinema-integration`, nhánh `integration/team-v1`, HEAD `485b553e3f0e469956f3a515775095a719cbeab0`. Index ban đầu trống. |
+| Workspace | `<repo>`, nhánh `integration/team-v1`, HEAD `485b553e3f0e469956f3a515775095a719cbeab0`. Index ban đầu trống. |
 | Remote | `origin` fetch/push `https://github.com/phuong000/viet-cinema.git`. Ref remote `integration/team-v1` là `485b553`. Ref remote `main` là `bd063598beced5d2e9cb28c363a557a5e87d1bff`. Hai HEAD có tree baseline `fb62b04e72c7f1e8f06066dbe3141c63fcb689eb`. |
-| Xác minh worktree | `E:\viet-cinema` đang ở `PHUONG`, HEAD `83ad6a9`. `architecture-stabilization` và `unified-integration` dưới `E:\viet-cinema\storage\cache` là hai worktree detached tại `bd06359`. Chúng có index và working tree riêng. Trước lượt này nhánh tích hợp vẫn còn bốn import connector. |
+| Xác minh worktree | `<repo>` đang ở `PHUONG`, HEAD `83ad6a9`. `architecture-stabilization` và `unified-integration` dưới `<repo>\storage\cache` là hai worktree detached tại `bd06359`. Chúng có index và working tree riêng. Trước lượt này nhánh tích hợp vẫn còn bốn import connector. |
 | Chuyển có đối chiếu | Chép chọn lọc 17 file có liên quan từ Unified. 14 file PHP/runner khớp từng byte bản Unified đã dùng kiểm thử. Hai file đã nằm trong manifest cũ là `index.php` và `tests/Integration/http.php`. 37 file runtime/test Core còn lại khớp bản nghiệm thu trước. |
 | Biên legacy và PDO | Root, bốn controller, bốn model và các partial header/footer của UI cũ đi qua `legacy/deny-entry-point.php`. Guard trả 404 và dừng trước dispatch, tải config hoặc render. Bốn model `Booking`, `Category`, `Cinema` và `Movie` dùng `App\Core\Database::connection()` sau guard. PDO factory trong `app/Core/Database.php` và đường vào canonical `public/index.php` khớp baseline. |
 | Bỏ tracking | Đã chạy `git rm --cached -- config/database.php`. SHA-256 file local giữ nguyên, `git check-ignore` đạt và index có đúng một thao tác D. |

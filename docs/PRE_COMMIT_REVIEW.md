@@ -1,6 +1,6 @@
 # Final review & pre-commit audit — giai đoạn 2.3
 
-Ngày: 2026-11-26 (Asia/Saigon). Workspace: `E:\Projects\viet-cinema`.
+Ngày: 2026-11-26 (Asia/Saigon). Workspace: `<repo>`.
 Nhánh đã xác minh: **chore/mvc-foundation**. HEAD: `7ccc69a9f939ba10bf8ba868a1cc8cb30cb34a00`.
 
 ## 1. Quyết định nghiệm thu
@@ -57,7 +57,7 @@ Không có upload/auth/payment thật để nghiệm thu. Không tuyên bố an 
 
 ## 5. Regression chạy lại
 
-Runtime: `C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe` — PHP 8.1.10; Node có trong PATH. PHP không có trong PATH, dùng runtime tuyệt đối. Không cài thêm công cụ.
+Runtime: `<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe` — PHP 8.1.10; Node có trong PATH. PHP không có trong PATH, dùng runtime tuyệt đối. Không cài thêm công cụ.
 
 | Lệnh (php dùng runtime trên) | PASS | FAIL | Bằng chứng mới |
 | --- | ---: | ---: | --- |
@@ -124,7 +124,7 @@ git diff --check
 git ls-files --others --exclude-standard
 
 # Chạy lại tests nếu source/config thay đổi sau review.
-$phpRuntime = 'C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
+$phpRuntime = '<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
 & $phpRuntime tests/run.php
 & $phpRuntime tests/Integration/http.php
 & $phpRuntime tests/lint.php

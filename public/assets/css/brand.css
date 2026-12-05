@@ -1,0 +1,16 @@
+.premium-brand { flex: none; display: block; }
+.premium-brand img { display: block; width: 11rem; height: auto; }
+.site-footer .premium-brand img { width: 11rem; }
+.admin-sidebar-brand .brand { display: flex; align-items: center; min-width: 0; }
+.admin-sidebar-brand .admin-brand-full { width: min(100%, 12rem); height: auto; border-radius: .4rem; }
+.admin-sidebar-brand .admin-brand-compact { display: none; width: 2.4rem; height: 2.4rem; border-radius: .4rem; }
+.admin-collapsed .admin-sidebar-brand .admin-brand-full { display: none; }
+.admin-collapsed .admin-sidebar-brand .admin-brand-compact { display: block; }
+.cinema-ticket img.ticket-brand-logo { width: 9.5rem; height: auto; max-width: 100%; border-radius: .35rem; background: #080808; padding: 0; }
+@media (max-width: 600px) {
+    .premium-brand img { width: 8.4rem; }
+}
+@media (max-width: 980px) {
+    .admin-collapsed .admin-sidebar-brand .admin-brand-full { display: block; }
+    .admin-collapsed .admin-sidebar-brand .admin-brand-compact { display: none; }
+}

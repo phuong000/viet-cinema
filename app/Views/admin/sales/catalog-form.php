@@ -1,6 +1,7 @@
 <?php
 use App\Core\Csrf;
 use App\Core\View;
+use App\Helpers\ComboImage;
 
 $value = static fn (string $key): string => View::escape(is_scalar($values[$key] ?? null) ? (string) $values[$key] : '');
 ?>
@@ -12,7 +13,12 @@ $value = static fn (string $key): string => View::escape(is_scalar($values[$key]
         <label for="ten_combo">Tên combo</label><input id="ten_combo" name="ten_combo" maxlength="150" required value="<?= $value('ten_combo') ?>">
         <label for="mo_ta">Mô tả</label><textarea id="mo_ta" name="mo_ta" maxlength="1000"><?= $value('mo_ta') ?></textarea>
         <label for="gia">Giá (VND)</label><input id="gia" name="gia" type="number" required min="0" max="99999999999999" value="<?= $value('gia') ?>">
-        <label for="hinh_anh">URL ảnh HTTPS</label><input id="hinh_anh" name="hinh_anh" type="url" maxlength="2048" value="<?= $value('hinh_anh') ?>">
+        <label for="hinh_anh">Đường dẫn ảnh</label><input id="hinh_anh" name="hinh_anh" type="text" placeholder="https://…" maxlength="2048" value="<?= $value('hinh_anh') ?>">
+        <?php $image = ComboImage::forCombo($values); $fallback = ComboImage::fallback()['url']; ?>
+        <img class="admin-combo-preview" src="<?= View::escape($image['url']) ?>" alt="Ảnh xem trước combo"
+            width="200" height="150" decoding="async" referrerpolicy="no-referrer"
+            data-admin-combo-preview data-preview-fallback="<?= View::escape($fallback) ?>"
+            <?php if ($image['url'] !== $fallback) : ?>data-dt-fallback="<?= View::escape($fallback) ?>"<?php endif; ?>>
     <?php else : ?>
         <label for="ma_code">Mã giảm giá</label><input id="ma_code" name="ma_code" maxlength="40" required value="<?= $value('ma_code') ?>">
         <label for="loai_giam">Loại giảm</label>
@@ -25,5 +31,5 @@ $value = static fn (string $key): string => View::escape(is_scalar($values[$key]
         <label for="so_lan_toi_da">Số lượt tối đa</label><input id="so_lan_toi_da" name="so_lan_toi_da" type="number" min="1" required value="<?= $value('so_lan_toi_da') ?>">
     <?php endif; ?>
     <label class="admin-check"><input type="checkbox" name="hoat_dong" value="1" <?= $value('hoat_dong') === '1' ? 'checked' : '' ?>> Hoạt động</label>
-    <div class="actions"><button class="button">Lưu</button><a href="/admin/<?= View::escape($resource) ?>">Quay lại</a></div>
+    <div class="actions"><button class="button">Lưu</button><a class="button button-outline" href="<?= View::escape($back) ?>">Quay lại</a></div>
 </form>

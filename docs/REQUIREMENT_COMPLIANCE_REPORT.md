@@ -1,6 +1,6 @@
 # Đối chiếu yêu cầu PHP MVC của Viet Cinema
 
-**Kết quả nghiệm thu phạm vi này: 20/20 tiêu chí triển khai đạt theo ma trận.** Triển khai trên `E:\viet-cinema-integration`, nhánh `integration/team-v1` ở `485b553`. Cây nguồn trước triển khai trùng commit merge PR #5 `bd06359`. Bảng dưới quy đổi Product thành Movie, Category thành thể loại và Product Image thành poster. Repo không có bản đề bài đánh số sẵn. Mã R-01 đến R-20 là cách nhóm các đầu việc do người dùng cung cấp thành tiêu chí kiểm thử.
+**Kết quả nghiệm thu phạm vi này: 20/20 tiêu chí triển khai đạt theo ma trận.** Triển khai trên `<repo>`, nhánh `integration/team-v1` ở `485b553`. Cây nguồn trước triển khai trùng commit merge PR #5 `bd06359`. Bảng dưới quy đổi Product thành Movie, Category thành thể loại và Product Image thành poster. Repo không có bản đề bài đánh số sẵn. Mã R-01 đến R-20 là cách nhóm các đầu việc do người dùng cung cấp thành tiêu chí kiểm thử.
 
 ## Đối chiếu 20 yêu cầu
 

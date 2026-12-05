@@ -1,111 +1,49 @@
-# Thiết lập trên Windows với Laragon hoặc XAMPP
+# Cài đặt Viet Cinema v1.0.0 trên Windows
 
-## 1. Chuẩn bị
+## 1. Chuẩn bị Laragon
 
-Cài Git, PHP >= 8.1, MySQL 8.0 và Composer. Bật PDO, `pdo_mysql`, session, `iconv`, `SimpleXML` và
-`curl` để chạy HTTP tests. Kiểm tra `php --version`, `php -m`. Nếu chưa có PATH, dùng
-`C:\xampp\php\php.exe` hoặc đường dẫn Laragon đang có tại máy này:
+Cài Git, PHP CLI 8.1 trở lên, Composer 2 và MySQL Community Server/client 8.0.30. Mở Laragon Terminal hoặc thêm PHP và Composer vào PATH. Dùng `php -v`, `php --ri pdo_mysql`, `php -m` và `composer --version` để kiểm tra. Bật PDO MySQL, session, `iconv` và `SimpleXML`. HTTP tests cần `curl` và `proc_open`. Browser tests cần Node.js, Playwright và Chrome. Truyền `-Php` nếu PHP CLI của Laragon chưa có trên PATH.
 
-```powershell
-$phpRuntime = 'C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
-& $phpRuntime --version
-```
+## 2. Cài và mở Rich Catalog
 
-Chạy `composer install` để cài bộ tạo mã QR. Cài Node.js nếu chạy bộ kiểm thử trình duyệt.
-`composer test` tương đương `php tests/run.php`.
-
-## 2. Clone mới (bỏ qua nếu đang dùng workspace hiện tại)
+Chạy các lệnh clone và `composer install` trong [README](../README.md), sau đó dùng PowerShell tại thư mục clone.
 
 ```powershell
-git clone https://github.com/phuong000/viet-cinema.git
-cd viet-cinema
-git status
-git branch -a
-# Chọn nhánh tích hợp sau khi nhánh có trên remote hoặc mở worktree đang triển khai.
-code .
-Copy-Item .env.example .env
+composer check-platform-reqs
+$vcLaragon = 'C:\laragon' # Đổi theo nơi cài Laragon.
+$vcMySql = Join-Path $vcLaragon 'bin/mysql/mysql-8.0.30-winx64/bin'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup.ps1 -Profile Rich -Action Check
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup.ps1 -Profile Rich -Action Install -MySqlBin $vcMySql -MySqlPort 33630 -WebPort 8004
 ```
 
-Đặt VS Code encoding UTF-8 và line endings LF. Xem [README](../README.md) để chọn nhánh và
-cấu hình MySQL cùng seed trước khi khởi động.
+`Install` cấp mật khẩu MySQL ngẫu nhiên nếu chưa đặt `VC_DEV_DB_PASSWORD` và hỏi mật khẩu tài khoản demo qua prompt bảo mật. Chọn mật khẩu riêng, dài 12–72 byte. Bộ cài tạo schema `viet_cinema_rich_demo` cùng fixture hư cấu, rồi truyền cấu hình vào PHP preview. Mở <http://127.0.0.1:8004>. Admin mẫu là `rich-admin@example.test`, khách mẫu là `rich-guest-001@example.test`. Giữ terminal đến khi dùng xong, rồi nhấn Enter.
 
-## 3. PHP Development Server
+`-WebPort` là quy trình khởi động đi kèm `setup.ps1`. Rich mở thanh toán mock trên instance demo loopback. Chọn hai cổng riêng còn trống, tránh cổng MySQL 3306.
+
+## 3. Chạy lại và giữ dữ liệu
+
+`Check` xác minh tệp phân phối. Mỗi lần `Install` dựng một instance với data directory mới và in vị trí khi dừng. Các data directory trước vẫn nằm trên đĩa. Seeder Rich được gọi hai lần trên cùng schema trước khi preview chạy. Lần thứ hai trả `already_installed` và giữ nguyên số dòng của 15 bảng. Seeder từ chối schema có dữ liệu dở dang hoặc thuộc bộ dữ liệu khác. Giữ một phiên demo đang chạy nếu cần tiếp tục các đơn trong phiên đó.
+
+Với MySQL chạy lâu dài, dùng tài khoản riêng và đặt DSN trong `.env`. Khởi tạo bằng `database/schema.sql` trên schema mới trống, sau đó dùng quy trình khởi động bên dưới cho các lần sau. Dùng migration có kiểm soát cho database đã có dữ liệu. [Schema và manifest](../database/README.md)
+
+## 4. Khởi động riêng hoặc dùng Apache Laragon
+
+Sau khi MySQL đã chạy và `.env` trỏ đúng đích, chạy từ thư mục clone.
 
 ```powershell
 php -S 127.0.0.1:8000 -t public public/index.php
-# Hoặc:
-& $phpRuntime -S 127.0.0.1:8000 -t public public/index.php
 ```
 
-Chạy tại repository root. Mở `http://127.0.0.1:8000`, thử `/movies`, `/login`, `/admin/demo`.
-Ctrl+C dừng server. Chỉ bind localhost cho phát triển. Không dùng built-in server cho production.
-Application phục vụ CSS/JS/image allowlist trong assets; không dùng `return false` để vô tình chạy PHP upload.
+Kiểm tra `/health`, `/`, `/movies` và `/login`. Dừng bằng Ctrl+C. Với Apache Laragon, đặt VirtualHost `DocumentRoot` và `<Directory>` tới thư mục `public/` của bản clone. Bật `mod_rewrite` và `AllowOverride All`, đặt `Options -Indexes` và `Require all granted` trên thư mục public. Khai báo hostname local trong hosts nếu dùng VirtualHost theo tên. Kiểm lại route, CSS và trang Admin sau khi khởi động Apache. Repo root, `.env`, `storage/` và `vendor/` nằm ngoài document root.
 
-## 4. Apache Laragon hoặc XAMPP
+## 5. Cấu hình và kiểm tra
 
-Thêm VirtualHost vào cấu hình Apache rồi đổi đường dẫn ví dụ cho khớp thư mục clone.
-
-```apache
-<VirtualHost *:80>
-    ServerName viet-cinema.local
-    DocumentRoot "C:/laragon/www/viet-cinema/public"
-    <Directory "C:/laragon/www/viet-cinema">
-        Require all denied
-    </Directory>
-    <Directory "C:/laragon/www/viet-cinema/public">
-        AllowOverride All
-        Options -Indexes
-        Require all granted
-    </Directory>
-</VirtualHost>
-```
-
-Bật mod_rewrite; khai báo hosts `127.0.0.1 viet-cinema.local` nếu muốn dùng hostname này.
-Khởi động lại Apache và mở `http://viet-cinema.local`. Việc chỉnh config/hosts cần quyền quản trị
-và do thành viên thực hiện. Nếu đặt dự án trong htdocs, vẫn phải cấu hình document root public;
-không truy cập trực tiếp toàn repo qua `http://localhost/viet-cinema`.
-Root `.htaccess` deny là lớp dự phòng; không thay thế document root đúng.
-PHP có thể dùng handler khác nhau giữa XAMPP và Laragon. Sau khi cấu hình VirtualHost, kiểm trang chủ,
-tài nguyên CSS, quyền ADMIN và việc chặn đường dẫn riêng tư. [Kiểm thử Apache](../FINAL_E2E_TEST_REPORT.md)
-
-## 5. Environment và database
-
-`.env` là local và được Git ignore. MySQL dùng `database/schema.sql` hoặc migrations 001–008 trong manifest.
-Launcher `-Dev` tạo instance biệt lập và nạp seed có phim, suất, combo, mã giảm giá và tài khoản demo.
-Thanh toán mô phỏng dùng `APP_ENV=local` hoặc `test`. Đặt `SESSION_SECURE=false` cho HTTP loopback
-và `true` khi truy cập qua HTTPS. [Các bước cấu hình, seed và kiểm tra PDO](DATABASE_SETUP_GUIDE.md)
-
-Ứng dụng tự tạo `storage/cache/sessions`; cấp quyền ghi cho user chạy PHP vào storage/cache và storage/logs.
-Đừng đổi quyền toàn bộ repo thành public writable. Nếu session lỗi, kiểm tra ACL của storage thay vì
-vô hiệu hóa session security. Session file hết hạn do PHP GC; định kỳ dọn cache/log theo quy trình vận hành.
-
-## 6. Kiểm tra trước PR
+Biến của tiến trình ưu tiên hơn `.env`. `SESSION_SECURE=false` dành cho HTTP loopback và `true` dành cho HTTPS. Cấp quyền ghi vào thư mục runtime cần dùng trong `storage/`. Giới hạn quyền đọc cấu hình, session và log theo tài khoản chạy PHP. Dùng `VC_PAYMENT_MODE=disabled` khi chưa cấu hình thanh toán. [Quy trình thanh toán](PAYMENT_GUIDE.md)
 
 ```powershell
-php tests/run.php
-php tests/Integration/http.php
-php tests/Integration/git-audit.php --portable
-php tests/lint.php
-Get-ChildItem app,config,public,routes,tests -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
-php -l bootstrap.php
-git diff --check
-git status --short
-git check-ignore .env config/database.php storage/logs/application.log
-git ls-files
+composer test
+composer lint
+composer test:http
 ```
 
-HTTP tests cần curl và proc_open, tự khởi động/dừng server port trống. Không đặt fixture router làm
-server router cho website dùng thật. Không đưa logs/session vào Git. Nếu port 8000 bận, chọn port khác;
-đừng dừng process không thuộc phiên làm việc của bạn.
-
-Git audit không có `--portable` giữ nguyên guard nghiệm thu giai đoạn 2 (nhánh foundation/SHA baseline).
-Clone mới hoặc CI dùng `--portable`: vẫn kiểm ignore, secrets, whitespace và xác nhận refs không bị đổi
-trong lúc audit, không yêu cầu có đủ các remote-tracking refs lịch sử.
-
-### Quyền thư mục trên Windows
-
-Chặn HTTP không đồng nghĩa file chỉ một tài khoản local được đọc. Trên Windows, `mkdir(0700)` của PHP
-không thay thế NTFS ACL. Kiểm `Get-Acl storage/cache/sessions` và config/log trước dùng máy nhiều tài khoản.
-Runtime chỉ cần đọc source và ghi các thư mục storage cần thiết; giới hạn đọc session/log/config theo identity
-đã chọn. Không tự áp dụng lệnh ACL chung cho mọi máy hoặc đổi quyền toàn repo. Workspace hiện tại còn ACL
-kế thừa rộng; xem FOUNDATION_ACCEPTANCE_REPORT.md trước dùng chung hoặc triển khai.
+[Database tests và UpgradeCheck](DATABASE_SETUP_GUIDE.md) · [Kết quả kiểm thử v1.0.0](FINAL_RELEASE_REPORT.md)

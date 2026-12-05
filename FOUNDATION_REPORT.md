@@ -5,7 +5,7 @@ không phải toàn bộ website Viet Cinema. Phần báo cáo giai đoạn 1 đ
 
 ## 1. Git thực tế
 
-- Workspace `E:\Projects\viet-cinema`; nhánh **`chore/mvc-foundation`**.
+- Workspace `<repo>`; nhánh **`chore/mvc-foundation`**.
 - Origin fetch/push `https://github.com/phuong000/viet-cinema.git`.
 - HEAD vẫn `7ccc69a9f939ba10bf8ba868a1cc8cb30cb34a00` (`Initial commit`).
 - Đầu giai đoạn 2: README tracked không đổi, các file giai đoạn 1 còn untracked.
@@ -87,7 +87,7 @@ và `.gitattributes` giữ LF. Không loại bỏ thành phần giai đoạn 1 �
 
 ## 5. Kết quả kiểm thử cuối cùng
 
-Runtime: PHP **8.1.10** tại `C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe`;
+Runtime: PHP **8.1.10** tại `<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe`;
 Node **v24.21.0**. Không cần Composer để khởi chạy.
 
 | Nhóm kiểm tra | PASS | FAIL | BLOCKED | NOT RUN | Bằng chứng |
@@ -177,7 +177,7 @@ node --check public/assets/js/app.js
 ```
 
 Nếu chưa có PHP trong PATH, thay `php` bằng
-`& 'C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'`.
+`& '<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'`.
 Mở `http://127.0.0.1:8000`. Không yêu cầu `.env` hoặc MySQL để xem placeholder.
 
 ## 11. Diff summary và giới hạn
@@ -219,7 +219,7 @@ Ngày: 2026-11-26.
 
 ## Git đã xác minh trước triển khai
 
-- Workspace: `E:\Projects\viet-cinema`.
+- Workspace: `<repo>`.
 - Nhánh hiện tại: `chore/mvc-foundation`; working tree sạch trước khi thực hiện.
 - Origin fetch/push: `https://github.com/phuong000/viet-cinema.git`.
 - HEAD ban đầu: `7ccc69a` (`Initial commit`); repository chỉ có `README.md`.
@@ -237,7 +237,7 @@ README gốc được giữ nguyên.
 
 ## Kiểm thử thực tế
 
-Runtime: `C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe`.
+Runtime: `<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe`.
 PHP và Composer không nằm trong PATH; Composer chưa được chạy.
 
 - `php tests/run.php`: **11/11 PASS** (home, HTML, JSON, 404, 405/Allow, HEAD,

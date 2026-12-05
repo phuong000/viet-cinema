@@ -49,6 +49,19 @@ switch ($mode) {
     case 'invalid-combo-image':
         query($db, 'UPDATE COMBO SET hinh_anh = ? WHERE ma_combo = 2', ['http://legacy-images.example.test/combo.webp']);
         break;
+    case 'obsidian-today':
+        $start = gmdate('Y-m-d', time() + 7 * 3600) . ' 00:00:00';
+        $period = "t.trang_thai = 'SUCCESS' AND t.ngay_thanh_toan >= CAST(? AS DATETIME) - INTERVAL 7 HOUR
+            AND t.ngay_thanh_toan < CAST(? AS DATETIME) + INTERVAL 17 HOUR";
+        $amount = value($db, "SELECT COALESCE(SUM(t.so_tien_nhan), 0) FROM THANH_TOAN t WHERE $period", [$start, $start]);
+        $combo = value($db, "SELECT COALESCE(SUM(c.gia * c.so_luong), 0)
+            FROM THANH_TOAN t JOIN CHI_TIET_COMBO c USING (ma_don) WHERE $period", [$start, $start]);
+        echo json_encode([(int) $amount, (int) $combo], JSON_THROW_ON_ERROR);
+        break;
+    case 'customer-end-film':
+        check(UnsignedId::valid($key), 'Expected isolated movie ID.');
+        query($db, 'UPDATE PHIM SET ngay_ket_thuc = DATE(UTC_TIMESTAMP() + INTERVAL 7 HOUR) - INTERVAL 1 DAY WHERE ma_phim = CAST(? AS UNSIGNED)', [$key]);
+        break;
     case 'past':
         check(UnsignedId::valid($key), 'Expected isolated showtime ID.');
         query($db, "UPDATE SUAT_CHIEU SET gio_bat_dau = UTC_TIMESTAMP(6) - INTERVAL 2 HOUR,

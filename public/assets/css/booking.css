@@ -141,3 +141,38 @@
     .combo-row { grid-template-columns: auto minmax(0, 1fr); }
     .combo-actions { grid-column: 1 / -1; justify-items: start; }
 }
+.payment-methods {
+    display: grid;
+    gap: .65rem;
+    margin: 0;
+    padding: .85rem;
+    border: 1px solid rgba(255, 255, 255, .19);
+    border-radius: .75rem;
+}
+
+.payment-methods label {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.bank-qr-preview {
+    display: block;
+    width: min(224px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    padding: .65rem;
+    border-radius: .85rem;
+    background: #fff;
+}
+
+.payment-credentials dd {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.payment-custom-instructions {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}

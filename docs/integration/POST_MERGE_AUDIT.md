@@ -6,7 +6,7 @@
 
 | Bằng chứng Git | Kết quả |
 | --- | --- |
-| Workspace yêu cầu | `E:\viet-cinema-integration`. Nhánh `integration/team-v1`, HEAD `485b553e3f0e469956f3a515775095a719cbeab0`, upstream `origin/integration/team-v1`, worktree và index ban đầu sạch. |
+| Workspace yêu cầu | `<repo>`. Nhánh `integration/team-v1`, HEAD `485b553e3f0e469956f3a515775095a719cbeab0`, upstream `origin/integration/team-v1`, worktree và index ban đầu sạch. |
 | Baseline | `bd063598beced5d2e9cb28c363a557a5e87d1bff`, merge PR #5 trên `main` với parent thứ hai là `485b553`. Đã xác minh live `refs/heads/main` trên `origin`. |
 | Đối chiếu cây | HEAD workspace và commit merge đều có tree `fb62b04e72c7f1e8f06066dbe3141c63fcb689eb`. Đọc và chạy test từ clone tạm của `main`. |
 | Remote | `origin` fetch và push dùng `https://github.com/phuong000/viet-cinema.git`. |

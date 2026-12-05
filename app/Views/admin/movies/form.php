@@ -22,7 +22,7 @@ $selected = is_array($values['categories'] ?? null) ? $values['categories'] : []
             <input id="movie-age" name="gioi_han_tuoi" type="number" min="0" max="255" value="<?= View::escape($value('gioi_han_tuoi')) ?>">
         </div>
         <div>
-            <label for="movie-release">Ngày khởi chiếu</label>
+            <label for="movie-release">Ngày công chiếu</label>
             <input id="movie-release" name="ngay_khoi_chieu" type="date" value="<?= View::escape($value('ngay_khoi_chieu')) ?>">
         </div>
         <div>
@@ -36,7 +36,7 @@ $selected = is_array($values['categories'] ?? null) ? $values['categories'] : []
     <textarea id="movie-cast" name="dien_vien" rows="2" maxlength="4000"><?= View::escape($value('dien_vien')) ?></textarea>
     <label for="movie-description">Nội dung</label>
     <textarea id="movie-description" name="mo_ta" rows="5" maxlength="5000"><?= View::escape($value('mo_ta')) ?></textarea>
-    <label for="movie-status">Trạng thái</label>
+    <label for="movie-status">Trạng thái công bố</label>
     <select id="movie-status" name="trang_thai">
         <?php foreach (CatalogEditor::STATUSES as $status => $label) : ?>
             <option value="<?= View::escape($status) ?>"<?= $status === $value('trang_thai') ? ' selected' : '' ?>><?= View::escape($label) ?></option>
@@ -58,6 +58,6 @@ $selected = is_array($values['categories'] ?? null) ? $values['categories'] : []
     <p id="movie-poster-note" class="muted">JPEG, PNG hoặc WebP, tối đa 4 MiB. Để trống để giữ poster hiện tại.</p>
     <div class="actions">
         <button class="button" type="submit">Lưu phim</button>
-        <a class="button button-outline" href="/admin/movies">Quay lại</a>
+        <a class="button button-outline" href="<?= View::escape($back) ?>">Quay lại</a>
     </div>
 </form>

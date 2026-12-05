@@ -16,13 +16,6 @@ final class CategoryController extends AdminController
     ) {
     }
 
-    public function index(): Response
-    {
-        return $this->admin('admin/categories/index', [
-            'title' => 'Quản lý thể loại', 'categories' => $this->categories->all(),
-        ]);
-    }
-
     public function create(Request $request): Response
     {
         if ($request->method === 'POST') {
@@ -85,6 +78,7 @@ final class CategoryController extends AdminController
         return $this->admin('admin/categories/form', [
             'title' => $id === null ? 'Thêm thể loại' : 'Sửa thể loại',
             'action' => $id === null ? '/admin/categories' : '/admin/categories/' . $id . '/edit',
+            'back' => '/admin/categories',
             'name' => $name, 'problem' => $problem,
         ], $problem === null ? 200 : 422);
     }

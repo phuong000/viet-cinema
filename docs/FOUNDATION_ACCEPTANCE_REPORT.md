@@ -1,6 +1,6 @@
 # Foundation acceptance — giai đoạn 2.4
 
-Ngày: **2026-11-26**, Asia/Saigon. Workspace: `E:\Projects\viet-cinema`.
+Ngày: **2026-11-26**, Asia/Saigon. Workspace: `<repo>`.
 Nhánh: **chore/mvc-foundation**; HEAD: `7ccc69a9f939ba10bf8ba868a1cc8cb30cb34a00`.
 Origin fetch/push: `https://github.com/phuong000/viet-cinema.git`.
 
@@ -16,14 +16,14 @@ Không phát hiện lỗi Critical/High; không có lỗi giao diện hoặc ứ
 
 | Công cụ | Khảo sát và sử dụng |
 | --- | --- |
-| PHP | 8.1.10 ZTS VS16 x64, `C:/laragon/bin/php/php-8.1.10-Win32-vs16-x64/php.exe`; không có trong PATH. Chỉ thấy phiên bản này trong Laragon. |
-| Apache | 2.4.54 Win64 VS16, `C:/laragon/bin/apache/httpd-2.4.54-win64-VS16/bin/httpd.exe`; dùng mod_php tương thích DLL PHP hiện có. |
-| XAMPP | Không thấy C:/xampp hoặc E:/xampp. Laragon hiện có đủ Apache/PHP để kiểm thử. Không bật panel hoặc dịch vụ Laragon. |
-| Chrome | 158.0.8127.88, `C:/Program Files/Google/Chrome/Application/chrome.exe`; chạy headless thật. |
+| PHP | 8.1.10 ZTS VS16 x64, `<thư-mục-runtime>/bin/php/php-8.1.10-Win32-vs16-x64/php.exe`; không có trong PATH. Chỉ thấy phiên bản này trong Laragon. |
+| Apache | 2.4.54 Win64 VS16, `<thư-mục-runtime>/bin/apache/httpd-2.4.54-win64-VS16/bin/httpd.exe`; dùng mod_php tương thích DLL PHP hiện có. |
+| XAMPP | Không thấy <thư-mục-runtime> hoặc <thư-mục-runtime>. Laragon hiện có đủ Apache/PHP để kiểm thử. Không bật panel hoặc dịch vụ Laragon. |
+| Chrome | 158.0.8127.88, `<ProgramFiles>/Google/Chrome/Application/chrome.exe`; chạy headless thật. |
 | Edge | 158.0.4370.33, `C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`; tìm thấy nhưng không chạy suite lần hai trên Edge. |
 | Node/npm | Node v24.21.0, npm 11.19.0; có trong PATH. |
-| Playwright | 1.65.1 đã có ở `E:/Projects/ehs-card-desk/apps/web/node_modules/playwright`; chỉ nạp thư viện, không chạy app/script hoặc sửa workspace đó. Không npm install/npx download. |
-| Composer | Có composer.phar tại C:/laragon/bin/composer; validate offline thành công, cảnh báo chưa khai báo license. Không install/update/autoload dump. |
+| Playwright | 1.65.1 đã có ở `<workspace-Playwright>/apps/web/node_modules/playwright`; chỉ nạp thư viện, không chạy app/script hoặc sửa workspace đó. Không npm install/npx download. |
+| Composer | Có composer.phar tại <thư-mục-runtime>/bin/composer; validate offline thành công, cảnh báo chưa khai báo license. Không install/update/autoload dump. |
 | PHPCS | Không chạy; chưa có công cụ đã xác định để sử dụng. |
 
 Đã đọc FOUNDATION_REPORT.md, PRE_COMMIT_REVIEW.md, source và tests hiện hành. Kiểm lại cấu trúc/namespace/MVC/module boundaries; không xây dựng lại MVC hoặc bổ sung nghiệp vụ.
@@ -152,7 +152,7 @@ git status --short
 git branch --show-current
 git diff --check
 git ls-files --others --exclude-standard
-$phpRuntime = 'C:/laragon/bin/php/php-8.1.10-Win32-vs16-x64/php.exe'
+$phpRuntime = '<thư-mục-runtime>/bin/php/php-8.1.10-Win32-vs16-x64/php.exe'
 & $phpRuntime tests/run.php
 & $phpRuntime tests/Integration/http.php
 & $phpRuntime tests/lint.php

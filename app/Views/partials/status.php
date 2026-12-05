@@ -12,6 +12,7 @@ $labels = [
     'DRAFT' => ['Bản nháp', 'warning'], 'PUBLISHED' => ['Đã công bố', 'good'],
     'ARCHIVED' => ['Đã lưu trữ', 'warning'], 'ACTIVE' => ['Hoạt động', 'good'],
     'INACTIVE' => ['Ngừng hoạt động', 'danger'], 'MAINTENANCE' => ['Bảo trì', 'warning'],
+    'LOCKED' => ['Đã khóa', 'danger'],
     'SOLD' => ['Đã bán', 'good'], 'RELEASED' => ['Đã giải phóng', 'warning'],
 ];
 [$label, $intent] = $labels[$status] ?? [$status, 'neutral'];

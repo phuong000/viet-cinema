@@ -50,7 +50,7 @@ module.exports = async function roomRelease({
     assert.equal(denied.headers().location, seatPath);
     assert.equal((await guestContext.request.get(base + seatPath)).status(), 404);
     await visit(rival, '/showtimes?movie=' + showInput.ma_phim);
-    assert.equal(await rival.locator('a[href="' + seatPath + '"]').count(), 0);
+    assert.equal(await rival.locator('a[href^="' + seatPath + '"]').count(), 0);
     await visit(admin, '/admin/showtimes/new');
     assert(await admin.locator('#showtime-room option[value="' + room + '"]').isDisabled());
     await post(adminContext, '/admin/showtimes/new', { ...showInput, trang_thai: 'DRAFT' }, '/admin/showtimes/new', 409);
@@ -99,7 +99,7 @@ module.exports = async function roomRelease({
         han_su_dung: showInput.gio_bat_dau, so_lan_toi_da: '1', hoat_dong: '1' };
     await post(adminContext, '/admin/discounts/new', promoForm);
     await visit(admin, '/admin/discounts?q=' + promo);
-    const promoId = (await admin.locator('main .admin-record a[href$="/edit"]').getAttribute('href')).split('/')[3];
+    const promoId = (await admin.locator('main .admin-record').getByText('Chỉnh sửa').getAttribute('href')).split('/')[3];
     const otherShow = '11';
     const otherMap = await (await guestContext.request.get(base + '/showtimes/' + otherShow + '/seats')).text();
     const otherSeat = otherMap.match(/value="([0-9]+)"\s+aria-label="[^"]* · Ghế trống"/)[1];

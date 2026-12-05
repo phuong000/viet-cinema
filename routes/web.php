@@ -6,7 +6,10 @@ use App\Core\Response;
 use App\Core\Router;
 
 /** @var Router $router */
-$router->add('GET', '/', [new HomeController(), 'index']);
+$home = new HomeController();
+$router->add('GET', '/', [$home, 'index']);
+$router->add('GET', '/offers', [$home, 'offers']);
+$router->add('GET', '/booking-guide', [$home, 'guide']);
 $router->add('GET', '/health', static fn (): Response => Response::json(['status' => 'ok']));
 
 foreach (['auth', 'movies', 'booking', 'admin'] as $module) {

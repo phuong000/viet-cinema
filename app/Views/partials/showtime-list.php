@@ -36,6 +36,7 @@ foreach ($showtimes as $showtime) {
                                 · <?= (int) $showtime['thoi_luong'] ?> phút</p>
                         </div>
                         <div class="showtime-action">
+                            <?= View::render('partials/status', ['status' => $showtime['trang_thai']]) ?>
                             <strong><?= number_format((int) $showtime['gia_ve'], 0, ',', '.') ?> ₫</strong>
                             <a class="button" href="/showtimes/<?= View::escape((string) $showtime['ma_suat']) ?>/seats">Chọn ghế</a>
                         </div>

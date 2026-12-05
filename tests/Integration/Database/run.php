@@ -30,7 +30,7 @@ function connection(string $schema = '', string $user = 'vc_runner', ?string $pa
         'Missing isolated port. Run run.ps1.');
     $dsn = 'mysql:host=127.0.0.1;port=' . $port . ';charset=utf8mb4';
     if ($schema !== '') {
-        check(in_array($schema, ['viet_cinema_test', 'viet_cinema_schema_test'], true), 'Unknown test database.');
+        check(in_array($schema, ['viet_cinema_test', 'viet_cinema_schema_test', 'viet_cinema_premium_demo', 'viet_cinema_rich_demo', 'viet_cinema_restore_check'], true), 'Unknown test database.');
         $dsn .= ';dbname=' . $schema;
     }
     putenv('DB_DSN=' . $dsn);
@@ -94,7 +94,7 @@ function loadManifest(): array
 {
     $directory = dirname(__DIR__, 3) . '/database/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true, 512, JSON_THROW_ON_ERROR);
-    check(array_column($manifest['migrations'], 'id') === ['001', '002', '003', '004', '005', '006', '007', '008'], 'Migration sequence.');
+    check(array_column($manifest['migrations'], 'id') === ['001', '002', '003', '004', '005', '006', '007', '008', '009'], 'Migration sequence.');
     $entries = [$manifest['schema'], ...$manifest['migrations']];
     foreach ($entries as $entry) {
         $path = $directory . $entry['path'];
@@ -171,7 +171,7 @@ function readMetadata(PDO $db, array $tables): array
 
 function verifyMetadata(array $metadata, array $manifest): void
 {
-    $expected = ['PRIMARY KEY' => 15, 'FOREIGN KEY' => 19, 'UNIQUE' => 13, 'CHECK' => 36];
+    $expected = ['PRIMARY KEY' => 15, 'FOREIGN KEY' => 20, 'UNIQUE' => 15, 'CHECK' => 37];
     $counts = array_count_values(array_column($metadata['constraints'], 'CONSTRAINT_TYPE'));
     ksort($counts);
     ksort($expected);
@@ -181,9 +181,9 @@ function verifyMetadata(array $metadata, array $manifest): void
     $generated = array_values(array_map(static fn (array $row): string => $row['COLUMN_NAME'],
         array_filter($metadata['columns'], static fn (array $row): bool => $row['EXTRA'] === 'STORED GENERATED')));
     $autoIncrement = array_filter($metadata['columns'], static fn (array $row): bool => $row['EXTRA'] === 'auto_increment');
-    check(count($metadata['tables']) === 15 && count($metadata['columns']) === 104
-        && count($ordinaryIndexes) === 15 && count($autoIncrement) === 11
-        && $generated === ['khoa_ghe', 'khoa_dang_xu_ly', 'khoa_thanh_cong'],
+    check(count($metadata['tables']) === 15 && count($metadata['columns']) === 113
+        && count($ordinaryIndexes) === 17 && count($autoIncrement) === 11
+        && $generated === ['khoa_ghe', 'khoa_dang_xu_ly', 'khoa_thanh_cong', 'khoa_thu_cong'],
         'Unexpected table/column/index/auto-increment/generated totals.');
     foreach ($metadata['tables'] as $row) {
         check($row['ENGINE'] === $manifest['engine'] && $row['TABLE_COLLATION'] === $manifest['collation'],
@@ -197,8 +197,8 @@ function verifyMetadata(array $metadata, array $manifest): void
         check($row['DELETE_RULE'] === $delete && $row['UPDATE_RULE'] === 'RESTRICT',
             'Unexpected FK actions: ' . $row['CONSTRAINT_NAME']);
     }
-    echo "PASS [metadata] 15 tables, 104 columns, 15 PK, 19 FK, 13 UK, 36 CHECK, 15 ordinary indexes,"
-        . " 11 AUTO_INCREMENT, 3 STORED GENERATED, InnoDB utf8mb4_0900_ai_ci\n";
+    echo "PASS [metadata] 15 tables, 113 columns, 15 PK, 20 FK, 15 UK, 37 CHECK, 17 ordinary indexes,"
+        . " 11 AUTO_INCREMENT, 4 STORED GENERATED, InnoDB utf8mb4_0900_ai_ci\n";
 }
 
 function provision(PDO $root, bool $upgrade = false): void
@@ -226,6 +226,10 @@ function provision(PDO $root, bool $upgrade = false): void
         }
         if ($upgrade && $migration['id'] === '008') {
             verifyBookingContactUpgrade($migrated, $migration, $applied);
+            continue;
+        }
+        if ($upgrade && $migration['id'] === '009') {
+            verifyManualPaymentUpgrade($migrated, $migration, $applied);
             continue;
         }
         applyDdl($migrated, $migration, $applied);
@@ -266,12 +270,74 @@ function main(string $mode): void
         $root->exec('SHUTDOWN');
         return;
     }
-    check(in_array($mode, ['schema', 'test', 'dev', 'upgrade'], true), 'Run through run.ps1.');
+    if ($mode === 'catalog-rehearsal') {
+        main('rich');
+        require dirname(__DIR__, 3) . '/database/integration/rehearse.php';
+        \VietCinema\Integration\rehearse($root);
+        return;
+    }
+    if ($mode === 'payment-rehearsal') {
+        require dirname(__DIR__, 3) . '/database/integration/payment-009.php';
+        \VietCinema\PaymentRelease\rehearse($root);
+        return;
+    }
+    if ($mode === 'rich') {
+        $schema = 'viet_cinema_rich_demo';
+        $manifest = loadManifest();
+        $tables = array_values(array_unique(array_merge(...array_column($manifest['migrations'], 'tables'))));
+        check((int) value($root, 'SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [$schema]) === 0,
+            'The launcher requires a fresh isolated MySQL instance.');
+        $root->exec("CREATE DATABASE $schema CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
+        $db = connection($schema);
+        applyDdl($db, $manifest['schema'], $tables);
+        require dirname(__DIR__, 3) . '/bootstrap.php';
+        require dirname(__DIR__, 3) . '/database/seeds/rich-catalog.php';
+        $appPassword = getenv('VC_DEV_DB_PASSWORD');
+        $demoPassword = getenv('VC_DEMO_PASSWORD');
+        check(is_string($appPassword) && preg_match('/\A[A-Za-z0-9_-]{16,64}\z/D', $appPassword) === 1
+            && is_string($demoPassword), 'Missing isolated database or customer credentials.');
+        $started = hrtime(true);
+        $stats = \VietCinema\RichCatalog\seed($db, $demoPassword, (int) getenv('VC_TEST_PORT'));
+        $stats['seed_ms'] = (int) ((hrtime(true) - $started) / 1_000_000);
+        $second = \VietCinema\RichCatalog\seed($db, $demoPassword, (int) getenv('VC_TEST_PORT'));
+        check($second['result'] === 'already_installed' && $second['counts'] === $stats['counts'], 'Rich Catalog re-run changed record counts.');
+        $stats['rerun'] = $second['result'];
+        $root->exec("CREATE USER 'vc_app'@'127.0.0.1' IDENTIFIED BY " . $root->quote($appPassword));
+        $root->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON $schema.* TO 'vc_app'@'127.0.0.1'");
+        echo 'PASS [rich-catalog] ' . json_encode($stats, JSON_THROW_ON_ERROR) . "\n";
+        echo "Local dev is ready: $schema\n";
+        return;
+    }
+    if ($mode === 'premium') {
+        $schema = 'viet_cinema_premium_demo';
+        $manifest = loadManifest();
+        $tables = array_values(array_unique(array_merge(...array_column($manifest['migrations'], 'tables'))));
+        check((int) value($root, 'SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [$schema]) === 0,
+            'The dedicated demo schema must not already exist.');
+        $root->exec("CREATE DATABASE $schema CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci");
+        $db = connection($schema);
+        applyDdl($db, $manifest['schema'], $tables);
+        require dirname(__DIR__, 3) . '/database/seeds/premium-demo.php';
+        $appPassword = getenv('VC_DEV_DB_PASSWORD');
+        check(is_string($appPassword) && preg_match('/\A[0-9a-f]{48}\z/D', $appPassword) === 1, 'Missing isolated demo app credential.');
+        $demoPassword = getenv('VC_DEMO_PASSWORD');
+        check(is_string($demoPassword) && preg_match('/\A[0-9a-f]{48}\z/D', $demoPassword) === 1, 'Missing isolated demo account credential.');
+        $stats = \VietCinema\PremiumDemo\seed($db, $demoPassword, (int) getenv('VC_TEST_PORT'));
+        $root->exec("CREATE USER 'vc_app'@'127.0.0.1' IDENTIFIED BY " . $root->quote($appPassword));
+        $root->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON $schema.* TO 'vc_app'@'127.0.0.1'");
+        echo 'PASS [premium-demo] ' . json_encode($stats, JSON_THROW_ON_ERROR) . "\n";
+        echo "Local dev is ready: $schema\n";
+        return;
+    }
+    check(in_array($mode, ['schema', 'test', 'dev', 'upgrade', 'manual-payment-test'], true), 'Run through run.ps1.');
     require dirname(__DIR__, 3) . '/database/seeds/demo.php';
     provision($root, $mode === 'upgrade');
-    if (in_array($mode, ['test', 'dev'], true)) {
+    if (in_array($mode, ['test', 'dev', 'manual-payment-test'], true)) {
         require __DIR__ . '/suite.php';
-        runSuite($root, $mode);
+        runSuite($root, $mode === 'manual-payment-test' ? 'dev' : $mode);
+    }
+    if ($mode === 'manual-payment-test') {
+        echo "Manual payment fixture is ready: viet_cinema_test\n";
     }
 }
 

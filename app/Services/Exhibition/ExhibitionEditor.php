@@ -251,7 +251,7 @@ final class ExhibitionEditor
                 throw new \DomainException('Phòng chiếu phải hoạt động để tiếp nhận suất mới hoặc mở bán.');
             }
             $movie = $this->one($pdo,
-                'SELECT ma_phim, thoi_luong, trang_thai FROM PHIM
+                'SELECT ma_phim, thoi_luong, trang_thai, ngay_khoi_chieu, ngay_ket_thuc FROM PHIM
                  WHERE ma_phim = CAST(? AS UNSIGNED) FOR UPDATE', [$movieId]);
             if ($movie === null) {
                 throw new \InvalidArgumentException('Phim đã chọn không còn tồn tại.');
@@ -265,6 +265,14 @@ final class ExhibitionEditor
             }
             $end = $start->modify('+' . (int) $movie['thoi_luong'] . ' minutes');
             $startSql = $start->format('Y-m-d H:i:s.u');
+            $localDay = $start->setTimezone(new \DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d');
+            $rescheduled = $previous === null || (string) $previous['ma_phim'] !== $movieId
+                || $previous['gio_bat_dau'] !== $startSql;
+            if ($rescheduled && $status !== 'CANCELLED' && (
+                ($movie['ngay_khoi_chieu'] !== null && $localDay < $movie['ngay_khoi_chieu'])
+                || ($movie['ngay_ket_thuc'] !== null && $localDay > $movie['ngay_ket_thuc']))) {
+                throw new \InvalidArgumentException('Ngày suất chiếu phải nằm trong khoảng chiếu đã cấu hình của phim.');
+            }
             $endSql = $end->format('Y-m-d H:i:s.u');
             $dbNow = (string) $this->scalar($pdo, 'SELECT UTC_TIMESTAMP(6)');
             if ($startSql <= $dbNow) {

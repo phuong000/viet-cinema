@@ -23,6 +23,11 @@ document.querySelectorAll('[data-hold-ms]').forEach(timer => {
         if (!seconds) {
             expired.textContent = 'Đã hết thời gian giữ ghế.';
             expired.hidden = false;
+            const instructions = document.querySelector('[data-payment-instructions]');
+            if (instructions) {
+                instructions.hidden = true;
+                document.querySelector('[data-payment-unavailable]').hidden = false;
+            }
             return;
         }
         setTimeout(update, 250);
@@ -30,6 +35,53 @@ document.querySelectorAll('[data-hold-ms]').forEach(timer => {
     timer.hidden = false;
     update();
 });
+
+if (navigator.clipboard) {
+    document.querySelectorAll('[data-copy-payment]').forEach(button => {
+        button.hidden = false;
+        button.addEventListener('click', async () => {
+            const message = document.querySelector('[data-copy-result]');
+            try {
+                await navigator.clipboard.writeText(button.dataset.copyPayment);
+                message.textContent = 'Đã sao chép.';
+            } catch {
+                message.textContent = 'Không thể sao chép. Vui lòng chọn và sao chép nội dung trực tiếp.';
+            }
+            message.hidden = false;
+        });
+    });
+}
+
+const paymentPage = document.querySelector('[data-payment-status]');
+if (paymentPage) {
+    async function refreshPayment() {
+        if (!document.hidden) {
+            try {
+                const response = await fetch(paymentPage.dataset.paymentStatus, {
+                    cache: 'no-store', headers: { Accept: 'application/json' }, redirect: 'error',
+                });
+                if (response.ok) {
+                    const state = await response.json();
+                    if (state.order === 'CONFIRMED' && state.payment === 'SUCCESS'
+                        && /^\/booking\/orders\/[A-F0-9]{32}$/.test(state.order_url)) {
+                        location.replace(state.order_url);
+                        return;
+                    }
+                    if (state.order !== paymentPage.dataset.orderState
+                        || state.payment === 'REVIEW_REQUIRED' || state.payment === 'REFUNDED'
+                        || (!state.awaiting_payment && paymentPage.querySelector('[data-payment-instructions]:not([hidden])'))) {
+                        location.reload();
+                        return;
+                    }
+                }
+            } catch {
+                // Leave the manual refresh link available while the connection recovers.
+            }
+        }
+        window.setTimeout(refreshPayment, 5000);
+    }
+    window.setTimeout(refreshPayment, 5000);
+}
 
 const paymentStep = document.querySelector('[data-checkout-step="4"]');
 if (paymentStep) {

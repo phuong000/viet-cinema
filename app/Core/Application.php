@@ -58,7 +58,11 @@ final class Application
         $root = realpath(dirname(__DIR__, 2) . '/public/assets');
         $path = realpath(dirname(__DIR__, 2) . '/public' . $request->path);
         $types = ['css' => 'text/css; charset=UTF-8', 'js' => 'text/javascript; charset=UTF-8',
-            'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp'];
+            'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp',
+            'ttf' => 'font/ttf', 'woff2' => 'font/woff2'];
+        if (in_array($request->path, ['/assets/images/brand/viet-cinema-logo-dark.svg', '/assets/images/brand/viet-cinema-icon.svg'], true)) {
+            $types['svg'] = 'image/svg+xml';
+        }
         $extension = strtolower(pathinfo($request->path, PATHINFO_EXTENSION));
         if (!$root || !$path || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)
             || !is_file($path) || !isset($types[$extension])) {

@@ -49,7 +49,7 @@ final class SalesCatalogEditor
             throw new \InvalidArgumentException('Kiểm tra tên, mô tả và giá combo.');
         }
         if ($image !== '' && !ComboImage::validUrl($image)) {
-            throw new \InvalidArgumentException('Đường dẫn ảnh phải là URL HTTPS hợp lệ.');
+            throw new \InvalidArgumentException('Chọn ảnh demo hợp lệ hoặc nhập đường dẫn HTTPS.');
         }
         return ['ten_combo' => $name, 'mo_ta' => $description ?: null, 'gia' => $price, 'hinh_anh' => $image ?: null];
     }

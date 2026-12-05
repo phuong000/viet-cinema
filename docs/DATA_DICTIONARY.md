@@ -1,6 +1,6 @@
 # Từ điển dữ liệu Viet Cinema
 
-**Viet Cinema VC-008 · 15 bảng, 104 cột.** Kế thừa ERD Baseline v1.0, trạng thái phòng theo migration 007 và thông tin người đặt theo migration 008. [Disposition 3.1C](ERD_RECONCILIATION.md) · [Schema](../database/schema.sql) · [Quy tắc transaction](DATABASE_CONSTRAINTS.md)
+**Viet Cinema VC-009 · 15 bảng, 113 cột.** Kế thừa ERD Baseline v1.0, trạng thái phòng theo migration 007, thông tin người đặt theo migration 008 và đối soát thanh toán theo migration 009. [Disposition 3.1C](ERD_RECONCILIATION.md) · [ERD thanh toán](erd/payment-009.md) · [Schema](../database/schema.sql) · [Quy tắc transaction](DATABASE_CONSTRAINTS.md)
 
 ## Quy ước vật lý
 
@@ -257,20 +257,30 @@
 | --- | --- | --- | --- | --- |
 | `ma_thanh_toan` | `BIGINT UNSIGNED AUTO_INCREMENT` | Không | — | Định danh lần thử và khóa replay mô phỏng |
 | `ma_don` | `BIGINT UNSIGNED` | Không | — | Đơn thanh toán |
-| `phuong_thuc` | `VARCHAR(16) COLLATE utf8mb4_0900_bin` | Không | — | MOCK cho dev/test, INTERNAL cho đơn 0 đồng |
+| `phuong_thuc` | `VARCHAR(16) COLLATE utf8mb4_0900_bin` | Không | — | BANK_QR, CASH, MOCK và INTERNAL |
 | `so_tien` | `DECIMAL(14,0)` | Không | — | Số VND kỳ vọng theo tổng tiền đơn |
 | `trang_thai` | `VARCHAR(24) COLLATE utf8mb4_0900_bin` | Không | `'PENDING'` | PENDING, SUCCESS, FAILED, REVIEW_REQUIRED hoặc REFUNDED. |
 | `ngay_thanh_toan` | `DATETIME(6)` | Có | `NULL` | Mốc một lần thử được chấp nhận cho đơn. Giữ mốc nếu hoàn toàn bộ đơn. |
-| `so_tien_nhan` | `DECIMAL(14,0)` | Có | `NULL` | Số VND kết quả mô phỏng thực nhận, dùng cả khi sai số tiền hoặc đến muộn. |
+| `so_tien_nhan` | `DECIMAL(14,0)` | Có | `NULL` | Số VND đã ghi nhận, kể cả khi sai số tiền hoặc đến muộn. |
 | `cap_nhat_luc` | `DATETIME(6)` | Không | `CURRENT_TIMESTAMP(6)` | Mốc cập nhật trạng thái gần nhất, do service cập nhật |
 | `khoa_dang_xu_ly` | `TINYINT UNSIGNED GENERATED STORED` | Có | Sinh | 1 khi PENDING, NULL ở các trạng thái khác. |
 | `khoa_thanh_cong` | `TINYINT UNSIGNED GENERATED STORED` | Có | Sinh | 1 khi từng được chấp nhận. Vẫn là 1 nếu sau đó hoàn đơn. |
+| `tao_luc` | `DATETIME(6)` | Có | `NULL` | Thời điểm tạo giao dịch thủ công |
+| `phien_cau_hinh` | `CHAR(64) ASCII` | Có | `NULL` | SHA-256 hồ sơ cấu hình gắn với giao dịch |
+| `bao_chuyen_khoan_luc` | `DATETIME(6)` | Có | `NULL` | Mốc khách gửi yêu cầu đối soát |
+| `ma_giao_dich_ngan_hang` | `VARCHAR(96) ASCII` | Có | `NULL` | Mã ngân hàng duy nhất, lưu sau khi đối soát |
+| `nguoi_xac_nhan` | `BIGINT UNSIGNED` | Có | `NULL` | FK đến tài khoản Admin đối soát |
+| `doi_soat_luc` | `DATETIME(6)` | Có | `NULL` | Thời điểm ghi nhận đối soát |
+| `ghi_chu_doi_soat` | `VARCHAR(500)` | Có | `NULL` | Ghi chú sao kê hoặc biên nhận quầy |
+| `ly_do_doi_soat` | `VARCHAR(32) ASCII` | Có | `NULL` | Lý do giao dịch cần xử lý |
+| `khoa_thu_cong` | `TINYINT UNSIGNED GENERATED STORED` | Có | Sinh | 1 với BANK_QR hoặc CASH |
 
 - PK `(ma_thanh_toan)`.
 - UK `uq_thanh_toan_dang_xu_ly` `(ma_don, khoa_dang_xu_ly)`, `uq_thanh_toan_thanh_cong` `(ma_don, khoa_thanh_cong)`.
 - INDEX `ix_thanh_toan_doi_soat` `(trang_thai, cap_nhat_luc, ma_thanh_toan)`.
 - FK `fk_thanh_toan_don` `(ma_don)` → `DON_DAT_VE` `(ma_don)`. Cha : con `1 : 0..N`.
-- CHECK `ck_thanh_toan_phuong_thuc` `(phuong_thuc = 'MOCK' AND so_tien > 0) OR (phuong_thuc = 'INTERNAL' AND so_tien = 0)`.
+- CHECK `ck_thanh_toan_phuong_thuc` yêu cầu số tiền dương cho MOCK, BANK_QR và CASH, và 0 ₫ cho INTERNAL. `ck_thanh_toan_thu_cong` áp các trường đối soát theo phương thức và trạng thái.
+- UK `uq_thanh_toan_thu_cong` trên `(ma_don, khoa_thu_cong)` và `uq_thanh_toan_gd_ngan_hang` trên mã giao dịch ngân hàng. FK `fk_thanh_toan_nguoi_xac_nhan` hạn chế xóa hoặc đổi khóa tài khoản đối soát. Index `ix_thanh_toan_tao_luc` trên `(tao_luc, ma_thanh_toan)`.
 - CHECK `ck_thanh_toan_tien_nhan` `so_tien_nhan IS NULL OR so_tien_nhan >= 0`.
 - CHECK `ck_thanh_toan_moc` `ngay_thanh_toan IS NULL OR ngay_thanh_toan <= cap_nhat_luc`.
 - CHECK `ck_thanh_toan_ket_qua` `(trang_thai IN ('PENDING', 'FAILED') AND so_tien_nhan IS NULL AND ngay_thanh_toan IS NULL) OR (trang_thai = 'SUCCESS' AND so_tien_nhan IS NOT NULL AND so_tien_nhan = so_tien AND ngay_thanh_toan IS NOT NULL) OR (trang_thai = 'REVIEW_REQUIRED' AND so_tien_nhan IS NOT NULL AND ngay_thanh_toan IS NULL) OR (trang_thai = 'REFUNDED' AND so_tien_nhan IS NOT NULL AND (ngay_thanh_toan IS NULL OR so_tien_nhan = so_tien))`.

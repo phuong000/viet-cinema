@@ -11,7 +11,7 @@ const contact = {
 const accountPhone = '0912345678';
 const imageOrigin = 'https://checkout-images.example.test';
 const comboImage = imageOrigin + '/combo.svg';
-const fallback = '/assets/images/combo.webp';
+const fallback = /^\/assets\/images\/(?:combo\.webp|fallback\/concessions-\d+\.webp)$/;
 
 async function mockImages(page) {
     await page.route(imageOrigin + '/**', route => {
@@ -34,12 +34,9 @@ async function exerciseCheckout({ customer, customerContext, customerEmail, chec
     assert.equal(await active.locator('img').evaluate(img => img.decode().then(() => img.naturalWidth)), 48);
     for (const label of ['Combo ảnh lỗi E2E', 'Bắp nước mẫu 1', 'Bắp nước mẫu 2']) {
         const image = row(label).locator('img');
-        await customer.waitForFunction(name => [...document.querySelectorAll('[data-combo]')].some(item => {
-            const img = item.querySelector('img');
-            return item.querySelector('.combo-info strong').textContent === name
-                && img.getAttribute('src') === '/assets/images/combo.webp' && img.naturalWidth > 0;
-        }), label);
-        assert.equal(await image.getAttribute('src'), fallback);
+        await image.scrollIntoViewIfNeeded();
+        assert.ok(await image.evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+        assert.match(await image.getAttribute('src'), fallback);
     }
     assert.equal(await customer.locator('[name=nguoi_dat_ho_ten]').inputValue(), 'Người mua E2E');
     assert.equal(await customer.locator('[name=nguoi_dat_email]').inputValue(), customerEmail);

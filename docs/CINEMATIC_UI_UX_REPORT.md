@@ -1,6 +1,6 @@
 # Viet Cinema — Cinematic Edition
 
-Redesign cục bộ trên `feature/full-system-integration`, worktree `E:\viet-cinema-final\storage\cache\full-system`, HEAD `002c18f652587fac6aa7fd1b6eac6de65051ced8`. Khi bắt đầu, worktree đã có các thay đổi bàn giao chưa commit. Ảnh và số liệu kiểm thử sử dụng các mẫu dữ liệu của bộ test chạy trong MySQL biệt lập.
+Redesign cục bộ trên `feature/full-system-integration`, worktree `<repo>\storage\cache\full-system`, HEAD `002c18f652587fac6aa7fd1b6eac6de65051ced8`. Khi bắt đầu, worktree đã có các thay đổi bàn giao chưa commit. Ảnh và số liệu kiểm thử sử dụng các mẫu dữ liệu của bộ test chạy trong MySQL biệt lập.
 
 ## Before/After
 

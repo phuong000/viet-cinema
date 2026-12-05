@@ -18,18 +18,6 @@ final class UserController extends AdminController
     ) {
     }
 
-    public function index(Request $request): Response
-    {
-        $search = trim($request->input('q'));
-        if (preg_match('/\A.{0,100}\z/us', $search) !== 1) {
-            return Response::error(400);
-        }
-
-        return $this->admin('admin/users/index', $this->users->page($search, (int) $request->input('page', '1')) + [
-            'title' => 'Quản lý người dùng', 'search' => $search, 'actor' => $this->access->currentUserId(),
-        ]);
-    }
-
     public function edit(Request $request): Response
     {
         $id = $this->id($request);
@@ -41,7 +29,7 @@ final class UserController extends AdminController
         if ($user === null) {
             return Response::error(404);
         }
-        $data = ['title' => 'Sửa quyền và trạng thái', 'account' => $user, 'action' => '/admin/users/' . $id . '/edit'];
+        $data = ['title' => 'Sửa quyền và trạng thái', 'account' => $user, 'action' => '/admin/users/' . $id . '/edit', 'back' => '/admin/users'];
         if ($request->method !== 'POST') {
             return $this->admin('admin/users/form', $data);
         }
@@ -50,6 +38,8 @@ final class UserController extends AdminController
         $role = is_string($input['vai_tro'] ?? null) ? Role::tryFrom($input['vai_tro']) : null;
         $locked = $input['bi_khoa'] ?? null;
         if ($role === null || !in_array($locked, ['0', '1'], true)) {
+            $data['account'] = array_replace($user, array_filter(['vai_tro' => $role?->value,
+                'bi_khoa' => in_array($locked, ['0', '1'], true) ? $locked : null], static fn ($value) => $value !== null));
             return $this->admin('admin/users/form', $data + ['problem' => 'Vai trò hoặc trạng thái không hợp lệ.'], 422);
         }
 

@@ -4,7 +4,7 @@
 
 ## 1. Git và môi trường
 
-- Workspace `E:\viet-cinema`, nhánh `PHUONG`, HEAD `a189b938a2a05edf673f050530e2e6f8832af09b`. Commit này là merge PR #3 của Database Foundation và trùng ref cục bộ `origin/develop`, `origin/PHUONG` khi bắt đầu. Remote `origin` là `https://github.com/phuong000/viet-cinema.git`.
+- Workspace `<repo>`, nhánh `PHUONG`, HEAD `a189b938a2a05edf673f050530e2e6f8832af09b`. Commit này là merge PR #3 của Database Foundation và trùng ref cục bộ `origin/develop`, `origin/PHUONG` khi bắt đầu. Remote `origin` là `https://github.com/phuong000/viet-cinema.git`.
 - PHP CLI 8.1.10, PDO MySQL qua mysqlnd 8.1.10, MySQL Community 8.0.30. Các suite MySQL dùng DSN loopback từ launcher và tài khoản `vc_app` do launcher cấp. Credential giả sinh theo phiên chạy.
 - Thay đổi nằm trong worktree của `PHUONG`. Git index trống. Các ref và 45 JSON bằng chứng nghiệm thu cũ được giữ nguyên.
 
@@ -80,9 +80,9 @@ Các bài hồi quy vốn kiểm form mẫu được cập nhật để kiểm p
 Dùng PHP 8.1.10 có `pdo_mysql` và `curl`. Điền đường dẫn local vào các biến. Chạy suite Auth cùng Playwright và Chrome để tái lập cả 45 ca Auth và 25 ca responsive riêng.
 
 ```powershell
-$vcMysql = 'C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin'
-$vcPhp = 'C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
-$vcChrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$vcMysql = '<thư-mục-runtime>\bin\mysql\mysql-8.0.30-winx64\bin'
+$vcPhp = '<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
+$vcChrome = '<ProgramFiles>/Google\Chrome\Application\chrome.exe'
 $vcPlaywright = 'C:\duong-dan\playwright'
 node tests/Integration/Auth/local.cjs $vcMysql $vcPhp $vcPlaywright $vcChrome
 

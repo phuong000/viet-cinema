@@ -47,7 +47,7 @@ Bộ đếm đăng nhập lưu file có khóa trong `storage/cache/auth-throttle
 
 ## Lệnh commit và push
 
-Chạy từ `E:\viet-cinema` trên nhánh `PHUONG` khi chủ dự án quyết định commit.
+Chạy từ `<repo>` trên nhánh `PHUONG` khi chủ dự án quyết định commit.
 
 ```powershell
 git commit -m "feat(auth): release P-01 through P-04"

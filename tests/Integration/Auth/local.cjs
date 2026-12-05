@@ -11,13 +11,19 @@ const { setTimeout: delay } = require('node:timers/promises');
 
 const options = process.argv.slice(2);
 const withCatalog = options.includes('--catalog');
+const premium = options.includes('--premium');
+const rich = options.includes('--rich');
+const showtime = options.includes('--showtime');
+const rehearsal = options.includes('--integration');
+const manualPayment = options.includes('--manual-payment');
 const roomRc = options.includes('--room-rc');
 const fullSystem = options.includes('--full-system') || roomRc;
+const withAuth = !roomRc || options.includes('--auth');
 const [mysql, php, playwright, chrome] = options.filter(option => !option.startsWith('--'));
 if (!mysql || !php || Boolean(playwright) !== Boolean(chrome)) {
-    throw new Error('Usage: node tests/Integration/Auth/local.cjs <mysql-bin> <php.exe> [<playwright-directory> <chrome.exe>] [--catalog] [--full-system | --room-rc]');
+    throw new Error('Usage: node tests/Integration/Auth/local.cjs <mysql-bin> <php.exe> [<playwright-directory> <chrome.exe>] [--catalog] [--auth] [--full-system | --room-rc | --premium | --showtime | --rich | --integration | --manual-payment]');
 }
-if (fullSystem && (!playwright || !fs.existsSync(path.join(__dirname, '../../../vendor/autoload.php')))) {
+if ((fullSystem || premium || showtime || rich || rehearsal || manualPayment) && (!playwright || !fs.existsSync(path.join(__dirname, '../../../vendor/autoload.php')))) {
     throw new Error('Full system acceptance requires Composer dependencies, Playwright and Chrome.');
 }
 const root = path.resolve(__dirname, '../../..');
@@ -68,6 +74,7 @@ async function responsive(base, demoPassword) {
         assert(await page.evaluate(() => {
             if (document.documentElement.scrollWidth > innerWidth) return false;
             return [...document.querySelectorAll('header :is(a, button), form.panel :is(input:not([type=hidden]), button)')]
+                .filter(element => element.getClientRects().length)
                 .every(element => {
                     const box = element.getBoundingClientRect();
                     return box.width > 0 && box.left >= -1 && box.right <= innerWidth + 1;
@@ -95,8 +102,10 @@ async function responsive(base, demoPassword) {
                         page.waitForURL(base + destination),
                         page.locator('form.panel button[type=submit]').click(),
                     ]);
-                    assert.equal(await page.locator('header a[href="/admin"]').count(), destination === '/admin' ? 1 : 0);
+                    assert.equal(await page.locator('header.admin-topbar').count(), destination === '/admin' ? 1 : 0);
                     await fits(page, size + ' signed-in ' + destination);
+                    const accountMenu = destination === '/admin' ? '.admin-account' : '.customer-account';
+                    await page.locator(accountMenu + ' summary').click();
                     const logout = page.locator('header form[action="/logout"] button');
                     await Promise.all([page.waitForURL(base + '/'), logout.click()]);
                     await page.locator('header a[href="/login"]').waitFor();
@@ -112,23 +121,42 @@ async function responsive(base, demoPassword) {
 }
 
 async function main() {
-    const sources = ['app', 'public', 'routes', 'bootstrap.php'];
-    if (fullSystem) sources.push('vendor');
+    const sources = rich ? [] : ['app', 'public', 'routes', 'bootstrap.php'];
+    if (!rich && (fullSystem || premium || rehearsal || manualPayment)) sources.push('vendor');
     for (const source of sources) {
         fs.cpSync(path.join(root, source), path.join(scratch, source), { recursive: true });
+    }
+    const visualAssets = 'config/premium-visual-assets.json';
+    if (!rich && fs.existsSync(path.join(root, visualAssets))) {
+        fs.mkdirSync(path.join(scratch, 'config'), { recursive: true });
+        fs.copyFileSync(path.join(root, visualAssets), path.join(scratch, visualAssets));
     }
     fs.mkdirSync(path.join(scratch, 'storage/cache'), { recursive: true });
     fs.mkdirSync(path.join(scratch, 'storage/logs'), { recursive: true });
     const databasePort = await port();
+    const richWebPort = rich ? await port() : null;
     assert.notEqual(databasePort, 3306);
+    assert.notEqual(databasePort, richWebPort);
     const databasePassword = randomBytes(24).toString('hex');
     const demoPassword = randomBytes(24).toString('hex');
-    const environment = { ...process.env, APP_ENV: 'local', SESSION_SECURE: 'false',
+    const environment = { ...process.env, APP_ENV: manualPayment ? 'test' : 'local', SESSION_SECURE: 'false',
+        VC_PAYMENT_MODE: manualPayment ? 'manual-test' : 'mock',
         VC_DEV_DB_PASSWORD: databasePassword, VC_DEMO_PASSWORD: demoPassword };
     const powerShell = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+    const profile = rich
+        ? [path.join(root, 'setup.ps1'), '-Profile', 'Rich', '-Action', 'Install', '-WebPort', String(richWebPort), '-MySqlPort']
+        : [path.join(root, 'tests/Integration/Database/run.ps1'),
+            manualPayment ? '-ManualPayment' : (rehearsal ? '-Integration' : (premium ? '-Premium' : '-Dev')), '-Port'];
+    const readiness = manualPayment ? 'Manual payment fixture is ready:'
+        : rich ? 'Rich Catalog: http://' : rehearsal ? 'Catalog rehearsal is ready:' : 'Local dev is ready:';
+    if (rehearsal) {
+        assert(process.env.VC_INTEGRATION_BACKUP, 'Supply a private backup directory.');
+        assert(process.env.VC_INTEGRATION_EVIDENCE, 'Supply an evidence directory.');
+    }
+    const extra = rehearsal ? ['-BackupDirectory', process.env.VC_INTEGRATION_BACKUP] : [];
     const launcher = start(powerShell, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-        path.join(root, 'tests/Integration/Database/run.ps1'), '-MySqlBin', path.resolve(mysql),
-        '-Php', path.resolve(php), '-Port', String(databasePort), '-Dev'], root, environment, ['pipe', 'pipe', 'pipe']);
+        ...profile, String(databasePort), '-MySqlBin', path.resolve(mysql), '-Php', path.resolve(php), ...extra],
+    root, environment, ['pipe', 'pipe', 'pipe']);
     launcher.child.stdin.on('error', () => {});
     let output = '';
     const launcherLog = path.join(scratch, 'mysql-launcher.log');
@@ -141,9 +169,9 @@ async function main() {
     try {
         const ready = await Promise.race([
             (async () => {
-                for (let attempt = 0; attempt < 900; attempt++) {
+                for (let attempt = 0; attempt < (rich || rehearsal ? 2400 : 900); attempt++) {
                     const match = output.match(/^PASS \[runtime\] (\{[^\r\n]+\})/m);
-                    if (match && output.includes('Local dev is ready:')) {
+                    if (match && output.includes(readiness)) {
                         return JSON.parse(match[1]);
                     }
                     await delay(100, undefined, { ref: false });
@@ -157,14 +185,57 @@ async function main() {
         assert.equal(ready.version, '8.0.30');
         console.log('PASS [runtime-auth] MySQL ' + ready.version + ' on an isolated loopback port ' + databasePort);
         const appEnvironment = { ...environment,
-            DB_DSN: 'mysql:host=127.0.0.1;port=' + databasePort + ';dbname=viet_cinema_test;charset=utf8mb4',
+            DB_DSN: 'mysql:host=127.0.0.1;port=' + databasePort +
+                ';dbname=' + (rehearsal ? 'viet_cinema_restore_check' : (rich ? 'viet_cinema_rich_demo' : (premium ? 'viet_cinema_premium_demo' : 'viet_cinema_test'))) + ';charset=utf8mb4',
             DB_USERNAME: 'vc_app', DB_PASSWORD: databasePassword,
         };
-        const base = await worker(appEnvironment);
-        const second = await worker(appEnvironment);
+        const base = rich ? 'http://127.0.0.1:' + richWebPort : await worker(appEnvironment);
+        if (rehearsal) {
+            const match = output.match(/^PASS \[catalog-rehearsal\] (\{[^\r\n]+\})/m);
+            assert(match, 'Missing the rehearsal evidence.');
+            const stats = JSON.parse(match[1]);
+            console.log('PASS [catalog-rehearsal] ' + JSON.stringify(stats));
+            await require('../FullSystem/catalog-integration.cjs')({
+                chromium: require(path.resolve(playwright)).chromium, chrome: path.resolve(chrome), base, stats, demoPassword,
+                plan: JSON.parse(fs.readFileSync(path.join(process.env.VC_INTEGRATION_EVIDENCE, 'integration-dry-run.json'), 'utf8')),
+                evidence: process.env.VC_INTEGRATION_EVIDENCE,
+            });
+            return;
+        }
+        if (rich) {
+            const match = output.match(/^PASS \[rich-catalog\] (\{[^\r\n]+\})/m);
+            assert(match, 'Rich Catalog did not report seeded counts.');
+            const stats = JSON.parse(match[1]);
+            console.log('PASS [rich-catalog] ' + JSON.stringify(stats));
+            await require('../FullSystem/rich-catalog.cjs')({
+                chromium: require(path.resolve(playwright)).chromium,
+                chrome: path.resolve(chrome), base, scratch, stats, demoPassword,
+            });
+            return;
+        }
+        if (premium) {
+            const stats = JSON.parse(output.match(/^PASS \[premium-demo\] (\{[^\r\n]+\})/m)[1]);
+            console.log('PASS [premium-demo] ' + JSON.stringify(stats));
+            await require('../FullSystem/premium-cinematic.cjs')({
+                chromium: require(path.resolve(playwright)).chromium,
+                chrome: path.resolve(chrome), base, scratch, stats, demoPassword,
+            });
+            return;
+        }
         const testEnvironment = { ...appEnvironment, VC_TEST_PORT: String(databasePort),
             VC_TEST_PID: String(ready.pid), VC_TEST_DATADIR: ready.datadir, VC_TEST_PID_FILE: ready.pid_file };
-        if (!roomRc) {
+        if (showtime) {
+            await require('../FullSystem/showtime-experience.cjs')({ chromium: require(path.resolve(playwright)).chromium,
+                chrome: path.resolve(chrome), php: path.resolve(php), root, base, testEnvironment, scratch });
+            return;
+        }
+        const second = await worker(appEnvironment);
+        if (manualPayment) {
+            await require('../FullSystem/manual-payment.cjs')({ chromium: require(path.resolve(playwright)).chromium,
+                chrome: path.resolve(chrome), php: path.resolve(php), root, base, second, testEnvironment, demoPassword });
+            return;
+        }
+        if (withAuth) {
             const test = start(path.resolve(php), [path.join(__dirname, 'run.php'), base, second, scratch],
                 root, testEnvironment, 'inherit');
             assert.equal((await test.result).code, 0, 'Auth MySQL / HTTP suite failed.');
@@ -176,7 +247,7 @@ async function main() {
                 php: path.resolve(php), testEnvironment, start, root, roomRc,
             });
         }
-        if (!roomRc) {
+        if (withAuth) {
             if (playwright) {
                 await responsive(base, demoPassword);
             } else {

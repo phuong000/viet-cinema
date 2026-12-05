@@ -35,6 +35,18 @@ final class UserRepository extends Model
         return $row === false ? null : $this->user($row);
     }
 
+    public function displayName(string $id): ?string
+    {
+        $name = $this->query('SELECT ho_ten FROM NGUOI_DUNG WHERE ma_nguoi_dung = CAST(? AS UNSIGNED)', [$id])->fetchColumn();
+        return is_string($name) ? $name : null;
+    }
+
+    public function profile(string $id): ?array
+    {
+        return $this->query('SELECT ho_ten, email, so_dien_thoai, ngay_sinh FROM NGUOI_DUNG
+            WHERE ma_nguoi_dung = CAST(? AS UNSIGNED) AND bi_khoa = 0', [$id])->fetch() ?: null;
+    }
+
     public function emailExists(string $email): bool
     {
         return $this->findByEmail($email) !== null;

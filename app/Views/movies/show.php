@@ -1,25 +1,33 @@
 <?php
 use App\Core\View;
-use App\Services\Movies\PosterStorage;
+use App\Helpers\TrailerUrl;
+use App\Helpers\CinemaDates;
+use App\Helpers\PremiumArtwork;
+use App\Helpers\ShowtimeSchedule;
 
 $id = (string) $movie['ma_phim'];
-$poster = PosterStorage::url($movie['poster'] ?? null);
+$backdrop = PremiumArtwork::wideSet($movie);
+$trailer = TrailerUrl::publicLink($movie['trailer'] ?? null);
+$age = CinemaDates::age($movie['gioi_han_tuoi']);
+$screening = $movie['screening'];
 ?>
 <div class="film-feature">
     <div class="detail-art" aria-hidden="true">
-        <?php if ($poster !== null) : ?><img src="<?= View::escape($poster) ?>" alt=""><?php endif; ?>
+        <img src="<?= View::escape($backdrop['url']) ?>" alt="" width="<?= $backdrop['width'] ?>" height="<?= $backdrop['height'] ?>"
+            <?php if ($backdrop['srcset'] !== null) : ?>srcset="<?= View::escape($backdrop['srcset']) ?>" sizes="92vw"<?php endif; ?>
+            decoding="async" data-premium-image>
     </div>
     <div class="detail-grid">
         <?= View::render('partials/poster', ['movie' => $movie, 'priority' => true]) ?>
         <section class="film-detail" aria-label="Thông tin phim">
-            <a class="text-link" href="/movies">Tất cả phim</a>
+            <a class="text-link" href="<?= View::escape($scheduleReturn ?? '/movies') ?>"><?= $scheduleReturn === null ? 'Tất cả phim' : 'Quay lại lịch chiếu' ?></a>
             <h1><?= View::escape($movie['ten_phim']) ?></h1>
             <p class="film-meta">
-                <?php if (!empty($movie['gioi_han_tuoi'])) : ?><span class="age-tag"><?= View::escape($movie['gioi_han_tuoi']) ?></span><?php endif; ?>
+                <span class="customer-screening screening-<?= View::escape($screening) ?>"><?= View::escape(CinemaDates::SCREENING[$screening] ?? 'Chưa xác định lịch') ?></span>
+                <?php if ($age !== '') : ?><span class="age-tag"><?= View::escape($age) ?></span><?php endif; ?>
                 <span><?= (int) $movie['thoi_luong'] ?> phút</span>
-                <?php if (!empty($movie['ngay_khoi_chieu'])) : ?>
-                    <span>Khởi chiếu <?= View::escape(date('d/m/Y', strtotime($movie['ngay_khoi_chieu']))) ?></span>
-                <?php endif; ?>
+                <?php if ($movie['ngay_khoi_chieu'] !== null) : ?><span>Công chiếu <?= CinemaDates::date($movie['ngay_khoi_chieu'])?->format('d/m/Y') ?></span><?php endif; ?>
+                <?php if ($movie['ngay_ket_thuc'] !== null) : ?><span>Kết thúc <?= CinemaDates::date($movie['ngay_ket_thuc'])?->format('d/m/Y') ?></span><?php endif; ?>
             </p>
             <?php if ($categories !== []) : ?>
                 <div class="film-tags">
@@ -39,7 +47,10 @@ $poster = PosterStorage::url($movie['poster'] ?? null);
                 </dl>
             <?php endif; ?>
             <div class="actions">
-                <a class="button" href="#lich-chieu"><?= $showtimes === [] ? 'Lịch chiếu' : 'Đặt vé ngay' ?></a>
+                <?php if ($calendar['hasBookable']) : ?><a class="button" href="#lich-chieu">Đặt vé ngay</a><?php endif; ?>
+                <?php if ($trailer !== null) : ?>
+                    <a class="button button-outline" href="<?= View::escape($trailer) ?>" target="_blank" rel="noopener noreferrer"><span class="vc-icon" aria-hidden="true">play_arrow</span> Xem trailer</a>
+                <?php endif; ?>
                 <?php if ((int) $reviewSummary['total'] > 0) : ?>
                     <a class="button button-outline" href="#danh-gia"><?= number_format((float) $reviewSummary['average'], 1, ',', '.') ?>/5 · <?= (int) $reviewSummary['total'] ?> đánh giá</a>
                 <?php endif; ?>
@@ -47,28 +58,18 @@ $poster = PosterStorage::url($movie['poster'] ?? null);
         </section>
     </div>
 </div>
-<section class="detail-section" id="lich-chieu">
-    <div class="section-heading">
-        <h2>Lịch chiếu</h2>
-        <a class="text-link" href="/showtimes?movie=<?= View::escape($id) ?>">Xem suất chiếu theo ngày</a>
-    </div>
-    <?= View::render('partials/showtime-list', ['showtimes' => $showtimes, 'hideMovie' => true]) ?>
-</section>
-<?php if ($related !== []) : ?>
-    <?= View::render('partials/movie-shelf', ['heading' => 'Phim liên quan', 'shelfId' => 'phim-lien-quan', 'movies' => $related]) ?>
+<?php if ($screening !== 'ended') : ?>
+    <?php $schedulePath = '/movies/' . $id; ?>
+    <section class="detail-section schedule-detail" id="lich-chieu">
+        <div class="section-heading"><h2>Lịch chiếu</h2>
+            <a class="text-link" href="<?= View::escape(ShowtimeSchedule::url('/showtimes', ['movie' => $id, 'day' => $calendar['day']])) ?>">Xem suất chiếu theo ngày</a></div>
+        <?= View::render('partials/showtime-dates', ['calendar' => $calendar, 'path' => $schedulePath, 'query' => $scheduleQuery, 'fragment' => '#lich-chieu']) ?>
+        <?= View::render('partials/showtime-program', ['calendar' => $calendar, 'path' => $schedulePath, 'query' => $scheduleQuery,
+            'selectedShowtime' => $selectedShowtime, 'movies' => [$id => $movie], 'detail' => true]) ?>
+    </section>
 <?php endif; ?>
-<section class="panel film-reviews detail-section" id="danh-gia">
-    <h2>Đánh giá phim</h2>
-    <?php if ((int) $reviewSummary['total'] === 0) : ?>
-        <p class="muted">Chưa có đánh giá.</p>
-    <?php else : ?>
-        <p><strong><?= number_format((float) $reviewSummary['average'], 1, ',', '.') ?>/5</strong>
-            · <?= (int) $reviewSummary['total'] ?> đánh giá</p>
-        <?php foreach ($reviews as $review) : ?>
-            <article>
-                <h3><?= View::escape($review['ho_ten']) ?> · <?= (int) $review['so_sao'] ?>/5</h3>
-                <?php if ($review['binh_luan'] !== null) : ?><p><?= View::escape($review['binh_luan']) ?></p><?php endif; ?>
-            </article>
-        <?php endforeach; ?>
-    <?php endif; ?>
-</section>
+<?= View::render('partials/film-reviews', compact('id', 'reviews', 'reviewSummary', 'reviewOrder', 'reviewSort')) ?>
+<?php if ($related !== []) : ?>
+    <?= View::render('partials/movie-shelf', ['heading' => 'Phim liên quan', 'shelfId' => 'phim-lien-quan',
+        'movies' => $related, 'bookableMovies' => $bookableMovies]) ?>
+<?php endif; ?>

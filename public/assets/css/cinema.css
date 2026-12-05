@@ -88,13 +88,15 @@
 .detail-art { border-radius: inherit; opacity: .68; }
 .detail-art::after { background: linear-gradient(90deg, var(--bg), rgb(11 13 18 / .82) 52%, rgb(11 13 18 / .64)), linear-gradient(0deg, var(--bg), transparent 90%); }
 .detail-grid { display: grid; grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3.5vw, 3.5rem); }
-.film-detail { display: grid; align-content: center; justify-items: start; gap: .95rem; }
+.film-detail { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: center; justify-items: start; gap: .95rem; }
 .film-detail h1 { max-width: 19ch; }
 .film-detail dl { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; }
 .film-detail dt { color: var(--muted); font-size: .8125rem; }
 .film-detail dd { margin: 0; overflow-wrap: anywhere; }
 .film-description { white-space: pre-line; overflow-wrap: anywhere; max-width: 67ch; }
 .film-tags, .date-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.film-detail .film-tags { max-inline-size: 100%; }
+.film-detail .film-tags .tag { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 .detail-section { margin-top: 2rem; }
 .film-reviews { display: grid; gap: 1rem; }
 .film-reviews article { padding-top: 1rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }

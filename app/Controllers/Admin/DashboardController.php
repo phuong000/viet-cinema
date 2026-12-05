@@ -3,21 +3,30 @@ declare(strict_types=1);
 
 namespace App\Controllers\Admin;
 
-use App\Core\Controller;
+use App\Core\Request;
 use App\Core\Response;
-use App\Models\Admin\ManagedUser;
 use App\Models\Booking\SalesOperations;
+use App\Models\Admin\TableCatalog;
 
-final class DashboardController extends Controller
+final class DashboardController extends AdminController
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $sales = new SalesOperations();
-        return $this->view('admin/index', [
-            'title' => 'Khu vực quản trị', 'stats' => (new ManagedUser())->dashboard(),
-            'sales' => $sales->metrics(), 'dailyRevenue' => $sales->dailyRevenue(),
-            'recent' => array_slice($sales->orders('', 1), 0, 6),
-        ], 200, 'admin');
+        $days = (int) $request->input('days', '7');
+        $days = in_array($days, [7, 14, 30], true) ? $days : 7;
+        $search = trim($request->input('q'));
+        $status = $request->input('status');
+        if (preg_match('/\A.{0,100}\z/us', $search) !== 1
+            || ($status !== '' && !in_array($status, SalesOperations::ORDER_STATUSES, true))) {
+            return Response::error(400);
+        }
+        return $this->admin('admin/index', [
+            'title' => 'Tổng quan hệ thống', 'sales' => $sales->metrics(), 'dailyRevenue' => $sales->dailyRevenue($days),
+            'topMovies' => $sales->topMovies($days), 'days' => $days, 'search' => $search, 'status' => $status,
+            'recent' => array_slice($sales->orders($search, 1, $status), 0, 6),
+            'alerts' => (new TableCatalog())->alerts(),
+        ]);
     }
 
     public function demo(): Response

@@ -79,7 +79,7 @@ Danh sách chính xác, một path mỗi dòng:
 
 Giữ cả initial-results.json và các evidence text lịch sử nhỏ để minh bạch 3 FAIL harness ban đầu, không chỉ giữ kết quả PASS. Các file *.txt này là báo cáo kiểm thử đã rà, không phải runtime *.log. Không lược ảnh vì từng trang/kích thước là bằng chứng đã yêu cầu; tổng PNG chỉ khoảng 3.592 MiB nên chưa cần LFS.
 
-Trong candidate không có browser profile, runtime log/cache/session/PID, executable (.exe/.dll/.so/.phar), dependency binary, .env thật, config database thật hoặc private key. Rà đường dẫn cá nhân C:/Users, AppData và tên người dùng: không có trong candidate. Hai tài liệu 2.4 nhắc đường dẫn workspace khác E:/Projects/ehs-card-desk để ghi nguồn Playwright đã dùng; đó là provenance có ích, không hardcode vào runner/production và không phải điều kiện clone chạy app. Thành viên truyền đường dẫn Playwright đã có trên máy mình.
+Trong candidate không có browser profile, runtime log/cache/session/PID, executable (.exe/.dll/.so/.phar), dependency binary, .env thật, config database thật hoặc private key. Rà đường dẫn cá nhân thư mục hồ sơ Windows và tên người dùng: không có trong candidate. Hai tài liệu 2.4 nhắc đường dẫn workspace khác <workspace-Playwright> để ghi nguồn Playwright đã dùng; đó là provenance có ích, không hardcode vào runner/production và không phải điều kiện clone chạy app. Thành viên truyền đường dẫn Playwright đã có trên máy mình.
 
 Không bổ sung pattern .gitignore: rules hiện có đã che .env, config/database.php, vendor/node_modules, logs/cache/uploads và file tạm. 328 ignored files đầu phiên gồm artifacts/cache/test fixtures không vào release; không quét/đưa nội dung session vào báo cáo. Giữ 45 JSON untracked hiển thị có chủ đích, dùng manifest stage chính xác thay cho git add .; không dùng ignore để che evidence thất bại. Các pattern hiện tại và ngoại lệ .env.example/.gitkeep được kiểm lại bằng Git audit.
 
@@ -111,7 +111,7 @@ Browser/Apache blockers đã CLOSED ở 2.4; MySQL/TLS chuyển giai đoạn b�
 Chỉ dùng cho snapshot và manifest đã review; nếu có source mới sau báo cáo thì kiểm phần bị ảnh hưởng trước commit. Không dùng git add . hoặc -f; 45 file local dư sẽ còn xuất hiện trong status và đó là chủ đích.
 
 ```powershell
-Set-Location 'E:/Projects/viet-cinema'
+Set-Location '<repo>'
 if ((git branch --show-current) -ne 'chore/mvc-foundation') { throw 'Sai nhanh' }
 git status --short
 git diff --check

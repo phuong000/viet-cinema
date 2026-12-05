@@ -52,6 +52,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
     }
 
     async function fit(page, label) {
+        await page.waitForLoadState('load');
         assert(await page.locator('main h1').isVisible(), label);
         const layout = await page.evaluate(() => ({
             viewport: innerWidth, content: document.documentElement.scrollWidth,
@@ -64,6 +65,9 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
     }
 
     try {
+        await admin.route(imageOrigin + '/**', route => route.fulfill({
+            contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"></svg>',
+        }));
         for (const route of ['/admin/rooms', '/admin/showtimes', '/admin/combos', '/admin/discounts', '/admin/bookings', '/admin/payments', '/admin/tickets']) {
             assert.equal((await guestContext.request.get(base + route)).status(), 401, route);
         }
@@ -72,7 +76,8 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         const roomName = 'Phòng tích hợp E2E';
         await post(adminContext, '/admin/rooms/new', { ten_phong: roomName, so_hang: '3', so_ghe_moi_hang: '9' });
         await visit(admin, '/admin/rooms');
-        const roomUrl = await admin.locator('.admin-record').filter({ hasText: roomName }).getByText('Sơ đồ ghế').getAttribute('href');
+        const roomMap = await admin.locator('.admin-record').filter({ hasText: roomName }).getByText('Sơ đồ ghế').getAttribute('href');
+        const roomUrl = new URL(roomMap, base).pathname;
         const room = roomUrl.split('/')[3];
         const seatForm = roomUrl + '/new';
         for (const number of [1, 2, 3, 4, 5]) {
@@ -90,9 +95,10 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         const showInput = { ma_phim: movie, ma_phong: room, gio_bat_dau: localStart, dinh_dang: '2D', gia_ve: '90000', trang_thai: 'OPEN' };
         await post(adminContext, '/admin/showtimes/new', showInput);
         await post(adminContext, '/admin/showtimes/new', showInput, '/admin/showtimes/new', 409);
-        await visit(admin, '/admin/showtimes');
-        const edit = await admin.locator('.admin-record').filter({ hasText: roomName }).first()
-            .locator('a[href$="/edit"]').getAttribute('href');
+        await visit(admin, '/admin/showtimes?room=' + room);
+        const editLink = await admin.locator('.admin-record').filter({ hasText: roomName }).first()
+            .getByText('Chỉnh sửa', { exact: true }).getAttribute('href');
+        const edit = new URL(editLink, base).pathname;
         const showtime = edit.split('/')[3];
         await post(adminContext, edit, showInput);
         mark('Showtime admin writes and rejects schedule overlap');
@@ -106,7 +112,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         const removeCombo = await admin.locator('.admin-record').getByText('Xóa', { exact: true }).getAttribute('href');
         await post(adminContext, removeCombo, {});
         await visit(admin, '/admin/combos?q=Combo+E2E');
-        const editCombo = await admin.locator('.admin-record').getByText('Xem và sửa').getAttribute('href');
+        const editCombo = new URL(await admin.locator('.admin-record').getByText('Chỉnh sửa').getAttribute('href'), base).pathname;
         const combo = editCombo.split('/')[3];
         if (roomRc) {
             await visit(admin, editCombo);
@@ -118,7 +124,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         const brokenCombo = { ten_combo: 'Combo ảnh lỗi E2E', gia: '1000', hinh_anh: imageOrigin + '/missing.svg', hoat_dong: '1' };
         await post(adminContext, '/admin/combos/new', brokenCombo);
         await visit(admin, '/admin/combos?q=' + encodeURIComponent(brokenCombo.ten_combo));
-        const brokenComboEdit = await admin.locator('.admin-record a[href$="/edit"]').getAttribute('href');
+        const brokenComboEdit = await admin.locator('.admin-record').getByText('Chỉnh sửa').getAttribute('href');
         state('invalid-combo-image');
         await mockImages(customer);
         const coupon = { ma_code: 'E2E20', loai_giam: 'PERCENT', gia_tri_giam: '20', han_su_dung: localStart, so_lan_toi_da: '1', hoat_dong: '1' };
@@ -129,7 +135,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         const removeCoupon = await admin.locator('.admin-record').getByText('Xóa', { exact: true }).getAttribute('href');
         await post(adminContext, removeCoupon, {});
         await visit(admin, '/admin/discounts?q=E2E20');
-        const editCoupon = await admin.locator('.admin-record').getByText('Xem và sửa').getAttribute('href');
+        const editCoupon = new URL(await admin.locator('.admin-record').getByText('Chỉnh sửa').getAttribute('href'), base).pathname;
         await post(adminContext, editCoupon, coupon);
         mark('Combo and discount create, search, edit, delete and duplicate validation');
 
@@ -148,7 +154,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         await customer.getByRole('button', { name: 'Tìm suất chiếu' }).click();
         assert.equal(new URL(customer.url()).searchParams.get('movie'), movie);
         const seatPath = '/showtimes/' + showtime + '/seats';
-        await customer.locator('a[href="' + seatPath + '"]').click();
+        await customer.locator('a[href^="' + seatPath + '?"]').click();
         await fit(customer, 'seat map');
         const regular = customer.getByRole('checkbox', { name: /A1 · STANDARD · Ghế trống/ });
         const vip = customer.getByRole('checkbox', { name: /A2 · VIP · Ghế trống/ });
@@ -171,7 +177,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         await customer.getByLabel('Mã giảm giá').fill('E2E20');
         await customer.getByRole('button', { name: 'Áp dụng và cập nhật tổng' }).click();
         await fit(customer, 'checkout');
-        await customer.getByText('194.000 ₫', { exact: true }).waitFor();
+        await customer.locator('.summary-total').getByText('194.000 ₫', { exact: true }).waitFor();
         await post(customerContext, checkout, { ...contact, ['combos[' + combo + ']']: '2',
             ma_code: 'E2E20', tong_tien: '1', gia: '1' });
         assert.equal(Number(state('snapshot', code).tong_tien), 194000);
@@ -203,7 +209,7 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         assert.deepEqual(final.payments.map(row => row.trang_thai), ['FAILED', 'SUCCESS']);
         assert.equal(final.tickets.length, 2);
         await fit(customer, 'ticket result');
-        const qrImage = customer.locator('.cinema-ticket img').first();
+        const qrImage = customer.locator('.cinema-ticket img[src$="/qr"]').first();
         const qr = await qrImage.getAttribute('src');
         const ticket = final.tickets.find(row => row.ma_ve === qr.split('/').at(-2));
         assert.ok(ticket);
@@ -259,9 +265,13 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
         mark('Authorization, CSRF and IDOR, early review denied, payment retries stay idempotent');
 
         await visit(admin, '/admin/tickets?q=' + encodeURIComponent(scannedToken));
+        assert(!(await admin.content()).includes(scannedToken), 'QR content must stay out of the tickets table HTML');
+        const lookup = await post(adminContext, '/admin/tickets/lookup', { token: scannedToken }, '/admin/tickets');
+        assert.equal(lookup.headers().location, '/admin/tickets/' + ticket.ma_ve);
         await admin.locator('a[href="/admin/tickets/' + ticket.ma_ve + '"]').click();
         const ticketPage = new URL(admin.url()).pathname;
-        await admin.getByRole('button', { name: 'Xác nhận sử dụng vé' }).click();
+        admin.once('dialog', dialog => dialog.accept());
+        await Promise.all([admin.waitForNavigation(), admin.getByRole('button', { name: 'Xác nhận sử dụng vé' }).click()]);
         await post(adminContext, ticketPage, {}, ticketPage, 409);
         assert.equal(state('snapshot', code).tickets.find(row => row.ma_ve === ticket.ma_ve).trang_thai, 'USED');
         await visit(admin, '/admin/bookings/' + code);
@@ -368,7 +378,33 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
 
         await post(adminContext, '/admin/rooms/' + room + '/close-sales', {}, '/admin/rooms');
         assert.equal((await guestContext.request.get(base + seatPath)).status(), 404);
+        const customerExperience = require('./customer-experience.cjs');
+        const experience = { admin, customer, guest: await guestContext.newPage(), rivalContext, guestContext, base, visit, post,
+            mark, state, room, showtime, code, order, movie, seat, localStart };
+        await customerExperience.beforeScreening(experience);
         state('past', showtime);
+        if (process.env.VC_OBSIDIAN_OUTPUT && rcCheckout) {
+            await require('./obsidian-visual.cjs')({
+                base, guest: await guestContext.newPage(), customer, admin, state,
+                checkout: rcCheckout.checkout, seatMap: rcCheckout.seatMap, order,
+            });
+            mark('Obsidian screenshots at seven widths, tab and sidebar controls, and dashboard values');
+        }
+        await require('./admin-management.cjs')({ admin, customerContext, guestContext, base, visit, post, mark, room, showInput });
+        await visit(customer, '/movies/' + movie);
+        await customer.getByRole('link', { name: 'Viết đánh giá', exact: true }).click();
+        assert(await customer.getByRole('radio', { name: '5 sao' }).isVisible());
+        const reviewed = await send(customerContext, base, order + '/review',
+            { _token: customerToken, so_sao: '5', binh_luan: 'Đánh giá E2E <b>' });
+        assert.equal(reviewed.status(), 303);
+        assert.equal(state('snapshot', code).reviews, 1);
+        await send(customerContext, base, order + '/review', { _token: customerToken, so_sao: '1', binh_luan: 'Duplicate' });
+        await visit(customer, '/movies/' + movie);
+        await customer.getByText('Đánh giá E2E <b>', { exact: true }).waitFor();
+        assert.equal(await customer.getByText('Duplicate', { exact: true }).count(), 0);
+        assert.match(await customer.locator('.film-reviews').innerText(), /[,0-9]+\/5/);
+        mark('Room sales control, review eligibility after the screening, no duplicate, aggregate rating');
+        await customerExperience.acceptance(experience);
         if (roomRc) {
             const counts = await require('./ui-audit.cjs')({
                 base, guest: await guestContext.newPage(), customer, admin,
@@ -386,16 +422,6 @@ module.exports = async function fullSystem({ chromium, chrome, base, second, dem
             });
             console.log('PASS [RC UI] ' + JSON.stringify(counts));
         }
-        const reviewed = await send(customerContext, base, order + '/review',
-            { _token: customerToken, so_sao: '5', binh_luan: 'Đánh giá E2E <b>' });
-        assert.equal(reviewed.status(), 303);
-        assert.equal(state('snapshot', code).reviews, 1);
-        await send(customerContext, base, order + '/review', { _token: customerToken, so_sao: '1', binh_luan: 'Duplicate' });
-        await visit(customer, '/movies/' + movie);
-        await customer.getByText('Đánh giá E2E <b>', { exact: true }).waitFor();
-        assert.equal(await customer.getByText('Duplicate', { exact: true }).count(), 0);
-        assert.match(await customer.locator('.film-reviews').innerText(), /[,0-9]+\/5/);
-        mark('Room sales control, review eligibility after the screening, no duplicate, aggregate rating');
 
         for (const width of [360, 390, 768, 1366, 1920]) {
             await customer.setViewportSize({ width, height: 900 });

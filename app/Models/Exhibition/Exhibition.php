@@ -4,11 +4,15 @@ declare(strict_types=1);
 namespace App\Models\Exhibition;
 
 use App\Core\Model;
+use App\Helpers\CinemaDates;
+use App\Helpers\VietnameseSearch;
 
 final class Exhibition extends Model
 {
-    private const PUBLIC_SHOWTIME = "s.trang_thai = 'OPEN' AND s.gio_bat_dau > UTC_TIMESTAMP(6)
-        AND p.trang_thai = 'PUBLISHED' AND r.trang_thai = 'ACTIVE'";
+    private const PUBLISHED_SHOWTIME = "p.trang_thai = 'PUBLISHED' AND r.trang_thai = 'ACTIVE' AND " . CinemaDates::SHOW_IN_WINDOW_SQL;
+    private const ON_SALE = "s.trang_thai = 'OPEN' AND s.gio_bat_dau > UTC_TIMESTAMP(6)";
+    private const PUBLIC_SHOWTIME = self::ON_SALE . ' AND ' . self::PUBLISHED_SHOWTIME;
+    private const ACTIVE_HOLD = "d.trang_thai = 'HELD' AND o.trang_thai = 'HELD' AND o.giu_den > UTC_TIMESTAMP(6)";
 
     public const ROOM_STATUSES = [
         'ACTIVE' => 'Hoạt động',
@@ -94,12 +98,59 @@ final class Exhibition extends Model
         )->fetchAll();
     }
 
+    public function publicSchedule(array $period, string $movie = '', string $search = '', string $genre = ''): array
+    {
+        $conditions = [self::PUBLISHED_SHOWTIME, "s.trang_thai IN ('OPEN', 'CLOSED')", 's.gio_bat_dau >= ? AND s.gio_bat_dau < ?'];
+        $values = $period;
+        if ($movie !== '') {
+            $conditions[] = 's.ma_phim = CAST(? AS UNSIGNED)';
+            $values[] = $movie;
+        }
+        if ($search !== '') {
+            $conditions[] = VietnameseSearch::like('p.ten_phim');
+            $values[] = VietnameseSearch::contains($search);
+        }
+        if ($genre !== '') {
+            $conditions[] = 'EXISTS (SELECT 1 FROM PHIM_THE_LOAI t WHERE t.ma_phim = s.ma_phim AND t.ma_the_loai = CAST(? AS UNSIGNED))';
+            $values[] = $genre;
+        }
+        return $this->query(
+            "SELECT s.ma_suat, s.ma_phim, s.gio_bat_dau, s.gio_ket_thuc, s.dinh_dang, s.gia_ve,
+                p.ten_phim, p.thoi_luong, p.gioi_han_tuoi, p.poster, p.mo_ta, p.trailer,
+                p.ngay_khoi_chieu, p.ngay_ket_thuc, " . CinemaDates::SCREENING_SQL . " AS screening,
+                r.ten_phong, (" . self::ON_SALE . ") AS on_sale,
+                (SELECT COUNT(*) FROM GHE g WHERE g.ma_phong = s.ma_phong AND NOT EXISTS (
+                    SELECT 1 FROM CHI_TIET_GHE d JOIN DON_DAT_VE o USING (ma_don)
+                    WHERE d.ma_suat = s.ma_suat AND d.ma_ghe = g.ma_ghe
+                        AND (d.trang_thai = 'SOLD' OR (" . self::ACTIVE_HOLD . "))
+                )) AS available_seats
+             FROM SUAT_CHIEU s JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)
+             WHERE " . implode(' AND ', $conditions) . ' ORDER BY s.gio_bat_dau, s.ma_suat',
+            $values
+        )->fetchAll();
+    }
+
     public function publicShowtimeChoices(): array
     {
         return $this->query(
-            'SELECT DISTINCT s.ma_phim, p.ten_phim, DATE(s.gio_bat_dau + INTERVAL 7 HOUR) AS ngay_chieu
+            "SELECT s.ma_suat, s.ma_phim, p.ten_phim, DATE(s.gio_bat_dau + INTERVAL 7 HOUR) AS ngay_chieu,
+                TIME_FORMAT(s.gio_bat_dau + INTERVAL 7 HOUR, '%H:%i') AS gio_chieu, s.dinh_dang, r.ten_phong
              FROM SUAT_CHIEU s JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)
-             WHERE ' . self::PUBLIC_SHOWTIME . ' ORDER BY ngay_chieu, p.ten_phim, s.ma_phim'
+             WHERE " . self::PUBLIC_SHOWTIME . ' ORDER BY ngay_chieu, p.ten_phim, s.gio_bat_dau, s.ma_suat'
+        )->fetchAll();
+    }
+
+    public function activeDiscounts(int $limit = 3): array
+    {
+        $limit = max(1, min(30, $limit));
+        return $this->query(
+            "SELECT m.ma_code, m.loai_giam, m.gia_tri_giam, m.han_su_dung
+             FROM MA_GIAM_GIA m
+             WHERE m.hoat_dong = 1 AND m.han_su_dung > UTC_TIMESTAMP(6)
+                AND (SELECT COUNT(*) FROM DON_DAT_VE d WHERE d.ma_giam_gia = m.ma_giam_gia
+                    AND (d.trang_thai = 'CONFIRMED' OR (d.trang_thai = 'HELD' AND d.giu_den > UTC_TIMESTAMP(6))))
+                    < m.so_lan_toi_da
+             ORDER BY m.han_su_dung, m.ma_giam_gia LIMIT $limit"
         )->fetchAll();
     }
 
@@ -112,7 +163,7 @@ final class Exhibition extends Model
              FROM SUAT_CHIEU s JOIN PHIM p USING (ma_phim)
              JOIN PHONG_CHIEU r USING (ma_phong)
              WHERE s.ma_suat = CAST(? AS UNSIGNED)' .
-                ($public ? " AND p.trang_thai = 'PUBLISHED' AND r.trang_thai = 'ACTIVE'" : ''),
+                ($public ? ' AND ' . self::PUBLIC_SHOWTIME : ''),
             [$id]
         )->fetch();
         return $showtime === false ? null : $showtime;
@@ -130,7 +181,7 @@ final class Exhibition extends Model
                     WHEN EXISTS (
                         SELECT 1 FROM CHI_TIET_GHE d JOIN DON_DAT_VE o USING (ma_don)
                         WHERE d.ma_suat = s.ma_suat AND d.ma_ghe = g.ma_ghe
-                            AND d.trang_thai = 'HELD' AND o.trang_thai = 'HELD' AND o.giu_den > UTC_TIMESTAMP(6)
+                            AND " . self::ACTIVE_HOLD . "
                     ) THEN 'HELD'
                     ELSE 'AVAILABLE'
                 END AS availability
@@ -188,40 +239,119 @@ final class Exhibition extends Model
         return $review === false ? null : $review;
     }
 
-    public function movieReviews(string $movieId): array
+    public function movieReviews(string $movieId, string $sort, int $page, int $total): array
     {
-        return $this->query(
-            'SELECT d.so_sao, d.binh_luan, d.ngay_tao, u.ho_ten
+        $pages = max(1, (int) ceil($total / 12));
+        $page = max(1, min($page, $pages));
+        $offset = ($page - 1) * 12;
+        $order = match ($sort) {
+            'high' => 'd.so_sao DESC, ',
+            'low' => 'd.so_sao ASC, ',
+            default => '',
+        };
+        $rows = $this->query(
+            "SELECT d.so_sao, d.binh_luan, d.ngay_tao, u.ho_ten
              FROM DANH_GIA d JOIN NGUOI_DUNG u USING (ma_nguoi_dung)
              WHERE d.ma_phim = CAST(? AS UNSIGNED)
-             ORDER BY d.ngay_tao DESC, d.ma_danh_gia DESC LIMIT 20',
+             ORDER BY {$order}d.ngay_tao DESC, d.ma_danh_gia DESC LIMIT 12 OFFSET $offset",
             [$movieId]
         )->fetchAll();
+        return compact('rows', 'page', 'pages');
     }
 
     public function reviewSummary(string $movieId): array
     {
         return $this->query(
-            'SELECT COUNT(*) AS total, AVG(so_sao) AS average FROM DANH_GIA WHERE ma_phim = CAST(? AS UNSIGNED)',
+            'SELECT COUNT(*) AS total, AVG(so_sao) AS average,
+                SUM(so_sao = 5) AS stars5, SUM(so_sao = 4) AS stars4, SUM(so_sao = 3) AS stars3,
+                SUM(so_sao = 2) AS stars2, SUM(so_sao = 1) AS stars1
+             FROM DANH_GIA WHERE ma_phim = CAST(? AS UNSIGNED)',
             [$movieId]
         )->fetch();
     }
 
-    public function history(string $userId): array
+    public function recentReviews(): array
     {
-        return $this->query(
-            "SELECT o.ma_don, o.ma_dat_ve, o.tong_tien, o.tien_giam,
+        return $this->query("SELECT p.ma_phim, p.ten_phim, d.so_sao, d.binh_luan, d.ngay_tao, u.ho_ten
+            FROM DANH_GIA d JOIN PHIM p USING (ma_phim) JOIN NGUOI_DUNG u USING (ma_nguoi_dung)
+            WHERE p.trang_thai = 'PUBLISHED' AND NULLIF(TRIM(d.binh_luan), '') IS NOT NULL
+            ORDER BY d.ngay_tao DESC, d.ma_danh_gia DESC LIMIT 3")->fetchAll();
+    }
+
+    public function reviewOrder(string $movie, string $user, ?string $code = null): ?string
+    {
+        $where = $code === null ? '' : ' AND o.ma_dat_ve = ?';
+        $values = $code === null ? [$movie, $user] : [$movie, $user, $code];
+        $order = $this->query("SELECT o.ma_dat_ve FROM DON_DAT_VE o JOIN SUAT_CHIEU s USING (ma_suat)
+            WHERE s.ma_phim = CAST(? AS UNSIGNED) AND o.ma_nguoi_dung = CAST(? AS UNSIGNED)
+                AND o.trang_thai = 'CONFIRMED' AND s.gio_ket_thuc <= UTC_TIMESTAMP(6)
+                AND NOT EXISTS (SELECT 1 FROM DANH_GIA d WHERE d.ma_phim = s.ma_phim AND d.ma_nguoi_dung = o.ma_nguoi_dung)
+                AND EXISTS (SELECT 1 FROM CHI_TIET_GHE g WHERE g.ma_don = o.ma_don)
+                AND NOT EXISTS (SELECT 1 FROM CHI_TIET_GHE g LEFT JOIN VE_XEM_PHIM v ON v.ma_don = g.ma_don AND v.ma_ghe = g.ma_ghe
+                    WHERE g.ma_don = o.ma_don AND (g.trang_thai <> 'SOLD' OR v.ma_ve IS NULL OR v.trang_thai NOT IN ('ISSUED', 'USED')))"
+                . $where . ' ORDER BY s.gio_ket_thuc DESC, o.ma_don DESC LIMIT 1', $values)->fetchColumn();
+        return is_string($order) ? $order : null;
+    }
+
+    public const HISTORY_TABS = ['upcoming' => 'Vé sắp xem', 'past' => 'Lịch sử chiếu',
+        'pending' => 'Chờ thanh toán', 'closed' => 'Đã hủy hoặc hết hạn', 'refunded' => 'Đã hoàn tiền'];
+    private const HISTORY_FILTERS = [
+        'upcoming' => "o.trang_thai = 'CONFIRMED' AND s.gio_ket_thuc > UTC_TIMESTAMP(6) AND s.trang_thai <> 'CANCELLED'",
+        'past' => "o.trang_thai = 'CONFIRMED' AND (s.gio_ket_thuc <= UTC_TIMESTAMP(6) OR s.trang_thai = 'CANCELLED')",
+        'pending' => "o.trang_thai = 'HELD' AND o.giu_den > UTC_TIMESTAMP(6)",
+        'closed' => "(o.trang_thai IN ('CANCELLED', 'EXPIRED') OR (o.trang_thai = 'HELD' AND o.giu_den <= UTC_TIMESTAMP(6)))",
+        'refunded' => "o.trang_thai = 'REFUNDED'",
+    ];
+
+    public function history(string $userId, string $tab, int $page): array
+    {
+        $from = " FROM DON_DAT_VE o JOIN SUAT_CHIEU s USING (ma_suat)
+            JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)
+            WHERE o.ma_nguoi_dung = CAST(? AS UNSIGNED)";
+        if (isset(self::HISTORY_FILTERS[$tab])) {
+            $from .= ' AND ' . self::HISTORY_FILTERS[$tab];
+        }
+        $total = (int) $this->query('SELECT COUNT(*)' . $from, [$userId])->fetchColumn();
+        $pages = max(1, (int) ceil($total / 10));
+        $page = min(max(1, $page), $pages);
+        $offset = ($page - 1) * 10;
+        $bookings = $this->query(
+            "SELECT o.ma_don, o.ma_dat_ve, o.tong_tien, o.ngay_tao,
                 CASE WHEN o.trang_thai = 'HELD' AND o.giu_den <= UTC_TIMESTAMP(6)
                     THEN 'EXPIRED' ELSE o.trang_thai END AS trang_thai,
-                o.ngay_tao, o.giu_den, s.gio_bat_dau, s.gio_ket_thuc,
-                p.ma_phim, p.ten_phim, r.ten_phong,
-                (SELECT COUNT(*) FROM CHI_TIET_GHE d WHERE d.ma_don = o.ma_don) AS seat_count
-             FROM DON_DAT_VE o JOIN SUAT_CHIEU s USING (ma_suat)
-             JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)
-             WHERE o.ma_nguoi_dung = CAST(? AS UNSIGNED)
-             ORDER BY o.ngay_tao DESC, o.ma_don DESC",
-            [$userId]
+                s.gio_bat_dau, s.gio_ket_thuc, s.trang_thai AS show_status, (s.gio_ket_thuc <= UTC_TIMESTAMP(6)) AS show_ended,
+                p.ma_phim, p.ten_phim, IF(p.trang_thai = 'PUBLISHED', p.poster, NULL) AS poster, r.ten_phong,
+                (SELECT GROUP_CONCAT(CONCAT(g.hang_ghe, g.so_ghe) ORDER BY g.hang_ghe, g.so_ghe SEPARATOR ', ')
+                    FROM CHI_TIET_GHE d JOIN GHE g USING (ma_ghe) WHERE d.ma_don = o.ma_don) AS seats,
+                (SELECT t.trang_thai FROM THANH_TOAN t WHERE t.ma_don = o.ma_don
+                    ORDER BY (t.trang_thai = 'SUCCESS') DESC, t.ma_thanh_toan DESC LIMIT 1) AS payment_status,
+                (SELECT COUNT(*) FROM VE_XEM_PHIM v WHERE v.ma_don = o.ma_don AND v.trang_thai = 'ISSUED') AS issued,
+                (SELECT COUNT(*) FROM VE_XEM_PHIM v WHERE v.ma_don = o.ma_don AND v.trang_thai = 'USED') AS used,
+                (SELECT COUNT(*) FROM VE_XEM_PHIM v WHERE v.ma_don = o.ma_don AND v.trang_thai = 'VOID') AS voided"
+            . $from . " ORDER BY o.ngay_tao DESC, o.ma_don DESC LIMIT 10 OFFSET $offset", [$userId]
         )->fetchAll();
+        $comboNames = [];
+        if ($bookings !== []) {
+            $ids = array_column($bookings, 'ma_don');
+            $markers = implode(', ', array_fill(0, count($ids), 'CAST(? AS UNSIGNED)'));
+            foreach ($this->query("SELECT d.ma_don, d.so_luong, c.ten_combo FROM CHI_TIET_COMBO d JOIN COMBO c USING (ma_combo)
+                WHERE d.ma_don IN ($markers) ORDER BY c.ten_combo", $ids) as $combo) {
+                $comboNames[$combo['ma_don']][] = $combo['ten_combo'] . ' × ' . $combo['so_luong'];
+            }
+        }
+        return compact('bookings', 'comboNames', 'page', 'pages', 'total');
+    }
+
+    public function personalReviews(string $userId, int $page): array
+    {
+        $from = ' FROM DANH_GIA d JOIN PHIM p USING (ma_phim) WHERE d.ma_nguoi_dung = CAST(? AS UNSIGNED)';
+        $total = (int) $this->query('SELECT COUNT(*)' . $from, [$userId])->fetchColumn();
+        $pages = max(1, (int) ceil($total / 12));
+        $page = max(1, min($page, $pages));
+        $offset = ($page - 1) * 12;
+        $reviews = $this->query('SELECT p.ma_phim, p.ten_phim, p.trang_thai, d.so_sao, d.binh_luan, d.ngay_tao'
+            . $from . " ORDER BY d.ngay_tao DESC, d.ma_danh_gia DESC LIMIT 12 OFFSET $offset", [$userId])->fetchAll();
+        return compact('reviews', 'page', 'pages');
     }
 
     public function booking(string $code, string $userId): ?array
@@ -235,7 +365,8 @@ final class Exhibition extends Model
                 CASE WHEN o.trang_thai = 'HELD' AND o.giu_den <= UTC_TIMESTAMP(6)
                     THEN 'EXPIRED' ELSE o.trang_thai END AS trang_thai,
                 s.ma_phim, s.ma_phong, s.gio_bat_dau, s.gio_ket_thuc, s.dinh_dang,
-                s.gia_ve, p.ten_phim, r.ten_phong
+                s.gia_ve, s.trang_thai AS show_status, (s.gio_ket_thuc <= UTC_TIMESTAMP(6)) AS show_ended,
+                p.ten_phim, r.ten_phong
              FROM DON_DAT_VE o JOIN SUAT_CHIEU s USING (ma_suat)
              JOIN PHIM p USING (ma_phim) JOIN PHONG_CHIEU r USING (ma_phong)
              JOIN NGUOI_DUNG u USING (ma_nguoi_dung)

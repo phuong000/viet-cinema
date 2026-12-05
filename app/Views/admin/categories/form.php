@@ -10,6 +10,6 @@ use App\Core\View;
     <input id="category-name" name="ten_the_loai" maxlength="100" value="<?= View::escape($name) ?>" required>
     <div class="actions">
         <button class="button" type="submit">Lưu thể loại</button>
-        <a class="button button-outline" href="/admin/categories">Quay lại</a>
+        <a class="button button-outline" href="<?= View::escape($back) ?>">Quay lại</a>
     </div>
 </form>

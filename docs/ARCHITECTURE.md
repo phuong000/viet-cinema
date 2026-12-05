@@ -8,7 +8,7 @@
 4. Request tách path/query/body, từ chối URL lỗi, dấu phân cách Windows và traversal.
 5. Application khởi tạo session cookie an toàn; asset chỉ phục vụ allowlist trong `public/assets`.
 6. Router chọn path và method → global middleware → route middleware → controller.
-7. Controller gọi service/model khi có nghiệp vụ; placeholder hiện tại không dùng database.
+7. Controller gọi service/model khi có nghiệp vụ; service giữ quy tắc và transaction, model truy vấn qua PDO.
 8. View render nội dung vào layout, escape dữ liệu; Response gửi status/header/body. HEAD không có body.
 9. HttpException được đổi thành trang lỗi; lỗi bất ngờ trả 500 chung và ghi private log.
 
@@ -18,7 +18,7 @@
 HEAD dùng GET. Tham số `{id}` khớp một đoạn URL và được đọc qua `$request->parameter('id')`.
 Route tĩnh ưu tiên route tham số. Route cùng method/path hoặc cùng cấu trúc tham số bị từ chối.
 Body POST dùng biểu mẫu PHP; PUT/PATCH/DELETE hỗ trợ application/x-www-form-urlencoded để kiểm tra CSRF.
-Chưa có JSON API body parser hoặc file upload API.
+Upload form dùng multipart trong các route Admin đã định nghĩa.
 Không dùng regex tùy ý hay optional parameter; hai pattern động chồng lấn khác cấu trúc cần tránh
 và review thủ công. Không tự chuẩn hóa trailing slash.
 
@@ -56,18 +56,18 @@ từ MySQL. `/admin` dùng `RequireAccess::admin()`. `/admin/demo` là bản xem
 | Booking và payment | QUY | Controllers/Booking, Models/Booking, Services/Booking, Views/booking, booking.php |
 | Core và layout chung | PHUONG, review cùng nhóm | Core, Middleware, Helpers, config, bootstrap, web.php, layouts, partials, assets |
 
-Models/Services chưa có nghiệp vụ dùng `.gitkeep`, không tạo class rỗng. Shared `HomeController`
-giữ tại Controllers/ và home view tại Views/ để tương thích giai đoạn 1. Một template `errors/http.php`
-phục vụ đủ 400/403/404/405/500, không cần năm template trùng lặp. `storage/cache/sessions` là bổ sung
-runtime tự tạo, không commit. Đây là các khác biệt có chủ đích so với cấu trúc mục tiêu.
+`HomeController` nằm tại `Controllers/` và trang chủ tại `Views/`. Template
+`errors/http.php` dùng chung cho 400/403/404/405/500. PHP tạo thư mục session trong
+`storage/cache/` khi chạy. Rich preview dùng thư mục session và tên cookie riêng.
 
 HUY cung cấp hợp đồng đọc movie/showtime/seat availability; QUY không sửa bảng catalog trực tiếp.
 QUY chịu trách nhiệm tính tiền snapshot và transaction booking sau khi ERD được thống nhất.
 Không gọi controller module khác; trao đổi qua service contract được nhóm review trước khi triển khai.
-Hiện chưa có DTO/interface cho nghiệp vụ chưa chốt, tránh định nghĩa schema giả.
 
-## Giới hạn foundation
+## Luồng đặt vé và thanh toán
 
-CRUD, thanh toán và upload còn thuộc các mốc nghiệp vụ tiếp theo. Không có debug route trong app.
-Fixture test nằm ngoài public, chỉ được dùng khi chạy HTTP suite. Không coi foundation là production-ready
-hoặc toàn bộ Viet Cinema đã hoàn thành. Quy trình và chứng cứ nghiệm thu nằm ở FOUNDATION_REPORT.md.
+BookingService giữ ghế trong transaction và xác minh suất, phòng, tồn ghế và hạn giữ.
+Checkout lưu snapshot giá combo và thông tin liên hệ. Phiên VC-009 ràng buộc một giao dịch thủ công
+mỗi đơn và một mã ngân hàng mỗi giao dịch. Khi Admin xác nhận thành công, service cập nhật đơn,
+ghế và vé trong transaction. Dữ liệu chờ hoặc cần đối soát chưa phát hành vé.
+Xem [hướng dẫn thanh toán](PAYMENT_GUIDE.md) và [ERD 009](erd/schema-009.md).

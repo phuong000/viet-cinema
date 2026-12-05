@@ -5,8 +5,8 @@
 Dùng MySQL Community Server và client 8.0.30 cùng PHP CLI 8.1.10 có PDO MySQL. Từ thư mục gốc repo, đặt đường dẫn tới binary trên máy.
 
 ```powershell
-$vcMySql = 'C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin'
-$vcPhp = 'C:\laragon\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
+$vcMySql = '<thư-mục-runtime>\bin\mysql\mysql-8.0.30-winx64\bin'
+$vcPhp = '<thư-mục-runtime>\bin\php\php-8.1.10-Win32-vs16-x64\php.exe'
 $vcPort = 33630
 & "$vcMySql\mysqld.exe" --no-defaults --version
 & "$vcMySql\mysql.exe" --no-defaults --version
@@ -20,9 +20,9 @@ $vcPort = 33630
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/Integration/Database/run.ps1 -MySqlBin $vcMySql -Php $vcPhp -Port $vcPort
 ```
 
-Runner tạo instance loopback mới, kiểm data directory, PID, cổng, phiên bản, quyền, checksum 9/9 và strict SQL mode. Nó dựng `viet_cinema_schema_test` từ `schema.sql`, dựng `viet_cinema_test` từ migrations 001–008, đối chiếu `INFORMATION_SCHEMA` với `SHOW CREATE TABLE`, nạp seed và chạy suite. `-SchemaOnly` chỉ chạy DDL. Mỗi lần dùng database và data directory mới rồi dừng instance. Log và metadata nằm trong `%TEMP%\mysql-test-<id>`.
+Runner tạo instance loopback mới, kiểm data directory, PID, cổng, phiên bản, quyền, checksum 10/10 và strict SQL mode. Nó dựng `viet_cinema_schema_test` từ `schema.sql`, dựng `viet_cinema_test` từ migrations 001–009, đối chiếu `INFORMATION_SCHEMA` với `SHOW CREATE TABLE`, nạp seed và chạy suite. `-SchemaOnly` chỉ chạy DDL. Mỗi lần dùng database và data directory mới rồi dừng instance. Log và metadata nằm trong `%TEMP%\mysql-test-<id>`.
 
-`-Upgrade` dựng database theo 001–006, nạp dữ liệu và đối chiếu các bản ghi qua từng bước 007 rồi 008. Đối với database đã có 007, xác nhận đích, sao lưu và áp 008 một lần trước khi chạy mã VC-008. Kiểm `SHOW CREATE TABLE DON_DAT_VE` sau khi áp dụng. Các thử nghiệm dùng cổng biệt lập.
+`-Upgrade` dựng database theo 001–006, nạp dữ liệu và đối chiếu các bản ghi qua từng bước 007, 008 và 009. Đối với database đã có 007, xác nhận đích, sao lưu và áp 008 một lần trước khi chạy mã VC-008. Kiểm `SHOW CREATE TABLE DON_DAT_VE` sau khi áp dụng. Các thử nghiệm dùng cổng biệt lập.
 
 ## Môi trường phát triển
 
@@ -57,7 +57,7 @@ Giữ `.env` trên máy local. Biến môi trường của tiến trình đượ
 
 ```php
 <?php
-require 'E:/viet-cinema/bootstrap.php';
+require getcwd() . '/bootstrap.php';
 $pdo = \App\Core\Database::connection();
 $pdo->exec("SET time_zone = '+00:00'");
 $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
