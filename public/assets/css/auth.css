@@ -1,0 +1,31 @@
+.form-shell {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    max-width: 68rem; min-height: 33rem; margin-inline: auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+}
+.auth-art {
+    background: linear-gradient(0deg, rgb(11 13 18 / .3), transparent 55%),
+        url("../images/cinema-backdrop.webp") 74% center / cover;
+}
+.auth-form.panel {
+    display: flex; flex-direction: column; justify-content: center;
+    border: 0; border-radius: 0; padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+.auth-intro { display: grid; gap: .6rem; margin-bottom: 1.5rem; }
+.auth-intro h1 { font-size: clamp(2rem, 3.2vw, 3.25rem); }
+.auth-form > label:not(:first-child) { margin-top: .8rem; }
+.auth-form > .button { margin-top: 1.3rem; }
+.auth-form[aria-busy=true] > .button { cursor: wait; }
+.auth-form > .button + p { text-align: center; margin-top: 1rem; }
+.password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.password-field input { border-radius: .75rem 0 0 .75rem; }
+.password-toggle {
+    min-width: 3.4rem; border: 1px solid #424d60; border-left: 0; border-radius: 0 .75rem .75rem 0;
+    padding-inline: .65rem; background: var(--surface-raised); color: var(--text); font: inherit; font-size: .875rem; cursor: pointer;
+}
+.password-toggle:hover { background: #293448; }
+.auth-field-error { color: #ffb3b7; font-size: .875rem; margin-top: .25rem; }
+@media (max-width: 720px) {
+    .form-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .auth-art { min-height: 7rem; background-position: 68% 48%; }
+}

@@ -1,0 +1,422 @@
+{
+    "movies": {
+        "legacy-1": {
+            "title": "Sân ga cuối mùa",
+            "live_id": 1,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-1-poster-320.webp",
+                "/assets/images/movies/posters/legacy-1-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-1-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-1-backdrop-1280.webp"
+            ]
+        },
+        "legacy-2": {
+            "title": "Bên kia triền đồi",
+            "live_id": 2,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-2-poster-320.webp",
+                "/assets/images/movies/posters/legacy-2-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-2-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-2-backdrop-1280.webp"
+            ]
+        },
+        "legacy-3": {
+            "title": "Mùa mưa ở phố nhỏ",
+            "live_id": 3,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-3-poster-320.webp",
+                "/assets/images/movies/posters/legacy-3-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-3-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-3-backdrop-1280.webp"
+            ]
+        },
+        "legacy-4": {
+            "title": "Chuyến tàu giấy",
+            "live_id": 4,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-4-poster-320.webp",
+                "/assets/images/movies/posters/legacy-4-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-4-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-4-backdrop-1280.webp"
+            ]
+        },
+        "legacy-5": {
+            "title": "Đêm đèn lồng",
+            "live_id": 5,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-5-poster-320.webp",
+                "/assets/images/movies/posters/legacy-5-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-5-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-5-backdrop-1280.webp"
+            ]
+        },
+        "legacy-11": {
+            "title": "Gió qua hiên",
+            "live_id": 11,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-11-poster-320.webp",
+                "/assets/images/movies/posters/legacy-11-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-11-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-11-backdrop-1280.webp"
+            ]
+        },
+        "legacy-12": {
+            "title": "Khu vườn bí mật",
+            "live_id": 12,
+            "rich_source_id": null,
+            "poster": [
+                "/assets/images/movies/posters/legacy-12-poster-320.webp",
+                "/assets/images/movies/posters/legacy-12-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/legacy-12-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-12-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/legacy-12-backdrop-640.webp",
+                "/assets/images/movies/backdrops/legacy-12-backdrop-1280.webp",
+                "/assets/images/banners/legacy-12-hero-1664.webp"
+            ]
+        },
+        "rich-092": {
+            "title": "Ba phút trước khai mạc",
+            "live_id": 107,
+            "rich_source_id": 92,
+            "poster": [
+                "/assets/images/movies/posters/rich-092-poster-320.webp",
+                "/assets/images/movies/posters/rich-092-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/rich-092-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-092-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/rich-092-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-092-backdrop-1280.webp",
+                "/assets/images/banners/rich-092-hero-1664.webp"
+            ]
+        },
+        "rich-113": {
+            "title": "Biển là một chiếc khăn",
+            "live_id": 128,
+            "rich_source_id": 113,
+            "poster": [
+                "/assets/images/movies/posters/rich-113-poster-320.webp",
+                "/assets/images/movies/posters/rich-113-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/rich-113-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-113-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/rich-113-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-113-backdrop-1280.webp",
+                "/assets/images/banners/rich-113-hero-1664.webp"
+            ]
+        },
+        "rich-134": {
+            "title": "Vỏ ốc thu bão",
+            "live_id": 149,
+            "rich_source_id": 134,
+            "poster": [
+                "/assets/images/movies/posters/rich-134-poster-320.webp",
+                "/assets/images/movies/posters/rich-134-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/rich-134-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-134-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/rich-134-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-134-backdrop-1280.webp",
+                "/assets/images/banners/rich-134-hero-1664.webp"
+            ]
+        },
+        "rich-211": {
+            "title": "Chuyến phà không bán lẻ",
+            "live_id": 225,
+            "rich_source_id": 211,
+            "poster": [
+                "/assets/images/movies/posters/rich-211-poster-320.webp",
+                "/assets/images/movies/posters/rich-211-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/rich-211-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-211-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/rich-211-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-211-backdrop-1280.webp",
+                "/assets/images/banners/rich-211-hero-1664.webp"
+            ]
+        },
+        "rich-221": {
+            "title": "Cá chép vượt tầng mây",
+            "live_id": 235,
+            "rich_source_id": 221,
+            "poster": [
+                "/assets/images/movies/posters/rich-221-poster-320.webp",
+                "/assets/images/movies/posters/rich-221-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/rich-221-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-221-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/rich-221-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-221-backdrop-1280.webp",
+                "/assets/images/banners/rich-221-hero-1664.webp"
+            ]
+        },
+        "rich-232": {
+            "title": "Dấu chân người dệt gió",
+            "live_id": 246,
+            "rich_source_id": 232,
+            "poster": [
+                "/assets/images/movies/posters/rich-232-poster-320.webp",
+                "/assets/images/movies/posters/rich-232-poster-600.webp"
+            ],
+            "backdrop": [
+                "/assets/images/movies/backdrops/rich-232-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-232-backdrop-1280.webp"
+            ],
+            "hero": [
+                "/assets/images/movies/backdrops/rich-232-backdrop-640.webp",
+                "/assets/images/movies/backdrops/rich-232-backdrop-1280.webp",
+                "/assets/images/banners/rich-232-hero-1664.webp"
+            ]
+        }
+    },
+    "combos": {
+        "/assets/images/rich/combos/10.webp": {
+            "title": "Rich Demo · Gia đình bắp đa vị",
+            "description": "Bắp ba vị và bốn ly nước.",
+            "live_id": 16,
+            "image": [
+                "/assets/images/combos/rich-10-160.webp",
+                "/assets/images/combos/rich-10-360.webp",
+                "/assets/images/combos/rich-10-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/11.webp": {
+            "title": "Rich Demo · Bắp sữa cho bé",
+            "description": "Bắp ít vị và một hộp sữa.",
+            "live_id": 17,
+            "image": [
+                "/assets/images/combos/rich-11-160.webp",
+                "/assets/images/combos/rich-11-360.webp",
+                "/assets/images/combos/rich-11-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/12.webp": {
+            "title": "Rich Demo · Túi giấy vui nhộn",
+            "description": "Bắp nhỏ, nước táo và một bánh quy.",
+            "live_id": 18,
+            "image": [
+                "/assets/images/combos/rich-12-160.webp",
+                "/assets/images/combos/rich-12-360.webp",
+                "/assets/images/combos/rich-12-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/13.webp": {
+            "title": "Rich Demo · Nước táo và bắp mật ong",
+            "description": "Một ly nước táo kèm bắp mật ong.",
+            "live_id": 19,
+            "image": [
+                "/assets/images/combos/rich-13-160.webp",
+                "/assets/images/combos/rich-13-360.webp",
+                "/assets/images/combos/rich-13-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/14.webp": {
+            "title": "Rich Demo · Nhóm bạn bốn ly",
+            "description": "Hai phần bắp lớn và bốn ly soda.",
+            "live_id": 20,
+            "image": [
+                "/assets/images/combos/rich-14-160.webp",
+                "/assets/images/combos/rich-14-360.webp",
+                "/assets/images/combos/rich-14-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/15.webp": {
+            "title": "Rich Demo · Buổi chiếu khuya",
+            "description": "Ba phần bắp nhỏ, trà đen và bánh giòn.",
+            "live_id": 21,
+            "image": [
+                "/assets/images/combos/rich-15-160.webp",
+                "/assets/images/combos/rich-15-360.webp",
+                "/assets/images/combos/rich-15-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/16.webp": {
+            "title": "Rich Demo · Nhóm bạn năm chỗ",
+            "description": "Hai phần bắp lớn, năm nước và hạt rang.",
+            "live_id": 22,
+            "image": [
+                "/assets/images/combos/rich-16-160.webp",
+                "/assets/images/combos/rich-16-360.webp",
+                "/assets/images/combos/rich-16-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/17.webp": {
+            "title": "Rich Demo · Suất chiếu vàng",
+            "description": "Bắp bơ cao cấp và trà trái cây.",
+            "live_id": 23,
+            "image": [
+                "/assets/images/combos/rich-17-160.webp",
+                "/assets/images/combos/rich-17-360.webp",
+                "/assets/images/combos/rich-17-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/18.webp": {
+            "title": "Rich Demo · Phim đầu tuần",
+            "description": "Bắp bơ lớn và hai nước suối.",
+            "live_id": 24,
+            "image": [
+                "/assets/images/combos/rich-18-160.webp",
+                "/assets/images/combos/rich-18-360.webp",
+                "/assets/images/combos/rich-18-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/19.webp": {
+            "title": "Rich Demo · Bắp cacao đậm",
+            "description": "Bắp cacao và một ly trà đen.",
+            "live_id": 25,
+            "image": [
+                "/assets/images/combos/rich-19-160.webp",
+                "/assets/images/combos/rich-19-360.webp",
+                "/assets/images/combos/rich-19-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/20.webp": {
+            "title": "Rich Demo · Premium dành cho hai người",
+            "description": "Bắp hai vị, trà trái cây và bánh giòn.",
+            "live_id": 26,
+            "image": [
+                "/assets/images/combos/rich-20-160.webp",
+                "/assets/images/combos/rich-20-360.webp",
+                "/assets/images/combos/rich-20-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/01.webp": {
+            "title": "Rich Demo · Bắp bơ cá nhân",
+            "description": "Một phần bắp bơ và một nước ngọt nhỏ.",
+            "live_id": 7,
+            "image": [
+                "/assets/images/combos/rich-01-160.webp",
+                "/assets/images/combos/rich-01-360.webp",
+                "/assets/images/combos/rich-01-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/02.webp": {
+            "title": "Rich Demo · Caramel và soda gừng",
+            "description": "Bắp caramel và soda gừng mát lạnh.",
+            "live_id": 8,
+            "image": [
+                "/assets/images/combos/rich-02-160.webp",
+                "/assets/images/combos/rich-02-360.webp",
+                "/assets/images/combos/rich-02-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/03.webp": {
+            "title": "Rich Demo · Bắp rong biển và trà đào",
+            "description": "Bắp rong biển ăn kèm trà đào.",
+            "live_id": 9,
+            "image": [
+                "/assets/images/combos/rich-03-160.webp",
+                "/assets/images/combos/rich-03-360.webp",
+                "/assets/images/combos/rich-03-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/04.webp": {
+            "title": "Rich Demo · Bắp phô mai và soda chanh",
+            "description": "Bắp phô mai kèm soda chanh.",
+            "live_id": 10,
+            "image": [
+                "/assets/images/combos/rich-04-160.webp",
+                "/assets/images/combos/rich-04-360.webp",
+                "/assets/images/combos/rich-04-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/05.webp": {
+            "title": "Rich Demo · Đôi bắp vị mặn",
+            "description": "Hai phần bắp nhỏ và hai nước ngọt.",
+            "live_id": 11,
+            "image": [
+                "/assets/images/combos/rich-05-160.webp",
+                "/assets/images/combos/rich-05-360.webp",
+                "/assets/images/combos/rich-05-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/06.webp": {
+            "title": "Rich Demo · Đôi caramel và trà",
+            "description": "Bắp caramel lớn và hai ly trà.",
+            "live_id": 12,
+            "image": [
+                "/assets/images/combos/rich-06-160.webp",
+                "/assets/images/combos/rich-06-360.webp",
+                "/assets/images/combos/rich-06-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/07.webp": {
+            "title": "Rich Demo · Hẹn ở rạp",
+            "description": "Hai nước trái cây, bắp lớn và bánh quy.",
+            "live_id": 13,
+            "image": [
+                "/assets/images/combos/rich-07-160.webp",
+                "/assets/images/combos/rich-07-360.webp",
+                "/assets/images/combos/rich-07-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/08.webp": {
+            "title": "Rich Demo · Gia đình cuối tuần",
+            "description": "Hai phần bắp, ba nước và hạt rang.",
+            "live_id": 14,
+            "image": [
+                "/assets/images/combos/rich-08-160.webp",
+                "/assets/images/combos/rich-08-360.webp",
+                "/assets/images/combos/rich-08-800.webp"
+            ]
+        },
+        "/assets/images/rich/combos/09.webp": {
+            "title": "Rich Demo · Gia đình bốn ghế",
+            "description": "Hai phần bắp lớn, bốn nước và bánh giòn.",
+            "live_id": 15,
+            "image": [
+                "/assets/images/combos/rich-09-160.webp",
+                "/assets/images/combos/rich-09-360.webp",
+                "/assets/images/combos/rich-09-800.webp"
+            ]
+        }
+    },
+    "campaigns": {
+        "promotions": [
+            "/assets/images/promotions/promotions-360.webp",
+            "/assets/images/promotions/promotions-800.webp",
+            "/assets/images/promotions/promotions-1280.webp"
+        ],
+        "concessions": [
+            "/assets/images/fallback/concessions-360.webp",
+            "/assets/images/fallback/concessions-800.webp",
+            "/assets/images/fallback/concessions-1280.webp"
+        ]
+    }
+}

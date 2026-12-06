@@ -1,0 +1,112 @@
+{
+  "baseline": "ERD Baseline v1.0",
+  "approval_date": "2026-11-28",
+  "revision": "VC-009",
+  "mysql_version": "8.0.30",
+  "engine": "InnoDB",
+  "charset": "utf8mb4",
+  "collation": "utf8mb4_0900_ai_ci",
+  "statement_type": "CREATE TABLE",
+  "checksum_algorithm": "SHA-256",
+  "line_endings": "LF",
+  "schema": {
+    "path": "schema.sql",
+    "sha256": "2e940ea3532cb3c5e1d0bd37e1161f214f40e125139ef3cb559c1eed488f877e",
+    "statement_count": 15
+  },
+  "migrations": [
+    {
+      "id": "001",
+      "path": "migrations/001_auth.sql",
+      "sha256": "4328151c276d504133c2ee0135de898ab32eacbde76d0a6851568d12e5bdd3e0",
+      "tables": [
+        "NGUOI_DUNG"
+      ],
+      "statement_count": 1
+    },
+    {
+      "id": "002",
+      "path": "migrations/002_catalog.sql",
+      "sha256": "f3eee8c76234c020569320e4231726fbe809a75bf9e15cb1b9d55ba471806022",
+      "tables": [
+        "PHIM",
+        "THE_LOAI",
+        "PHIM_THE_LOAI",
+        "DANH_GIA"
+      ],
+      "statement_count": 4
+    },
+    {
+      "id": "003",
+      "path": "migrations/003_exhibition.sql",
+      "sha256": "a9bd9f0eb1ec11f841e4e41f043114fc06635de1ef2b998eb2da9efcc8f55a14",
+      "tables": [
+        "PHONG_CHIEU",
+        "GHE",
+        "SUAT_CHIEU"
+      ],
+      "statement_count": 3
+    },
+    {
+      "id": "004",
+      "path": "migrations/004_booking_catalog.sql",
+      "sha256": "533727656f144f113192b1c17b6543d5f96a3b91354fa115ae007f2b817dc9e3",
+      "tables": [
+        "COMBO",
+        "MA_GIAM_GIA"
+      ],
+      "statement_count": 2
+    },
+    {
+      "id": "005",
+      "path": "migrations/005_booking.sql",
+      "sha256": "776f601403ff8b417c4a0937c19e3be00a22414bef88d16458cbaf872a83f65a",
+      "tables": [
+        "DON_DAT_VE",
+        "CHI_TIET_GHE",
+        "CHI_TIET_COMBO"
+      ],
+      "statement_count": 3
+    },
+    {
+      "id": "006",
+      "path": "migrations/006_payment_ticket.sql",
+      "sha256": "794f5a20076e51d161049cfaede052ec029afe64cd856eb576ae2555c04cbd58",
+      "tables": [
+        "THANH_TOAN",
+        "VE_XEM_PHIM"
+      ],
+      "statement_count": 2
+    },
+    {
+      "id": "007",
+      "path": "migrations/007_room_status.sql",
+      "sha256": "84858fdf9235e1a47b3c97642840d94024e1928876e4ead789958104417972da",
+      "operation": "ALTER TABLE",
+      "tables": [
+        "PHONG_CHIEU"
+      ],
+      "statement_count": 1
+    },
+    {
+      "id": "008",
+      "path": "migrations/008_booking_contact.sql",
+      "sha256": "44fe09d00e44ffd292fd44b1c518bf084dcd1a4fc5d3562ef57d5875c0ab34a8",
+      "operation": "ALTER TABLE",
+      "tables": [
+        "DON_DAT_VE"
+      ],
+      "statement_count": 1
+    },
+    {
+      "id": "009",
+      "path": "migrations/009_manual_payment.sql",
+      "sha256": "227d76470880e6f3f2a26b2a6a72ea895cd1ef6f337216be9c28755fdc8c74a6",
+      "operation": "ALTER TABLE",
+      "tables": [
+        "THANH_TOAN"
+      ],
+      "statement_count": 1
+    }
+  ]
+}
